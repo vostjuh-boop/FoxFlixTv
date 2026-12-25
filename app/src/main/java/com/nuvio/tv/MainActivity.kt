@@ -552,9 +552,9 @@ open class MainActivity : ComponentActivity() {
         val launchEpisodeTitle = intent?.getStringExtra("episodeTitle")
         pendingDeepLinkUrl.value = launchDeepLink(intent?.dataString, savedInstanceState != null, intent?.flags ?: 0)
 
-        setContent setContent {
-    FoxFlixHomeWithSwitcher()
-        }{setContent { 
+        setContent 
+    
+      {setContent { 
     var showSplash by remember { mutableStateOf(true) }
 
     if (showSplash) {
