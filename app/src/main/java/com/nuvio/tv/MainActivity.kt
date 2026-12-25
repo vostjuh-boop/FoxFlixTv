@@ -1,5 +1,6 @@
 package com.nuvio.tv
 
+import com.nuvio.tv.ui.theme.foxflix.FoxFlixHomeWithSwitcher
 import com.nuvio.tv.ui.splash.SplashScreen
 import com.nuvio.tv.ui.v2.atmosphere.noirDollyCapture
 import androidx.compose.runtime.SideEffect
