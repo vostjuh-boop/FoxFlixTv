@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="arc_launcher_background">#03050A</color>
+    
+    <!-- FoxFlix Branding Colors - Premium Luxury Streaming -->
+    <color name="foxflix_primary">#E85D04</color>      <!-- Rich amber-orange -->
+    <color name="foxflix_accent">#F48C06</color>       <!-- Bright amber -->
+    <color name="foxflix_gold">#FFBA08</color>         <!-- Luxury gold -->
+    <color name="foxflix_dark">#03050A</color>         <!-- Deep charcoal -->
+    <color name="foxflix_surface">#0A0E17</color>      <!-- Dark surface -->
+    <color name="foxflix_card">#121826</color>         <!-- Card background -->
+    <color name="foxflix_text_primary">#F8F9FA</color> <!-- Almost white -->
+    <color name="foxflix_text_secondary">#ADB5BD</color>
 </resources>
