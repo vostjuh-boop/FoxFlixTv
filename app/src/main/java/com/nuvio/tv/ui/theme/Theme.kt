@@ -2,6 +2,8 @@ package com.nuvio.tv.ui.theme
 
 import com.nuvio.tv.domain.model.DeviceUiPreferences
 import com.nuvio.tv.domain.model.InterfaceExperience
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
+import com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle
 import com.nuvio.tv.ui.v2.appearance.LocalDeviceUiPreferences
 import com.nuvio.tv.ui.v2.appearance.LocalResolvedAppearance
 import com.nuvio.tv.ui.v2.appearance.LocalUiScaleDecision
@@ -148,6 +150,7 @@ fun NuvioTheme(
         com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop provides remember { com.nuvio.tv.ui.v2.components.PopupGlassBackdrop() },
         com.nuvio.tv.ui.v2.components.LocalGlassBackdrop provides remember { dev.chrisbanes.haze.HazeState() },
         LocalV2Appearance provides appearance,
+        LocalFoxFlixHomeStyle provides (presentation?.appearance?.foxFlixHomeStyle ?: FoxFlixHomeStyle.ORIGINAL),
         LocalVisualQuality provides quality,
         LocalGlassTokens provides glassTokens,
         LocalDeviceUiPreferences provides (presentation?.device ?: DeviceUiPreferences()),
