@@ -204,7 +204,7 @@ fun ModernHomeContent(
     val latestSidebarExpanded = rememberUpdatedState(sidebarExpanded)
     val lifecycleOwner by rememberUpdatedState(LocalLifecycleOwner.current)
     val v2Appearance = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current
-    val foxFlixHomeStyle = v2Appearance?.foxFlixHomeStyle ?: FoxFlixHomeStyle.ORIGINAL
+    val foxFlixHomeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
     // Each FoxFlix style uses the same live catalog/focus pipeline, with a deliberate
     // presentation: Original respects the existing card preference, Netflix uses portrait
     // posters, and Cinematic Glass uses landscape artwork with a full-screen hero.
