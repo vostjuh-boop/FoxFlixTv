@@ -47,6 +47,32 @@ import kotlinx.coroutines.launch
 
 internal enum class V2PreferencePart { EXPERIENCE, QUALITY, SCALE }
 
+/** FoxFlix home style is shared by both interface modes, unlike the V2-only visual controls. */
+@Composable
+internal fun FoxFlixHomeStyleControl() {
+    val context = LocalContext.current
+    val stored by remember(context) { V2AppearancePreferenceStore.flow(context) }.collectAsState(initial = null)
+    stored?.let { appearance ->
+        SettingsGroupCard(title = stringResource(R.string.foxflix_home_style_title)) {
+            V2ChoiceRow(
+                title = stringResource(R.string.foxflix_home_style_title),
+                subtitle = stringResource(R.string.foxflix_home_style_subtitle),
+                selected = appearance.foxFlixHomeStyle,
+                options = listOf(
+                    FoxFlixHomeStyle.ORIGINAL to stringResource(R.string.foxflix_home_style_original),
+                    FoxFlixHomeStyle.NETFLIX to stringResource(R.string.foxflix_home_style_netflix),
+                    FoxFlixHomeStyle.CINEMATIC_GLASS to stringResource(R.string.foxflix_home_style_cinematic)
+                ),
+                onSelect = { value ->
+                    kotlinx.coroutines.MainScope().launch {
+                        V2AppearancePreferenceStore.update(context) { it.copy(foxFlixHomeStyle = value) }
+                    }
+                }
+            )
+        }
+    }
+}
+
 /** The Glint ring row's first choice: the look's own ring. */
 private object GlintFollowsLook
 
@@ -117,20 +143,6 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                 )
             }
         }
-        if (appearance != null) {
-            V2ChoiceRow(
-                title = stringResource(R.string.foxflix_home_style_title),
-                subtitle = stringResource(R.string.foxflix_home_style_subtitle),
-                selected = appearance.foxFlixHomeStyle,
-                options = listOf(
-                    FoxFlixHomeStyle.ORIGINAL to stringResource(R.string.foxflix_home_style_original),
-                    FoxFlixHomeStyle.NETFLIX to stringResource(R.string.foxflix_home_style_netflix),
-                    FoxFlixHomeStyle.CINEMATIC_GLASS to stringResource(R.string.foxflix_home_style_cinematic)
-                ),
-                onSelect = { value ->
-                    V2AppearancePreferenceStore.update(context) { it.copy(foxFlixHomeStyle = value) }
-                }
-            )
             V2ChoiceRow(
                 title = stringResource(R.string.v2_look_title),
                 selected = appearance.visualStyle,
