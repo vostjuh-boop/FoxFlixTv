@@ -365,6 +365,7 @@ internal fun ModernHeroGradientLayer(
     modifier: Modifier
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
     val cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.blursPage == true
     val style = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle
     // Pure Black's menu sits on the page like the glass looks'; Obsidian keeps its panel.
@@ -379,7 +380,14 @@ internal fun ModernHeroGradientLayer(
             }
             .drawWithCache {
                 val fullScreen = isFullScreen()
-                val horizontalFadeEndX = size.width * if (fullScreen) 0.65f else 0.45f
+                // Give each FoxFlix home style a distinct backdrop composition without
+                // changing artwork loading, trailer playback, or menu scrim behaviour.
+                val horizontalFadeFactor = when (homeStyle) {
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> if (fullScreen) 0.65f else 0.45f
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> if (fullScreen) 0.76f else 0.52f
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> if (fullScreen) 0.58f else 0.40f
+                }
+                val horizontalFadeEndX = size.width * horizontalFadeFactor
                 val menuProgress = if (fullScreen) menuLayout?.let { it.expansion() } ?: 0f else 0f
                 val colorStops = if (fullScreen && menuProgress > 0f) {
                     com.nuvio.tv.ui.v2.components.openMenuScrimStops(
@@ -412,8 +420,18 @@ internal fun ModernHeroGradientLayer(
                 }
 
                 val bottomStripStartY = size.height * if (fullScreen) {
-                    if (cinematic) 0.32f else 0.64f
-                } else 0.82f
+                    when (homeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> if (cinematic) 0.32f else 0.64f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.72f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.28f
+                    }
+                } else {
+                    when (homeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.82f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.86f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.76f
+                    }
+                }
                 val verticalGradient = Brush.verticalGradient(
                     colorStops = if (fullScreen) {
                         arrayOf(
