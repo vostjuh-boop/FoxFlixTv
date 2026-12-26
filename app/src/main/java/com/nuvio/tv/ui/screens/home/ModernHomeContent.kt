@@ -773,9 +773,29 @@ fun ModernHomeContent(
     val uiScale = LocalUiScaleDecision.current
     val portraitBaseWidth = uiScale.posterSizeDp(uiState.posterCardWidthDp).dp
     val portraitBaseHeight = uiScale.posterSizeDp(uiState.posterCardHeightDp).dp
-    val portraitModernPosterScale = 1.08f
-    val landscapeModernPosterScale = 1.34f
-    val portraitCatalogCardWidth = portraitBaseWidth * 0.84f * portraitModernPosterScale
+    // Give each selectable home style a visibly different card rhythm while
+    // retaining the user's base poster-size setting and the shared live row pipeline.
+    val portraitModernPosterScale = when (foxFlixHomeStyle) {
+        FoxFlixHomeStyle.ORIGINAL -> 1.08f
+        FoxFlixHomeStyle.NETFLIX -> 1.14f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.06f
+    }
+    val landscapeModernPosterScale = when (foxFlixHomeStyle) {
+        FoxFlixHomeStyle.ORIGINAL -> 1.34f
+        FoxFlixHomeStyle.NETFLIX -> 1.30f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.42f
+    }
+    val portraitCardWidthFactor = when (foxFlixHomeStyle) {
+        FoxFlixHomeStyle.ORIGINAL -> 0.84f
+        FoxFlixHomeStyle.NETFLIX -> 0.88f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.82f
+    }
+    val landscapeCardWidthFactor = when (foxFlixHomeStyle) {
+        FoxFlixHomeStyle.ORIGINAL -> 1.24f
+        FoxFlixHomeStyle.NETFLIX -> 1.20f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.28f
+    }
+    val portraitCatalogCardWidth = portraitBaseWidth * portraitCardWidthFactor * portraitModernPosterScale
     val drawnDensity = LocalDensity.current
     val drawnPosterPx = with(drawnDensity) { portraitCatalogCardWidth.roundToPx() }
     val drawnLogoPx = with(drawnDensity) { 220.dp.roundToPx() }
@@ -784,7 +804,7 @@ fun ModernHomeContent(
         DrawnArtworkWidths.report(drawnPosterPx, drawnLogoPx, drawnScreenPx)
     }
     val portraitCatalogCardHeight = portraitBaseHeight * 0.84f * portraitModernPosterScale
-    val landscapeCatalogCardWidth = portraitBaseWidth * 1.24f * landscapeModernPosterScale
+    val landscapeCatalogCardWidth = portraitBaseWidth * landscapeCardWidthFactor * landscapeModernPosterScale
     val landscapeCatalogCardHeight = landscapeCatalogCardWidth / 1.77f
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
