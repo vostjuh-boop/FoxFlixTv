@@ -17,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nuvio.tv.domain.model.DeviceUiPreferences
 import com.nuvio.tv.domain.model.InterfaceExperience
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import com.nuvio.tv.domain.model.V2AppearancePreferences
 import com.nuvio.tv.ui.v2.diagnostics.UiCanvasSnapshot
 import com.nuvio.tv.ui.v2.diagnostics.readUiCanvasSnapshot
@@ -26,6 +27,8 @@ import com.nuvio.tv.ui.v2.quality.VisualQualityDecision
 import com.nuvio.tv.ui.v2.quality.VisualQualityTier
 
 val LocalV2Appearance = staticCompositionLocalOf<V2AppearancePreferences?> { null }
+/** FoxFlix home presentation is available in both V2 and Original interface modes. */
+val LocalFoxFlixHomeStyle = staticCompositionLocalOf { FoxFlixHomeStyle.ORIGINAL }
 val LocalUiScaleDecision = staticCompositionLocalOf { UiScaleDecision(100, "Nuvio Original") }
 val LocalDeviceUiPreferences = staticCompositionLocalOf { DeviceUiPreferences() }
 val LocalResolvedAppearance = staticCompositionLocalOf<ResolvedAppearance?> { null }
