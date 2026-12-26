@@ -1061,7 +1061,14 @@ fun ModernHomeContent(
                 }
             }
             val localDensity = LocalDensity.current
-            val rowsViewportHeightFraction = if (useLandscapePosters) 0.49f else 0.52f
+            // The three home styles reserve a different share of the TV screen for
+            // the content rails: Netflix keeps its hero compact, while Glass gives
+            // the cinematic artwork more breathing room.
+            val rowsViewportHeightFraction = when (foxFlixHomeStyle) {
+                FoxFlixHomeStyle.ORIGINAL -> if (useLandscapePosters) 0.49f else 0.52f
+                FoxFlixHomeStyle.NETFLIX -> 0.55f
+                FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.45f
+            }
             val tallestRowCardHeight = maxOf(
                 if (useLandscapePosters) landscapeCatalogCardHeight else portraitCatalogCardHeight,
                 continueWatchingCardHeight
