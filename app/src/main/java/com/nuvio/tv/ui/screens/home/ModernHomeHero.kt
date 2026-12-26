@@ -534,8 +534,18 @@ private fun HeroTitleContent(
     descriptionAutoScrollEnabled: Boolean = false
 ) {
     val highlighterEnabled = LocalRecompositionHighlighterEnabled.current
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
     val descriptionScale = if (portraitMode) 0.90f else 1f
-    val titleScale = if (portraitMode) 0.92f else 1f
+    val titleScaleTarget = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> if (portraitMode) 0.92f else 1f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> if (portraitMode) 0.92f else 1.04f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> if (portraitMode) 1f else 1.12f
+    }
+    val titleScale by animateFloatAsState(
+        targetValue = titleScaleTarget,
+        animationSpec = tween(durationMillis = 280),
+        label = "foxFlixHeroTitleScale"
+    )
     val metaScale = 1f
     val titleSpacing = NuvioTheme.spacing.sm * titleScale
     val metaSpacing = NuvioTheme.spacing.sm * metaScale
