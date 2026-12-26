@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import android.content.Context
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.MutablePreferences
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import com.nuvio.tv.domain.model.GlassPreset
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.booleanPreferencesKey
