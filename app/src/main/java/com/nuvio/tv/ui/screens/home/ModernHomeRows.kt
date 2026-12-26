@@ -1962,14 +1962,30 @@ private fun ModernCarouselCard(
         )
         else -> Glow.None
     }
-    val titleStyle = remember(titleMedium) {
-        titleMedium.copy(fontWeight = FontWeight.Medium)
+    val titleStyle = remember(titleMedium, foxFlixHomeStyle) {
+        when (foxFlixHomeStyle) {
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL ->
+                titleMedium.copy(fontWeight = FontWeight.Medium)
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX ->
+                titleMedium.copy(fontSize = titleMedium.fontSize * 0.96f, fontWeight = FontWeight.SemiBold)
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS ->
+                titleMedium.copy(fontSize = titleMedium.fontSize * 1.03f, fontWeight = FontWeight.SemiBold)
+        }
     }
     val cardDescription = remember(item.title, item.cornerLabel) {
         listOfNotNull(item.title.takeIf { it.isNotBlank() }, item.cornerLabel?.takeIf { it.isNotBlank() }).joinToString(", ")
     }
     val titleSmall = MaterialTheme.typography.titleSmall
-    val labelTitleStyle = remember(titleSmall) { titleSmall.posterTitleStyle() }
+    val labelTitleStyle = remember(titleSmall, foxFlixHomeStyle) {
+        val base = titleSmall.posterTitleStyle()
+        when (foxFlixHomeStyle) {
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> base
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX ->
+                base.copy(fontWeight = FontWeight.SemiBold)
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS ->
+                base.copy(fontWeight = FontWeight.Medium, fontSize = base.fontSize * 1.04f)
+        }
+    }
     // Each FoxFlix home style gets its own restrained TV-focus motion.
     // Netflix stays crisp and compact; Cinematic Glass gets a slower, more pronounced lift.
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
