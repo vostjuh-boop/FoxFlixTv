@@ -24,6 +24,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.data.local.DeviceUiPreferenceStore
 import com.nuvio.tv.data.local.V2AppearancePreferenceStore
 import com.nuvio.tv.domain.model.InterfaceExperience
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import com.nuvio.tv.domain.model.GlassPreset
 import com.nuvio.tv.domain.model.GlassTintMode
 import com.nuvio.tv.domain.model.NavigationStyle
@@ -117,6 +118,19 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
             }
         }
         if (appearance != null) {
+            V2ChoiceRow(
+                title = stringResource(R.string.foxflix_home_style_title),
+                subtitle = stringResource(R.string.foxflix_home_style_subtitle),
+                selected = appearance.foxFlixHomeStyle,
+                options = listOf(
+                    FoxFlixHomeStyle.ORIGINAL to stringResource(R.string.foxflix_home_style_original),
+                    FoxFlixHomeStyle.NETFLIX to stringResource(R.string.foxflix_home_style_netflix),
+                    FoxFlixHomeStyle.CINEMATIC_GLASS to stringResource(R.string.foxflix_home_style_cinematic)
+                ),
+                onSelect = { value ->
+                    V2AppearancePreferenceStore.update(context) { it.copy(foxFlixHomeStyle = value) }
+                }
+            )
             V2ChoiceRow(
                 title = stringResource(R.string.v2_look_title),
                 selected = appearance.visualStyle,
