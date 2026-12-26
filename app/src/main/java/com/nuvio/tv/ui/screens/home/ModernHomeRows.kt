@@ -1690,7 +1690,15 @@ private fun ModernCarouselCard(
     modifier: Modifier = Modifier
 ) {
     val isV2 = LocalV2Appearance.current != null
-    val cardShape = remember(cardCornerRadius) { RoundedCornerShape(cardCornerRadius) }
+    val foxFlixHomeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    // Netflix keeps a tighter poster silhouette; Cinematic Glass gets softer, wider-feeling
+    // corners. Original leaves the existing user-selected radius untouched.
+    val effectiveCardCornerRadius = when (foxFlixHomeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> cardCornerRadius
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 9.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 22.dp
+    }
+    val cardShape = remember(effectiveCardCornerRadius) { RoundedCornerShape(effectiveCardCornerRadius) }
     val cardDepthStyle = LocalCardDepthStyle.current
     val context = LocalContext.current
     val density = LocalDensity.current
