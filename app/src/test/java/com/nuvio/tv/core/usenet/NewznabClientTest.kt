@@ -333,10 +333,12 @@ class NewznabClientTest {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody(emptyPage))
             server.enqueue(MockResponse().setBody(emptyPage))
+            server.enqueue(MockResponse().setBody(emptyPage))
             val client = NewznabClient(MemoryStorage())
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt1"), NewznabCapabilities())
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt2", series = true, season = 1, episode = 2), NewznabCapabilities())
-            repeat(2) {
+            // A TV search makes both a season-pack request and an episode request.
+            repeat(3) {
                 val request = server.takeRequest()
                 assertEquals(USENET_USER_AGENT, request.getHeader("User-Agent"))
                 assertEquals("application/xml", request.getHeader("Accept"))
