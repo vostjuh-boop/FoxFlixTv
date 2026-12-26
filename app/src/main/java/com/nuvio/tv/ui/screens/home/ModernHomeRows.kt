@@ -1007,6 +1007,13 @@ internal fun ModernRowSection(
                 fontWeight = FontWeight.SemiBold
             )
         }
+        // Card rail spacing is a deliberate part of each selectable home style:
+        // Netflix is denser, Original keeps the familiar rhythm, and Glass breathes more.
+        val cardRailSpacing = when (homeStyle) {
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.md
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 10.dp
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 22.dp
+        }
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         val railHeaderModifier = remember(rowTitleBottom, rowLeadingInset) {
             Modifier
@@ -1454,7 +1461,7 @@ internal fun ModernRowSection(
                     }
                     .focusGroup(),
                 contentPadding = PaddingValues(start = rowStartPadding, end = ROW_END_PADDING),
-                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+                horizontalArrangement = Arrangement.spacedBy(cardRailSpacing)
             ) {
                 itemsIndexed(
                     items = row.items.list,
