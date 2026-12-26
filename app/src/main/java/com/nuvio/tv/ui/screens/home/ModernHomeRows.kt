@@ -1956,16 +1956,23 @@ private fun ModernCarouselCard(
     val titleSmall = MaterialTheme.typography.titleSmall
     val labelTitleStyle = remember(titleSmall) { titleSmall.posterTitleStyle() }
     // Each FoxFlix home style gets its own restrained TV-focus motion.
+    // Netflix stays crisp and compact; Cinematic Glass gets a slower, more pronounced lift.
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
+    val focusScaleTarget = if (focusedState.value) {
+        when (foxFlixHomeStyle) {
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.025f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.075f
+        }
+    } else 1f
+    val focusAnimationDuration = when (foxFlixHomeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 180
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 140
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 240
+    }
     val foxFlixFocusScale by animateFloatAsState(
-        targetValue = if (focusedState.value) {
-            when (foxFlixHomeStyle) {
-                com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
-                com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.035f
-                com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.06f
-            }
-        } else 1f,
-        animationSpec = tween(durationMillis = 180),
+        targetValue = focusScaleTarget,
+        animationSpec = tween(durationMillis = focusAnimationDuration),
         label = "foxflixHomeStyleFocusScale"
     )
 
