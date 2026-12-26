@@ -51,6 +51,7 @@ internal enum class V2PreferencePart { EXPERIENCE, QUALITY, SCALE }
 @Composable
 internal fun FoxFlixHomeStyleControl() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val stored by remember(context) { V2AppearancePreferenceStore.flow(context) }.collectAsState(initial = null)
     stored?.let { appearance ->
         SettingsGroupCard(title = stringResource(R.string.foxflix_home_style_title)) {
@@ -64,7 +65,7 @@ internal fun FoxFlixHomeStyleControl() {
                     FoxFlixHomeStyle.CINEMATIC_GLASS to stringResource(R.string.foxflix_home_style_cinematic)
                 ),
                 onSelect = { value ->
-                    kotlinx.coroutines.MainScope().launch {
+                    scope.launch {
                         V2AppearancePreferenceStore.update(context) { it.copy(foxFlixHomeStyle = value) }
                     }
                 }
@@ -143,6 +144,7 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                 )
             }
         }
+        if (appearance != null) {
             V2ChoiceRow(
                 title = stringResource(R.string.v2_look_title),
                 selected = appearance.visualStyle,
