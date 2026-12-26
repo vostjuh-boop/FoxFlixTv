@@ -85,6 +85,7 @@ import coil3.imageLoader
 import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import androidx.compose.ui.platform.LocalContext
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.MetaPreview
@@ -202,12 +203,17 @@ fun ModernHomeContent(
     val isSidebarExpanded = remember(sidebarExpanded) { derivedStateOf { sidebarExpanded } }
     val latestSidebarExpanded = rememberUpdatedState(sidebarExpanded)
     val lifecycleOwner by rememberUpdatedState(LocalLifecycleOwner.current)
-    val useLandscapePosters = uiState.modernLandscapePostersEnabled
     val v2Appearance = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current
+    val foxFlixHomeStyle = v2Appearance?.foxFlixHomeStyle ?: FoxFlixHomeStyle.ORIGINAL
+    // Keep each FoxFlix presentation on the real Modern content pipeline. Netflix uses
+    // the full-width hero with portrait artwork; Cinematic Glass uses wide artwork.
+    val useLandscapePosters = uiState.modernLandscapePostersEnabled ||
+        foxFlixHomeStyle == FoxFlixHomeStyle.CINEMATIC_GLASS
     val isV2 = v2Appearance != null
     val alwaysShowLandscapeClearlogo = uiState.alwaysShowLandscapeClearlogo
     val addonLandscapeBackdropLogo = uiState.addonLandscapeBackdropLogo
-    val fullScreenBackdrop = uiState.modernHeroFullScreenBackdropEnabled
+    val fullScreenBackdrop = uiState.modernHeroFullScreenBackdropEnabled ||
+        foxFlixHomeStyle != FoxFlixHomeStyle.ORIGINAL
     val artworkAccent = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current
     val trailerPlaybackTarget = uiState.focusedPosterBackdropTrailerPlaybackTarget
     val effectiveAutoplayEnabled =
