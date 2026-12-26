@@ -992,6 +992,21 @@ internal fun ModernRowSection(
         )
     ) {
         val rowTitle = row.title
+        val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+        val baseRowTitleStyle = modernRowTitleStyle(MaterialTheme.typography.titleMedium, rowTitle)
+        val styledRowTitleStyle = when (homeStyle) {
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> baseRowTitleStyle.copy(
+                fontWeight = FontWeight.Medium
+            )
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> baseRowTitleStyle.copy(
+                fontSize = baseRowTitleStyle.fontSize * 1.08f,
+                fontWeight = FontWeight.Bold
+            )
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> baseRowTitleStyle.copy(
+                fontSize = baseRowTitleStyle.fontSize * 1.04f,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         val railHeaderModifier = remember(rowTitleBottom, rowLeadingInset) {
             Modifier
@@ -1000,7 +1015,7 @@ internal fun ModernRowSection(
         }
         Text(
             text = rowTitle,
-            style = modernRowTitleStyle(MaterialTheme.typography.titleMedium, rowTitle),
+            style = styledRowTitleStyle,
             color = NuvioTheme.colors.TextPrimary,
             modifier = railHeaderModifier
         )
