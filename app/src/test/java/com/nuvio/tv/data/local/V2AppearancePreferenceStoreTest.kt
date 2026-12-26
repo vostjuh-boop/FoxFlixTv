@@ -102,7 +102,7 @@ class V2AppearancePreferenceStoreTest {
             setOf("visual_style", "navigation_style", "focus_style", "glint_ring", "accent_mode", "glass_tint_mode", "settings_background",
                 "player_chrome_style", "intro_animation_enabled", "intro_sound_enabled", "intro_style", "glass_preset",
                 "profile_picker_posters",
-                "original_obsidian", "glass_tint_custom", "match_accent_to_glass", "original_liquid_glass"),
+                "original_obsidian", "glass_tint_custom", "match_accent_to_glass", "original_liquid_glass", "foxflix_home_style"),
             saved.asMap().keys.map { it.name }.toSet()
         )
     }
@@ -131,6 +131,15 @@ class V2AppearancePreferenceStoreTest {
         )
         V2AppearancePreferenceStore.encode(saved, each)
         assertEquals(each, V2AppearancePreferenceStore.decode(saved))
+    }
+
+    @Test fun `each FoxFlix home style is saved and read back`() {
+        FoxFlixHomeStyle.entries.forEach { homeStyle ->
+            val saved = stored()
+            V2AppearancePreferenceStore.encode(saved, V2AppearancePreferences(foxFlixHomeStyle = homeStyle))
+            assertEquals(homeStyle, V2AppearancePreferenceStore.decode(saved).foxFlixHomeStyle)
+        }
+        assertEquals(FoxFlixHomeStyle.ORIGINAL, V2AppearancePreferenceStore.decode(emptyPreferences()).foxFlixHomeStyle)
     }
 
     @Test fun `a fresh box gets Glint and the poster page`() {
