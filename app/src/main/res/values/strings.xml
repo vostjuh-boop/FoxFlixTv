@@ -4873,4 +4873,9 @@
     <string name="player_error_card_proxy_rejected">Your proxy (%1$s) turned down the username or password. Check them in Settings, Advanced, Stream proxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV can\'t use a SOCKS5 proxy</string>
     <string name="player_error_card_proxy_mpv">Stream proxy is set to SOCKS5, which the MPV player can\'t use, so this source wasn\'t opened. Play it with ExoPlayer, or use an HTTP proxy.</string>
+    <string name="foxflix_home_style_title">Home screen style</string>
+    <string name="foxflix_home_style_subtitle">Choose the look of the FoxFlix home screen.</string>
+    <string name="foxflix_home_style_original">FoxFlix Original</string>
+    <string name="foxflix_home_style_netflix">Netflix Style</string>
+    <string name="foxflix_home_style_cinematic">Pure Cinematic Home Glass</string>
 </resources>
