@@ -4808,4 +4808,9 @@
     <string name="player_error_card_proxy_rejected">Je proxy (%1$s) heeft de gebruikersnaam of het wachtwoord geweigerd. Controleer ze via Instellingen, Geavanceerd, Streamproxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV kan geen SOCKS5-proxy gebruiken</string>
     <string name="player_error_card_proxy_mpv">Streamproxy staat op SOCKS5, dat de MPV-speler niet kan gebruiken, dus deze bron is niet geopend. Speel af met ExoPlayer, of gebruik een HTTP-proxy.</string>
+    <string name="foxflix_home_style_title">Startschermstijl</string>
+    <string name="foxflix_home_style_subtitle">Kies de uitstraling van het FoxFlix-startscherm.</string>
+    <string name="foxflix_home_style_original">FoxFlix Original</string>
+    <string name="foxflix_home_style_netflix">Netflix-stijl</string>
+    <string name="foxflix_home_style_cinematic">Pure Cinematic Home Glass</string>
 </resources>
