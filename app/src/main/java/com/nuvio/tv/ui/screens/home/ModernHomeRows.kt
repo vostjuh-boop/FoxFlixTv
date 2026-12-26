@@ -1955,6 +1955,19 @@ private fun ModernCarouselCard(
     }
     val titleSmall = MaterialTheme.typography.titleSmall
     val labelTitleStyle = remember(titleSmall) { titleSmall.posterTitleStyle() }
+    // Each FoxFlix home style gets its own restrained TV-focus motion.
+    // The focused card remains above neighbouring cards through the row's existing z-index handling.
+    val foxFlixFocusScale by animateFloatAsState(
+        targetValue = if (focusedState.value) {
+            when (foxFlixHomeStyle) {
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.035f
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.06f
+            }
+        } else 1f,
+        animationSpec = tween(durationMillis = 180),
+        label = "foxflixHomeStyleFocusScale"
+    )
 
     Column(
         modifier = modifier
@@ -1985,6 +1998,10 @@ private fun ModernCarouselCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(cardHeight)
+                .graphicsLayer {
+                    scaleX = foxFlixFocusScale
+                    scaleY = foxFlixFocusScale
+                }
                 // One description per card: the artwork, badges and overlays inside are not read one by one.
                 .semantics { contentDescription = cardDescription }
                 .rowFocusRing(focusedState, cardShape)
