@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [dev]
+  push:
+    branches: [foxflix-ui-work]
   workflow_dispatch:
 
 permissions:
