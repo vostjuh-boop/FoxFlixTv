@@ -1166,13 +1166,20 @@ fun ModernHomeContent(
             val foregroundModifier = remember(sidebarPageLayout, heroLayoutDirection) {
                 Modifier.sidebarPageContent(sidebarPageLayout, heroLayoutDirection)
             }
-            val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight, screenHeight, foregroundModifier) {
+            // Keep the hero copy visually connected to the first content rail,
+            // while giving each selectable home style its own breathing room.
+            val heroToRowsGap = when (foxFlixHomeStyle) {
+                FoxFlixHomeStyle.ORIGINAL -> 24.dp
+                FoxFlixHomeStyle.NETFLIX -> 16.dp
+                FoxFlixHomeStyle.CINEMATIC_GLASS -> 32.dp
+            }
+            val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight, screenHeight, foregroundModifier, heroToRowsGap) {
                 foregroundModifier
                     .align(Alignment.BottomStart)
                     .padding(
                         start = rowHorizontalPadding,
                         end = NuvioTheme.spacing.xxxl,
-                        bottom = NuvioTheme.spacing.none + rowsViewportHeight + NuvioTheme.spacing.lg
+                        bottom = rowsViewportHeight + heroToRowsGap
                     )
                     .heightIn(max = modernHeroTextMaxHeight(screenHeight, rowsViewportHeight))
                     .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
