@@ -1007,11 +1007,13 @@ internal fun ModernRowSection(
             )
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> baseRowTitleStyle.copy(
                 fontSize = baseRowTitleStyle.fontSize * 1.08f,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.12.sp
             )
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> baseRowTitleStyle.copy(
                 fontSize = baseRowTitleStyle.fontSize * 1.08f,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.22.sp
             )
         }
         // Card rail spacing is a deliberate part of each selectable home style:
