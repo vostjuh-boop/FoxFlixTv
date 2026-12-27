@@ -21,30 +21,21 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 
-// FoxFlix brand colors (match with arc_brand.xml)
-private val FoxFlixPrimary = Color(0xFFE85D04)
-private val FoxFlixGold = Color(0xFFFFBA08)
-private val FoxFlixDark = Color(0xFF03050A)
-private val FoxFlixSurface = Color(0xFF0A0E17)
+private val Night = Color(0xFF07101C)
+private val Orange = Color(0xFFF47721)
+private val Silver = Color(0xFFF2F0EC)
 
 @Composable
-fun SplashScreen(
-    onFinished: () -> Unit
-) {
-    val textMeasurer = rememberTextMeasurer()
+fun SplashScreen(onFinished: () -> Unit) {
     val progress = remember { Animatable(0f) }
+    val textMeasurer = rememberTextMeasurer()
 
     LaunchedEffect(Unit) {
         progress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(
-                durationMillis = 2800,
-                easing = FastOutSlowInEasing
-            )
+            1f,
+            animationSpec = tween(durationMillis = 1250, easing = FastOutSlowInEasing)
         )
-        delay(400)
         onFinished()
     }
 
@@ -53,103 +44,114 @@ fun SplashScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(FoxFlixDark, FoxFlixSurface, FoxFlixDark)
+                    listOf(Color(0xFF111B2B), Night, Color(0xFF03050A))
                 )
             )
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize()) {
             val p = progress.value
-            drawFoxWalking(p)
-            drawFoxFlixText(p, textMeasurer)
+            val w = size.width
+            val h = size.height
+
+            // Warm moon and distant cinematic mountain layers.
+            drawCircle(
+                color = Color(0xFFFFB56B).copy(alpha = 0.88f),
+                radius = h * 0.19f,
+                center = Offset(w * 0.77f, h * 0.35f)
+            )
+            drawMountain(
+                listOf(
+                    Offset(0f, h * 0.72f), Offset(w * 0.16f, h * 0.40f),
+                    Offset(w * 0.29f, h * 0.59f), Offset(w * 0.48f, h * 0.32f),
+                    Offset(w * 0.68f, h * 0.64f), Offset(w * 0.84f, h * 0.43f),
+                    Offset(w, h * 0.68f)
+                ),
+                h,
+                Color(0xFF172335)
+            )
+            drawMountain(
+                listOf(
+                    Offset(0f, h * 0.82f), Offset(w * 0.20f, h * 0.57f),
+                    Offset(w * 0.38f, h * 0.75f), Offset(w * 0.59f, h * 0.51f),
+                    Offset(w * 0.78f, h * 0.77f), Offset(w, h * 0.58f)
+                ),
+                h,
+                Color(0xFF0D1726)
+            )
+            drawRect(
+                brush = Brush.verticalGradient(
+                    listOf(Color.Transparent, Color(0xDD03070D)),
+                    startY = h * 0.78f,
+                    endY = h
+                ),
+                topLeft = Offset(0f, h * 0.78f),
+                size = androidx.compose.ui.geometry.Size(w, h * 0.22f)
+            )
+
+            // A restrained fox silhouette on the ridge.
+            val foxX = w * 0.27f
+            val foxY = h * 0.70f
+            val foxScale = (h / 900f).coerceIn(0.55f, 1.15f)
+            val fox = Path().apply {
+                moveTo(foxX - 42f * foxScale, foxY)
+                lineTo(foxX - 35f * foxScale, foxY - 58f * foxScale)
+                lineTo(foxX - 10f * foxScale, foxY - 38f * foxScale)
+                lineTo(foxX + 8f * foxScale, foxY - 62f * foxScale)
+                lineTo(foxX + 35f * foxScale, foxY - 42f * foxScale)
+                lineTo(foxX + 50f * foxScale, foxY - 8f * foxScale)
+                lineTo(foxX + 34f * foxScale, foxY + 2f * foxScale)
+                lineTo(foxX + 18f * foxScale, foxY - 9f * foxScale)
+                lineTo(foxX - 4f * foxScale, foxY + 4f * foxScale)
+                close()
+            }
+            drawPath(fox, Color(0xFF05080E))
+
+            // The wordmark arrives with a short, elegant fade and scale.
+            val logoAlpha = p.coerceIn(0f, 1f)
+            val logo = textMeasurer.measure(
+                "FoxFlix",
+                TextStyle(
+                    fontSize = (h * 0.105f).coerceIn(38f, 82f).sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.5.sp,
+                    color = Silver.copy(alpha = logoAlpha)
+                )
+            )
+            val logoX = w * 0.43f
+            val logoY = h * 0.43f - logo.size.height / 2f
+            drawText(
+                textMeasurer,
+                "FoxFlix",
+                topLeft = Offset(logoX + 1.5f, logoY + 2f),
+                style = TextStyle(
+                    fontSize = (h * 0.105f).coerceIn(38f, 82f).sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.5.sp,
+                    color = Orange.copy(alpha = logoAlpha * 0.75f)
+                )
+            )
+            drawText(
+                textMeasurer,
+                "FoxFlix",
+                topLeft = Offset(logoX, logoY),
+                style = TextStyle(
+                    fontSize = (h * 0.105f).coerceIn(38f, 82f).sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.5.sp,
+                    color = Silver.copy(alpha = logoAlpha)
+                )
+            )
         }
     }
 }
 
-private fun DrawScope.drawFoxWalking(progress: Float) {
-    val centerY = size.height * 0.48f
-    val startX = size.width * 0.08f
-    val endX = size.width * 0.62f
-    val currentX = startX + (endX - startX) * progress
-
-    // Soft glow trail
-    if (progress > 0.05f) {
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    FoxFlixPrimary.copy(alpha = 0.25f * progress),
-                    Color.Transparent
-                ),
-                center = Offset(currentX - 40f, centerY),
-                radius = 180f
-            ),
-            radius = 180f,
-            center = Offset(currentX - 40f, centerY)
-        )
-    }
-
-    // Simple elegant fox silhouette (stylized)
-    val foxPath = Path().apply {
-        val s = 90f
-        moveTo(currentX, centerY - s * 0.3f)
-        cubicTo(
-            currentX + s * 0.4f, centerY - s * 0.7f,
-            currentX + s * 0.9f, centerY - s * 0.2f,
-            currentX + s * 0.6f, centerY + s * 0.15f
-        )
-        cubicTo(
-            currentX + s * 0.3f, centerY + s * 0.4f,
-            currentX - s * 0.2f, centerY + s * 0.35f,
-            currentX - s * 0.35f, centerY + s * 0.1f
-        )
+private fun DrawScope.drawMountain(points: List<Offset>, height: Float, color: Color) {
+    val path = Path().apply {
+        moveTo(points.first().x, points.first().y)
+        points.drop(1).forEach { lineTo(it.x, it.y) }
+        lineTo(size.width, height)
+        lineTo(0f, height)
         close()
     }
-
-    drawPath(
-        path = foxPath,
-        brush = Brush.linearGradient(
-            colors = listOf(FoxFlixPrimary, FoxFlixGold),
-            start = Offset(currentX - 50f, centerY),
-            end = Offset(currentX + 70f, centerY)
-        )
-    )
-
-    // Small ear accent
-    val earPath = Path().apply {
-        moveTo(currentX + 20f, centerY - 55f)
-        lineTo(currentX + 48f, centerY - 95f)
-        lineTo(currentX + 55f, centerY - 50f)
-        close()
-    }
-    drawPath(earPath, color = FoxFlixGold.copy(alpha = 0.85f))
-}
-
-private fun DrawScope.drawFoxFlixText(progress: Float, textMeasurer: androidx.compose.ui.text.TextMeasurer) {
-    if (progress < 0.45f) return
-
-    val textAlpha = ((progress - 0.45f) / 0.4f).coerceIn(0f, 1f)
-    val text = "FoxFlix"
-    val style = TextStyle(
-        fontSize = 72.sp,
-        fontWeight = FontWeight.Medium,
-        color = Color.White.copy(alpha = textAlpha)
-    )
-
-    val measured = textMeasurer.measure(text, style)
-    val textX = size.width * 0.68f
-    val textY = size.height * 0.42f - measured.size.height / 2f
-
-    // Subtle gold glow behind text
-    drawText(
-        textMeasurer = textMeasurer,
-        text = text,
-        style = style.copy(color = FoxFlixGold.copy(alpha = textAlpha * 0.35f)),
-        topLeft = Offset(textX + 2f, textY + 2f)
-    )
-
-    drawText(
-        textMeasurer = textMeasurer,
-        text = text,
-        style = style,
-        topLeft = Offset(textX, textY)
-    )
+    drawPath(path, color)
 }
