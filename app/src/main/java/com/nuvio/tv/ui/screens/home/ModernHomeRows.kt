@@ -1056,7 +1056,8 @@ internal fun ModernRowSection(
             ).width
         }
         val screenWidthPx = LocalContext.current.resources.displayMetrics.widthPixels
-        val cardSpacing = NuvioTheme.spacing.md
+        // Keep prefetch viewport math aligned with the actual style-specific LazyRow spacing.
+        val cardSpacing = cardRailSpacing
         val unseenRowCards = with(LocalDensity.current) {
             nestedPrefetchCountFor(
                 viewportWidthPx = screenWidthPx - rowLeadingInset.roundToPx(),
