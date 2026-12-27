@@ -1990,9 +1990,16 @@ private fun ModernCarouselCard(
         when (foxFlixHomeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> base
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX ->
-                base.copy(fontWeight = FontWeight.SemiBold)
+                base.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = base.lineHeight * 0.96f
+                )
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS ->
-                base.copy(fontWeight = FontWeight.Medium, fontSize = base.fontSize * 1.04f)
+                base.copy(
+                    fontWeight = FontWeight.Medium,
+                    fontSize = base.fontSize * 1.04f,
+                    lineHeight = base.lineHeight * 1.08f
+                )
         }
     }
     // Each FoxFlix home style gets its own restrained TV-focus motion.
