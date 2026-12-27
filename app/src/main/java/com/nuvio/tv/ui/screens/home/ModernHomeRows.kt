@@ -2334,12 +2334,32 @@ private fun ModernCarouselCard(
                     val labelBackgroundAlpha = when (foxFlixHomeStyle) {
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.70f
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.86f
-                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.54f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.64f
+                    }
+                    val labelTextStyle = when (foxFlixHomeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> MaterialTheme.typography.labelSmall
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.2.sp
+                        )
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                    val labelHorizontalPadding = when (foxFlixHomeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 8.dp
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 7.dp
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 9.dp
+                    }
+                    val labelVerticalPadding = when (foxFlixHomeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 2.dp
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 3.dp
                     }
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.9f),
+                        style = labelTextStyle,
+                        color = Color.White.copy(alpha = 0.96f),
                         maxLines = 1,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
@@ -2347,7 +2367,7 @@ private fun ModernCarouselCard(
                             .zIndex(2f)
                             .clip(labelShape)
                             .background(Color.Black.copy(alpha = labelBackgroundAlpha))
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                            .padding(horizontal = labelHorizontalPadding, vertical = labelVerticalPadding)
                     )
                 }
 
