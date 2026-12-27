@@ -2019,6 +2019,26 @@ private fun ModernCarouselCard(
                 )
         }
     }
+    val subtitleLabelStyle = remember(MaterialTheme.typography.labelSmall, foxFlixHomeStyle) {
+        val base = MaterialTheme.typography.labelSmall
+        when (foxFlixHomeStyle) {
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> base
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> base.copy(
+                fontSize = base.fontSize * 0.96f,
+                letterSpacing = 0.12.sp
+            )
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> base.copy(
+                fontSize = base.fontSize * 1.04f,
+                letterSpacing = 0.18.sp,
+                lineHeight = base.lineHeight * 1.08f
+            )
+        }
+    }
+    val subtitleLabelGap = when (foxFlixHomeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.xxs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.xs
+    }
     // Each FoxFlix home style gets its own restrained TV-focus motion.
     // Netflix stays crisp and compact; Cinematic Glass gets a slower, more pronounced lift.
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
@@ -2421,10 +2441,10 @@ private fun ModernCarouselCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 item.subtitle?.takeIf { it.isNotBlank() }?.let { subtitle ->
-                    Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
+                    Spacer(modifier = Modifier.height(subtitleLabelGap))
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.labelSmall.copy(
+                        style = subtitleLabelStyle.copy(
                             textDirection = subtitle.contentTextDirection()
                         ),
                         color = NuvioTheme.colors.TextSecondary,
