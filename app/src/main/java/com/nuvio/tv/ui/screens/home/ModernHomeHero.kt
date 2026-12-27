@@ -999,12 +999,24 @@ private fun HeroCombinedMetaBadge(
     textStyle: androidx.compose.ui.text.TextStyle,
     contentColor: Color
 ) {
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val badgeRadius = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 6.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 4.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 10.dp
+    }
+    val badgeShape = RoundedCornerShape(badgeRadius)
+    val badgeHorizontalPadding = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.sm
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.md
+    }
     val dividerColor = contentColor.copy(alpha = 0.55f)
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .arcInset(RoundedCornerShape(6.dp), Color.White.copy(alpha = 0.08f))
-            .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
+            .clip(badgeShape)
+            .arcInset(badgeShape, Color.White.copy(alpha = if (homeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS) 0.13f else 0.08f))
+            .padding(horizontal = badgeHorizontalPadding, vertical = NuvioTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
     ) {
@@ -1038,11 +1050,23 @@ private fun HeroMetaBadge(
     textStyle: androidx.compose.ui.text.TextStyle,
     contentColor: Color
 ) {
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val badgeRadius = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 6.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 4.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 10.dp
+    }
+    val badgeShape = RoundedCornerShape(badgeRadius)
+    val badgeHorizontalPadding = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.sm
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.md
+    }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .arcInset(RoundedCornerShape(6.dp), Color.White.copy(alpha = 0.08f))
-            .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
+            .clip(badgeShape)
+            .arcInset(badgeShape, Color.White.copy(alpha = if (homeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS) 0.13f else 0.08f))
+            .padding(horizontal = badgeHorizontalPadding, vertical = NuvioTheme.spacing.xs),
         contentAlignment = Alignment.Center
     ) {
         Text(
