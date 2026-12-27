@@ -108,8 +108,9 @@ object ThemeColors {
         secondaryVariant = Color(0xFF8C929B),
         onSecondary = NuvioPrimitives.neutral925,
         onSecondaryVariant = NuvioPrimitives.neutral925,
-        focusRing = Color(0xFFEEF0F4),
-        focusBackground = Color(0x20EEF0F4),
+        // FoxFlix brand focus treatment: warm orange remains clearly visible on dark TV surfaces.
+        focusRing = Color(0xFFFF8A3D),
+        focusBackground = Color(0x33F47721),
         background = Color(0xFF050506),
         backgroundElevated = Color(0xFF0F1012),
         backgroundCard = Color(0xFF17181B),
