@@ -1003,7 +1003,7 @@ internal fun ModernRowSection(
                 fontWeight = FontWeight.Bold
             )
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> baseRowTitleStyle.copy(
-                fontSize = baseRowTitleStyle.fontSize * 1.04f,
+                fontSize = baseRowTitleStyle.fontSize * 1.08f,
                 fontWeight = FontWeight.SemiBold
             )
         }
