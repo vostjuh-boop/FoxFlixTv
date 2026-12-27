@@ -2073,6 +2073,20 @@ private fun ModernCarouselCard(
         animationSpec = spring(dampingRatio = focusSpringDamping, stiffness = focusSpringStiffness),
         label = "foxflixHomeStyleFocusScale"
     )
+    // A restrained animated lift makes the focused poster easier to track from the sofa.
+    // The three styles keep distinct movement without changing the card's measured layout.
+    val focusLiftTarget = if (focusedState.value && !isFastScrollingState.value) {
+        when (foxFlixHomeStyle) {
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> -2f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> -1f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> -3f
+        }
+    } else 0f
+    val foxFlixFocusLift by animateFloatAsState(
+        targetValue = focusLiftTarget,
+        animationSpec = spring(dampingRatio = focusSpringDamping, stiffness = focusSpringStiffness),
+        label = "foxflixHomeStyleFocusLift"
+    )
     // Keep poster captions visually tied to their artwork in every selectable home style.
     // Netflix uses a tighter editorial label; Cinematic Glass gets a little more breathing room.
     val cardLabelGap = when (foxFlixHomeStyle) {
@@ -2113,6 +2127,7 @@ private fun ModernCarouselCard(
                 .graphicsLayer {
                     scaleX = foxFlixFocusScale
                     scaleY = foxFlixFocusScale
+                    translationY = foxFlixFocusLift * density
                 }
                 // One description per card: the artwork, badges and overlays inside are not read one by one.
                 .semantics { contentDescription = cardDescription }
