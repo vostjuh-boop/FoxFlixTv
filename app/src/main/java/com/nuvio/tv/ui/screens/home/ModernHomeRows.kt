@@ -2040,6 +2040,11 @@ private fun ModernCarouselCard(
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.xs
     }
+    val posterCaptionHorizontalPadding = when (foxFlixHomeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.xs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.sm
+    }
     // Each FoxFlix home style gets its own restrained TV-focus motion.
     // Netflix stays crisp and compact; Cinematic Glass gets a slower, more pronounced lift.
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
@@ -2430,7 +2435,7 @@ private fun ModernCarouselCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = NuvioTheme.spacing.xs)
+                    .padding(horizontal = posterCaptionHorizontalPadding)
             ) {
                 Text(
                     text = item.title,
