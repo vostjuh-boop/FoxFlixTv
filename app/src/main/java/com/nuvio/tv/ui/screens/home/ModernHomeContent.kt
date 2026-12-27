@@ -813,11 +813,20 @@ fun ModernHomeContent(
     val landscapeCatalogCardHeight = landscapeCatalogCardWidth / 1.77f
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
-    val continueWatchingScale = 1.34f
+    val continueWatchingScale = when (foxFlixHomeStyle) {
+        FoxFlixHomeStyle.ORIGINAL -> 1.34f
+        FoxFlixHomeStyle.NETFLIX -> 1.22f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.42f
+    }
+    val continueWatchingWideWidthFactor = when (foxFlixHomeStyle) {
+        FoxFlixHomeStyle.ORIGINAL -> 2.1f
+        FoxFlixHomeStyle.NETFLIX -> 1.95f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 2.2f
+    }
     val continueWatchingCardWidth = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardWidth
         // Wide still scales with the poster width setting so it matches the rest of the row.
-        ContinueWatchingCardStyle.WIDE -> portraitBaseWidth * 2.1f
+        ContinueWatchingCardStyle.WIDE -> portraitBaseWidth * continueWatchingWideWidthFactor
         ContinueWatchingCardStyle.CARD -> portraitBaseWidth * 1.24f * continueWatchingScale
     }
     val continueWatchingCardHeight = when (continueWatchingStyle) {
