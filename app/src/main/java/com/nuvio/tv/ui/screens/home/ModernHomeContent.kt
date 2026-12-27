@@ -803,7 +803,12 @@ fun ModernHomeContent(
     LaunchedEffect(drawnPosterPx, drawnLogoPx, drawnScreenPx) {
         DrawnArtworkWidths.report(drawnPosterPx, drawnLogoPx, drawnScreenPx)
     }
-    val portraitCatalogCardHeight = portraitBaseHeight * 0.84f * portraitModernPosterScale
+    val portraitCardHeightFactor = when (foxFlixHomeStyle) {
+        FoxFlixHomeStyle.ORIGINAL -> 0.84f
+        FoxFlixHomeStyle.NETFLIX -> 0.80f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.90f
+    }
+    val portraitCatalogCardHeight = portraitBaseHeight * portraitCardHeightFactor * portraitModernPosterScale
     val landscapeCatalogCardWidth = portraitBaseWidth * landscapeCardWidthFactor * landscapeModernPosterScale
     val landscapeCatalogCardHeight = landscapeCatalogCardWidth / 1.77f
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
