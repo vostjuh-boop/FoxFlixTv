@@ -1998,7 +1998,8 @@ private fun ModernCarouselCard(
     // Each FoxFlix home style gets its own restrained TV-focus motion.
     // Netflix stays crisp and compact; Cinematic Glass gets a slower, more pronounced lift.
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
-    val focusScaleTarget = if (focusedState.value) {
+    // Keep fast DPAD scrolling visually steady: focus scaling resumes as soon as the key is released.
+    val focusScaleTarget = if (focusedState.value && !isFastScrollingState.value) {
         when (foxFlixHomeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.025f
