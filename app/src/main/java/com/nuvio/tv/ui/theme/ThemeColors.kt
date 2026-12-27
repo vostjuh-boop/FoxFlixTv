@@ -27,6 +27,10 @@ data class ThemeColorPalette(
 )
 
 object ThemeColors {
+    // The focus indicator is a fixed FoxFlix brand cue; selectable theme colors remain unchanged.
+    private val FoxFlixFocusOrange = Color(0xFFFF8A3D)
+    private val FoxFlixFocusBackground = Color(0x33F47721)
+
     val Crimson = ThemeColorPalette(
         secondary = NuvioPrimitives.red500,
         secondaryVariant = NuvioPrimitives.red600,
@@ -109,8 +113,8 @@ object ThemeColors {
         onSecondary = NuvioPrimitives.neutral925,
         onSecondaryVariant = NuvioPrimitives.neutral925,
         // FoxFlix brand focus treatment: warm orange remains clearly visible on dark TV surfaces.
-        focusRing = Color(0xFFFF8A3D),
-        focusBackground = Color(0x33F47721),
+        focusRing = FoxFlixFocusOrange,
+        focusBackground = FoxFlixFocusBackground,
         background = Color(0xFF050506),
         backgroundElevated = Color(0xFF0F1012),
         backgroundCard = Color(0xFF17181B),
@@ -121,7 +125,7 @@ object ThemeColors {
         theme: AppTheme,
         customColors: CustomThemeColors = CustomThemeColors.Default
     ): ThemeColorPalette {
-        return when (theme) {
+        val palette = when (theme) {
             AppTheme.CUSTOM -> customColors.toColorPalette()
             AppTheme.GOLD -> SupporterThemeColors.Gold
             AppTheme.JADE -> SupporterThemeColors.Jade
@@ -138,5 +142,11 @@ object ThemeColors {
             AppTheme.WHITE -> White
             AppTheme.SILVER -> Silver
         }
+        // Keep the focus outline unmistakably FoxFlix-orange in every selectable color theme.
+        return palette.copy(
+            focusRing = FoxFlixFocusOrange,
+            focusRingGradient = listOf(FoxFlixFocusOrange),
+            focusBackground = FoxFlixFocusBackground
+        )
     }
 }
