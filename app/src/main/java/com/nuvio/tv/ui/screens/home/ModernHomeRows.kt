@@ -1024,6 +1024,8 @@ internal fun ModernRowSection(
             text = rowTitle,
             style = styledRowTitleStyle,
             color = NuvioTheme.colors.TextPrimary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = railHeaderModifier
         )
 
