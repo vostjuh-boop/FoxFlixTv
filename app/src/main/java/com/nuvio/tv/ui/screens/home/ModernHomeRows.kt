@@ -2003,14 +2003,16 @@ private fun ModernCarouselCard(
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.075f
         }
     } else 1f
-    val focusAnimationDuration = when (foxFlixHomeStyle) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 180
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 140
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 240
+    // Spring motion feels more natural when moving focus with a TV remote, while each style
+    // keeps its own response speed: Netflix is crisp, Original balanced, and Glass softer.
+    val focusSpringStiffness = when (foxFlixHomeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 500f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 650f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 380f
     }
     val foxFlixFocusScale by animateFloatAsState(
         targetValue = focusScaleTarget,
-        animationSpec = tween(durationMillis = focusAnimationDuration),
+        animationSpec = spring(dampingRatio = 0.82f, stiffness = focusSpringStiffness),
         label = "foxflixHomeStyleFocusScale"
     )
 
