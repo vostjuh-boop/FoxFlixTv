@@ -516,6 +516,12 @@ internal fun ModernHomeRowsList(
     }
 
     val rowListKeys = remember(carouselRows) { HomeLazyKeys.unique("rows", carouselRows.list.map { it.key }) }
+    // Give each FoxFlix home style its own vertical rhythm: compact Netflix rails and more breathing room for Glass.
+    val foxFlixVerticalRowSpacing = when (com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.xl
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xl * 0.88f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.xl * 1.16f
+    }
 
     CompositionLocalProvider(
         LocalBringIntoViewSpec provides verticalRowBringIntoViewSpec,
@@ -675,7 +681,7 @@ internal fun ModernHomeRowsList(
                     },
                 ),
             contentPadding = PaddingValues(bottom = rowsViewportHeight),
-            verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xl)
+            verticalArrangement = Arrangement.spacedBy(foxFlixVerticalRowSpacing)
         ) {
             itemsIndexed(
                 items = carouselRows.list,
