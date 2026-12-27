@@ -2127,7 +2127,7 @@ private fun ModernCarouselCard(
                 .graphicsLayer {
                     scaleX = foxFlixFocusScale
                     scaleY = foxFlixFocusScale
-                    translationY = foxFlixFocusLift * density
+                    translationY = foxFlixFocusLift.dp.toPx()
                 }
                 // One description per card: the artwork, badges and overlays inside are not read one by one.
                 .semantics { contentDescription = cardDescription }
