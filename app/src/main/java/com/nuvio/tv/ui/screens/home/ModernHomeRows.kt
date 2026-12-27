@@ -981,18 +981,25 @@ internal fun ModernRowSection(
             })
         }
     }
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val rowBottomSpacing = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 12.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 6.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 20.dp
+    }
     Column(
-        modifier = Modifier.then(
-            if (blockingFocusExit.value) {
-                Modifier.focusProperties {
-                    up = FocusRequester.Cancel
-                    down = FocusRequester.Cancel
-                }
-            } else Modifier
-        )
+        modifier = Modifier
+            .padding(bottom = rowBottomSpacing)
+            .then(
+                if (blockingFocusExit.value) {
+                    Modifier.focusProperties {
+                        up = FocusRequester.Cancel
+                        down = FocusRequester.Cancel
+                    }
+                } else Modifier
+            )
     ) {
         val rowTitle = row.title
-        val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
         val baseRowTitleStyle = modernRowTitleStyle(MaterialTheme.typography.titleMedium, rowTitle)
         val styledRowTitleStyle = when (homeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> baseRowTitleStyle.copy(
