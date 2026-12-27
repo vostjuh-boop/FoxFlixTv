@@ -2304,6 +2304,16 @@ private fun ModernCarouselCard(
                 }
 
                 item.cornerLabel?.takeIf { it.isNotBlank() }?.let { label ->
+                    val labelShape = when (foxFlixHomeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> RoundedCornerShape(999.dp)
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> RoundedCornerShape(5.dp)
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> RoundedCornerShape(10.dp)
+                    }
+                    val labelBackgroundAlpha = when (foxFlixHomeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.70f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.86f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.54f
+                    }
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelSmall,
@@ -2313,8 +2323,8 @@ private fun ModernCarouselCard(
                             .align(Alignment.TopEnd)
                             .padding(end = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm)
                             .zIndex(2f)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color.Black.copy(alpha = 0.7f))
+                            .clip(labelShape)
+                            .background(Color.Black.copy(alpha = labelBackgroundAlpha))
                             .padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
