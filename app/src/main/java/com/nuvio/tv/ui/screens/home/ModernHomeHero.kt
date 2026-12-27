@@ -601,7 +601,13 @@ private fun HeroTitleContent(
     )
     val metaScale = 1f
     val titleSpacing = NuvioTheme.spacing.sm * titleScale
-    val metaSpacing = NuvioTheme.spacing.sm * metaScale
+    // Keep hero metadata density aligned with the selected home style.
+    // Netflix is compact; Original stays balanced; Glass gives details more room.
+    val metaSpacing = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.sm * metaScale
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xs * metaScale
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.md * metaScale
+    }
     val imdbMetaSpacing = NuvioTheme.spacing.xs * metaScale
     val context = LocalContext.current
     val density = LocalDensity.current
