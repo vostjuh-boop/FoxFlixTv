@@ -583,10 +583,16 @@ private fun HeroTitleContent(
         animationSpec = tween(durationMillis = 480),
         label = "heroMetaFade"
     )
-    val scaledTitleStyle = remember(headlineLarge, titleScale) {
+    val heroTitleWeight = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> FontWeight.SemiBold
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> FontWeight.Bold
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> FontWeight.Medium
+    }
+    val scaledTitleStyle = remember(headlineLarge, titleScale, heroTitleWeight) {
         headlineLarge.copy(
             fontSize = headlineLarge.fontSize * titleScale,
-            lineHeight = headlineLarge.lineHeight * titleScale
+            lineHeight = headlineLarge.lineHeight * titleScale,
+            fontWeight = heroTitleWeight
         )
     }
     val scaledDescriptionStyle = remember(bodyMedium, descriptionScale) {
