@@ -432,8 +432,10 @@ internal fun ModernHeroGradientLayer(
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.76f
                     }
                 }
-                val verticalGradient = Brush.verticalGradient(
-                    colorStops = if (fullScreen) {
+                // The lower edge must protect row readability, but the transition differs
+                // by home style: Netflix is more decisive, while Glass keeps the artwork airy.
+                val verticalStops = when (homeStyle) {
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> if (fullScreen) {
                         arrayOf(
                             0.0f to Color.Transparent,
                             0.30f to bgColor.copy(alpha = 0.35f),
@@ -447,7 +449,40 @@ internal fun ModernHeroGradientLayer(
                             0.75f to bgColor.copy(alpha = 0.65f),
                             1.0f to bgColor
                         )
-                    },
+                    }
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> if (fullScreen) {
+                        arrayOf(
+                            0.0f to Color.Transparent,
+                            0.24f to bgColor.copy(alpha = 0.42f),
+                            0.54f to bgColor.copy(alpha = 0.82f),
+                            1.0f to bgColor
+                        )
+                    } else {
+                        arrayOf(
+                            0.0f to Color.Transparent,
+                            0.34f to bgColor.copy(alpha = 0.32f),
+                            0.70f to bgColor.copy(alpha = 0.76f),
+                            1.0f to bgColor
+                        )
+                    }
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> if (fullScreen) {
+                        arrayOf(
+                            0.0f to Color.Transparent,
+                            0.36f to bgColor.copy(alpha = 0.28f),
+                            0.68f to bgColor.copy(alpha = 0.68f),
+                            1.0f to bgColor
+                        )
+                    } else {
+                        arrayOf(
+                            0.0f to Color.Transparent,
+                            0.46f to bgColor.copy(alpha = 0.20f),
+                            0.80f to bgColor.copy(alpha = 0.58f),
+                            1.0f to bgColor
+                        )
+                    }
+                }
+                val verticalGradient = Brush.verticalGradient(
+                    colorStops = verticalStops,
                     startY = bottomStripStartY,
                     endY = size.height
                 )
