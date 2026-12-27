@@ -1926,7 +1926,7 @@ open class MainActivity : ComponentActivity() {
                     "JANK: ${frameData.frameDurationUiNanos / 1_000_000}ms | states: ${frameData.states}"
                 )
             }
-        }
+        } }
     }
 
     /** Box testing only: `adb shell setprop debug.arc.quality.jank 3` makes every third frame count as late for the quality governor. */
