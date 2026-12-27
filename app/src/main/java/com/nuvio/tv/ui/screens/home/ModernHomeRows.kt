@@ -1018,8 +1018,9 @@ internal fun ModernRowSection(
         // Netflix is denser, Original keeps the familiar rhythm, and Glass breathes more.
         val cardRailSpacing = when (homeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.md
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 10.dp
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 22.dp
+            // Netflix keeps more artwork visible across the TV screen; Glass gives posters room to breathe.
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 8.dp
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 24.dp
         }
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         // Keep the title-to-poster gap in rhythm with each style's overall density.
