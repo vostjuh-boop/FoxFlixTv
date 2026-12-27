@@ -1022,9 +1022,15 @@ internal fun ModernRowSection(
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 22.dp
         }
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
-        val railHeaderModifier = remember(rowTitleBottom, rowLeadingInset) {
+        // Keep the title-to-poster gap in rhythm with each style's overall density.
+        val styledRowTitleBottom = when (homeStyle) {
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> rowTitleBottom
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> rowTitleBottom * 0.82f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> rowTitleBottom * 1.22f
+        }
+        val railHeaderModifier = remember(styledRowTitleBottom, rowLeadingInset) {
             Modifier
-                .padding(start = rowLeadingInset, end = MODERN_ROW_TITLE_END, bottom = rowTitleBottom)
+                .padding(start = rowLeadingInset, end = MODERN_ROW_TITLE_END, bottom = styledRowTitleBottom)
                 .fillMaxWidth()
         }
         Text(
