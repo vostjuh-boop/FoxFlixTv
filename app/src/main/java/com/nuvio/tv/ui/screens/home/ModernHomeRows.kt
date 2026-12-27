@@ -2043,6 +2043,13 @@ private fun ModernCarouselCard(
         animationSpec = spring(dampingRatio = focusSpringDamping, stiffness = focusSpringStiffness),
         label = "foxflixHomeStyleFocusScale"
     )
+    // Keep poster captions visually tied to their artwork in every selectable home style.
+    // Netflix uses a tighter editorial label; Cinematic Glass gets a little more breathing room.
+    val cardLabelGap = when (foxFlixHomeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.sm
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.md
+    }
 
     Column(
         modifier = modifier
@@ -2058,7 +2065,7 @@ private fun ModernCarouselCard(
                 }
             }
             .recompositionHighlighter(),
-        verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
+        verticalArrangement = Arrangement.spacedBy(cardLabelGap)
     ) {
         NuvioCard(
             onClick = {
