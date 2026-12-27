@@ -553,8 +553,6 @@ open class MainActivity : ComponentActivity() {
         pendingDeepLinkUrl.value = launchDeepLink(intent?.dataString, savedInstanceState != null, intent?.flags ?: 0)
 
         setContent {
-            var showFoxFlixSplash by remember { mutableStateOf(savedInstanceState == null) }
-            Box(modifier = Modifier.fillMaxSize()) {
             InstallGentlePrefetchScheduler(); LauncherOnlySemantics(rememberLauncherOnlyAccessibility().value) {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
             var startProfileChecked by rememberSaveable { mutableStateOf(false) }
@@ -1927,11 +1925,6 @@ open class MainActivity : ComponentActivity() {
                     "JankStats",
                     "JANK: ${frameData.frameDurationUiNanos / 1_000_000}ms | states: ${frameData.states}"
                 )
-            }
-        } }
-            if (showFoxFlixSplash) {
-                SplashScreen(onFinished = { showFoxFlixSplash = false })
-            }
             }
         }
     }
