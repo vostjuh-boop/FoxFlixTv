@@ -2019,8 +2019,9 @@ private fun ModernCarouselCard(
                 )
         }
     }
-    val subtitleLabelStyle = remember(MaterialTheme.typography.labelSmall, foxFlixHomeStyle) {
-        val base = MaterialTheme.typography.labelSmall
+    val baseSubtitleLabelStyle = MaterialTheme.typography.labelSmall
+    val subtitleLabelStyle = remember(baseSubtitleLabelStyle, foxFlixHomeStyle) {
+        val base = baseSubtitleLabelStyle
         when (foxFlixHomeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> base
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> base.copy(
