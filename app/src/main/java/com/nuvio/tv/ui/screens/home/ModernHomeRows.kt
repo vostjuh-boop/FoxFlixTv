@@ -68,6 +68,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyListItemInfo
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListPrefetchScope
@@ -2449,8 +2450,10 @@ private fun ModernCarouselCard(
                         style = labelTextStyle,
                         color = Color.White.copy(alpha = 0.96f),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
-                            // Keep source/quality badges clear of the watched marker, which occupies the top-right corner.
+                            // Keep long source/quality badges compact on narrow posters and clear of the watched marker.
+                            .widthIn(max = 160.dp)
                             .align(Alignment.TopStart)
                             .padding(start = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm)
                             .zIndex(2f)
