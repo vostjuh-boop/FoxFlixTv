@@ -647,7 +647,14 @@ private fun HeroTitleContent(
     val scoutReason = preview.secondaryHighlightText?.trim()?.takeIf { it.isNotBlank() }
     val hasScoutLine = scoutReason != null
     // One description for the whole block: its many small texts change with every focused title.
+    // Keep the synopsis concise so screen readers reach the next Home control without reading a full plot.
     val heroDescription = remember(preview, context) {
+        val accessibleSynopsis = preview.description
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?.let { synopsis ->
+                if (synopsis.length > 240) "${synopsis.take(237).trimEnd()}…" else synopsis
+            }
         listOfNotNull(
             preview.title,
             preview.contentTypeText,
@@ -658,7 +665,7 @@ private fun HeroTitleContent(
             preview.ageRatingText,
             preview.statusText,
             preview.imdbText,
-            preview.description
+            accessibleSynopsis
         ).filter { it.isNotBlank() }.joinToString(", ")
     }
     Column(
