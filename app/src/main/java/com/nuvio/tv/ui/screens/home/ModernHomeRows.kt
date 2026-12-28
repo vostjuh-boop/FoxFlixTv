@@ -2010,12 +2010,14 @@ private fun ModernCarouselCard(
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX ->
                 base.copy(
                     fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.05.sp,
                     lineHeight = base.lineHeight * 0.96f
                 )
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS ->
                 base.copy(
                     fontWeight = FontWeight.Medium,
                     fontSize = base.fontSize * 1.04f,
+                    letterSpacing = 0.16.sp,
                     lineHeight = base.lineHeight * 1.08f
                 )
         }
