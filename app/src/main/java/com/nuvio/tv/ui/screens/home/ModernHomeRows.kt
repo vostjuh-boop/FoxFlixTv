@@ -25,6 +25,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.atmosphere.atmosphereFocusDetail
 import com.nuvio.tv.ui.v2.atmosphere.noirDollySource
@@ -2004,12 +2005,11 @@ private fun ModernCarouselCard(
     } else {
         null
     }
-    val cardDescription = remember(item.title, item.subtitle, item.cornerLabel, watchedAccessibilityLabel) {
+    val cardDescription = remember(item.title, item.subtitle, item.cornerLabel) {
         listOfNotNull(
             item.title.takeIf { it.isNotBlank() },
             item.subtitle?.takeIf { it.isNotBlank() },
-            item.cornerLabel?.takeIf { it.isNotBlank() },
-            watchedAccessibilityLabel
+            item.cornerLabel?.takeIf { it.isNotBlank() }
         ).joinToString(", ")
     }
     val titleSmall = MaterialTheme.typography.titleSmall
@@ -2159,7 +2159,10 @@ private fun ModernCarouselCard(
                     translationY = foxFlixFocusLift.dp.toPx()
                 }
                 // One description per card: the artwork, badges and overlays inside are not read one by one.
-                .semantics { contentDescription = cardDescription }
+                .semantics {
+                    contentDescription = cardDescription
+                    watchedAccessibilityLabel?.let { stateDescription = it }
+                }
                 .rowFocusRing(focusedState, cardShape)
                 .atmosphereFocusDetail(atmosphereStage, focusedState)
                 .noirDollySource(com.nuvio.tv.ui.v2.atmosphere.LocalNoirDolly.current, focusedState)
