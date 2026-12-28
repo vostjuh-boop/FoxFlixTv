@@ -1999,8 +1999,12 @@ private fun ModernCarouselCard(
                 titleMedium.copy(fontSize = titleMedium.fontSize * 1.03f, fontWeight = FontWeight.SemiBold)
         }
     }
-    val cardDescription = remember(item.title, item.cornerLabel) {
-        listOfNotNull(item.title.takeIf { it.isNotBlank() }, item.cornerLabel?.takeIf { it.isNotBlank() }).joinToString(", ")
+    val cardDescription = remember(item.title, item.subtitle, item.cornerLabel) {
+        listOfNotNull(
+            item.title.takeIf { it.isNotBlank() },
+            item.subtitle?.takeIf { it.isNotBlank() },
+            item.cornerLabel?.takeIf { it.isNotBlank() }
+        ).joinToString(", ")
     }
     val titleSmall = MaterialTheme.typography.titleSmall
     val labelTitleStyle = remember(titleSmall, foxFlixHomeStyle) {
