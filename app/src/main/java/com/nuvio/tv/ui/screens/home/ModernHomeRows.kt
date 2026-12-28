@@ -2468,7 +2468,13 @@ private fun ModernCarouselCard(
                         style = subtitleLabelStyle.copy(
                             textDirection = subtitle.contentTextDirection()
                         ),
-                        color = NuvioTheme.colors.TextSecondary,
+                        // Raise subtitle contrast while the card is focused so TV viewers
+                        // can read the complete title block without changing its layout.
+                        color = if (focusedState.value) {
+                            NuvioTheme.colors.TextPrimary
+                        } else {
+                            NuvioTheme.colors.TextSecondary
+                        },
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
