@@ -2422,9 +2422,9 @@ private fun ModernCarouselCard(
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> RoundedCornerShape(10.dp)
                     }
                     val labelBackgroundAlpha = when (foxFlixHomeStyle) {
-                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.70f
-                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.86f
-                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.64f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.76f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.90f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.72f
                     }
                     val labelTextStyle = when (foxFlixHomeStyle) {
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> MaterialTheme.typography.labelSmall
