@@ -2450,8 +2450,9 @@ private fun ModernCarouselCard(
                         color = Color.White.copy(alpha = 0.96f),
                         maxLines = 1,
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(end = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm)
+                            // Keep source/quality badges clear of the watched marker, which occupies the top-right corner.
+                            .align(Alignment.TopStart)
+                            .padding(start = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm)
                             .zIndex(2f)
                             .clip(labelShape)
                             .background(Color.Black.copy(alpha = labelBackgroundAlpha))
