@@ -39,6 +39,7 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -2045,6 +2046,22 @@ private fun ModernCarouselCard(
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.sm
     }
+    // Ease subtitle contrast in and out with the poster focus instead of switching abruptly.
+    val subtitleFocusColor by animateColorAsState(
+        targetValue = if (focusedState.value) {
+            NuvioTheme.colors.TextPrimary
+        } else {
+            NuvioTheme.colors.TextSecondary
+        },
+        animationSpec = tween(
+            durationMillis = when (foxFlixHomeStyle) {
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 150
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 110
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 210
+            }
+        ),
+        label = "foxflixPosterSubtitleFocusColor"
+    )
     // Each FoxFlix home style gets its own restrained TV-focus motion.
     // Netflix stays crisp and compact; Cinematic Glass gets a slower, more pronounced lift.
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
@@ -2468,13 +2485,8 @@ private fun ModernCarouselCard(
                         style = subtitleLabelStyle.copy(
                             textDirection = subtitle.contentTextDirection()
                         ),
-                        // Raise subtitle contrast while the card is focused so TV viewers
-                        // can read the complete title block without changing its layout.
-                        color = if (focusedState.value) {
-                            NuvioTheme.colors.TextPrimary
-                        } else {
-                            NuvioTheme.colors.TextSecondary
-                        },
+                        // Raise subtitle contrast smoothly while the card is focused.
+                        color = subtitleFocusColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
