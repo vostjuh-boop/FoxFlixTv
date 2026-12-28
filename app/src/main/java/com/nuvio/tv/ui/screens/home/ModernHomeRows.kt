@@ -2461,21 +2461,25 @@ private fun ModernCarouselCard(
 
                 item.progressFraction?.takeIf { it > 0f }?.let { fraction ->
                     val barFill = rememberProgressFill()
+                    val progressHeight = if (
+                        foxFlixHomeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS
+                    ) 4.dp else 3.dp
+                    // A quiet full-width track keeps short viewing progress visible against bright artwork.
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .zIndex(2f)
-                            .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                            // Cinematic Glass uses a slightly stronger progress cue for sofa-distance readability.
-                            .height(
-                                if (foxFlixHomeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS) {
-                                    4.dp
-                                } else {
-                                    3.dp
-                                }
-                            )
-                            .drawBehind { drawRect(barFill()) }
-                    )
+                            .fillMaxWidth()
+                            .height(progressHeight)
+                            .drawBehind { drawRect(Color.White.copy(alpha = 0.28f)) }
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                                .fillMaxSize()
+                                .drawBehind { drawRect(barFill()) }
+                        )
+                    }
                 }
 
                 if (isWatched && LocalDimWatchedPosters.current) {
