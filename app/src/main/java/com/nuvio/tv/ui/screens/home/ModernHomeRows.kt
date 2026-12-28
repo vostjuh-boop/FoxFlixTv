@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.runtime.SideEffect
 import androidx.compose.animation.core.LinearEasing
 import android.os.SystemClock
@@ -2434,7 +2435,13 @@ private fun ModernCarouselCard(
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> MaterialTheme.typography.labelMedium.copy(
                             fontWeight = FontWeight.Medium
                         )
-                    }
+                    }.copy(
+                        // A restrained text shadow keeps source badges readable over bright poster artwork.
+                        shadow = Shadow(
+                            color = Color.Black.copy(alpha = 0.48f),
+                            blurRadius = 2f
+                        )
+                    )
                     val labelHorizontalPadding = when (foxFlixHomeStyle) {
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 8.dp
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 7.dp
