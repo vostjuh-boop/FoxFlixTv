@@ -2473,13 +2473,14 @@ private fun ModernCarouselCard(
                     val progressHeight = if (
                         foxFlixHomeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS
                     ) 4.dp else 3.dp
-                    // A quiet full-width track keeps short viewing progress visible against bright artwork.
+                    // Rounded track and fill keep the progress indicator polished at every poster width.
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
                             .zIndex(2f)
                             .fillMaxWidth()
                             .height(progressHeight)
+                            .clip(RoundedCornerShape(progressHeight / 2))
                             .drawBehind { drawRect(Color.White.copy(alpha = 0.28f)) }
                     ) {
                         Box(
