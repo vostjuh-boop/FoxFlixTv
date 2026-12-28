@@ -2007,6 +2007,15 @@ private fun ModernCarouselCard(
     } else {
         null
     }
+    // Announce useful resume progress to screen readers without replacing the watched state.
+    val progressAccessibilityLabel = item.progressFraction
+        ?.takeIf { it > 0f }
+        ?.let {
+            stringResource(
+                com.nuvio.tv.R.string.cw_percent_watched,
+                (it.coerceIn(0f, 1f) * 100f).roundToInt()
+            )
+        }
     val cardDescription = remember(item.title, item.subtitle, item.cornerLabel) {
         listOfNotNull(
             item.title.takeIf { it.isNotBlank() },
@@ -2163,7 +2172,9 @@ private fun ModernCarouselCard(
                 // One description per card: the artwork, badges and overlays inside are not read one by one.
                 .semantics {
                     contentDescription = cardDescription
-                    watchedAccessibilityLabel?.let { stateDescription = it }
+                    (watchedAccessibilityLabel ?: progressAccessibilityLabel)?.let {
+                        stateDescription = it
+                    }
                 }
                 .rowFocusRing(focusedState, cardShape)
                 .atmosphereFocusDetail(atmosphereStage, focusedState)
