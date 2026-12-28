@@ -1182,7 +1182,22 @@ fun ModernHomeContent(
                 FoxFlixHomeStyle.NETFLIX -> 16.dp
                 FoxFlixHomeStyle.CINEMATIC_GLASS -> 32.dp
             }
-            val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight, screenHeight, foregroundModifier, heroToRowsGap) {
+            // Give each home style a distinct hero-copy silhouette: Netflix keeps a
+            // compact editorial column, Original stays balanced, and Glass gets more
+            // room for its cinematic title and synopsis.
+            val heroTextWidthFraction = when (foxFlixHomeStyle) {
+                FoxFlixHomeStyle.ORIGINAL -> MODERN_HERO_TEXT_WIDTH_FRACTION
+                FoxFlixHomeStyle.NETFLIX -> 0.46f
+                FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.58f
+            }
+            val heroMetadataModifier = remember(
+                rowHorizontalPadding,
+                rowsViewportHeight,
+                screenHeight,
+                foregroundModifier,
+                heroToRowsGap,
+                heroTextWidthFraction
+            ) {
                 foregroundModifier
                     .align(Alignment.BottomStart)
                     .padding(
@@ -1191,7 +1206,7 @@ fun ModernHomeContent(
                         bottom = rowsViewportHeight + heroToRowsGap
                     )
                     .heightIn(max = modernHeroTextMaxHeight(screenHeight, rowsViewportHeight))
-                    .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
+                    .fillMaxWidth(heroTextWidthFraction)
             }
 
             val appContext = LocalContext.current.applicationContext
