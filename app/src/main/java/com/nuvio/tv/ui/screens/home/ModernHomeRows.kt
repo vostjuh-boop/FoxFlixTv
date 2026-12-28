@@ -2473,7 +2473,20 @@ private fun ModernCarouselCard(
                     val progressHeight = if (
                         foxFlixHomeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS
                     ) 4.dp else 3.dp
-                    // Rounded track and fill keep the progress indicator polished at every poster width.
+                    val progressAnimationDuration = when (foxFlixHomeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 180
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 140
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 220
+                    }
+                    val animatedProgress by animateFloatAsState(
+                        targetValue = fraction.coerceIn(0f, 1f),
+                        animationSpec = tween(
+                            durationMillis = progressAnimationDuration,
+                            easing = LinearOutSlowInEasing
+                        ),
+                        label = "poster-watch-progress"
+                    )
+                    // Animate resume progress smoothly while retaining the rounded poster-width track.
                     Box(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
@@ -2485,7 +2498,7 @@ private fun ModernCarouselCard(
                     ) {
                         Box(
                             modifier = Modifier
-                                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                                .fillMaxWidth(animatedProgress)
                                 .fillMaxSize()
                                 .drawBehind { drawRect(barFill()) }
                         )
