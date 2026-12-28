@@ -2084,7 +2084,7 @@ private fun ModernCarouselCard(
         when (foxFlixHomeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.025f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.075f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.065f
         }
     } else 1f
     // Spring motion feels more natural when moving focus with a TV remote, while each style
