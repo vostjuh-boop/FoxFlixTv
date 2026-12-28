@@ -2445,6 +2445,11 @@ private fun ModernCarouselCard(
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 3.dp
                     }
+                    val labelMaxWidth = when (foxFlixHomeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 144.dp
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 132.dp
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 160.dp
+                    }
                     Text(
                         text = label,
                         style = labelTextStyle,
@@ -2453,7 +2458,7 @@ private fun ModernCarouselCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             // Keep long source/quality badges compact on narrow posters and clear of the watched marker.
-                            .widthIn(max = 160.dp)
+                            .widthIn(max = labelMaxWidth)
                             .align(Alignment.TopStart)
                             .padding(start = NuvioTheme.spacing.sm, top = NuvioTheme.spacing.sm)
                             .zIndex(2f)
