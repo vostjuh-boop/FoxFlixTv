@@ -2092,12 +2092,12 @@ private fun ModernCarouselCard(
     val focusSpringStiffness = when (foxFlixHomeStyle) {
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 500f
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 650f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 380f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 420f
     }
     val focusSpringDamping = when (foxFlixHomeStyle) {
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.82f
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.92f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.76f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.82f
     }
     val foxFlixFocusScale by animateFloatAsState(
         targetValue = focusScaleTarget,
