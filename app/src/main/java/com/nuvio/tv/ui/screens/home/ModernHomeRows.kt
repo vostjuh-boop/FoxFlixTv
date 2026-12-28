@@ -2466,7 +2466,14 @@ private fun ModernCarouselCard(
                             .align(Alignment.BottomStart)
                             .zIndex(2f)
                             .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                            .height(3.dp)
+                            // Cinematic Glass uses a slightly stronger progress cue for sofa-distance readability.
+                            .height(
+                                if (foxFlixHomeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS) {
+                                    4.dp
+                                } else {
+                                    3.dp
+                                }
+                            )
                             .drawBehind { drawRect(barFill()) }
                     )
                 }
