@@ -1999,11 +1999,17 @@ private fun ModernCarouselCard(
                 titleMedium.copy(fontSize = titleMedium.fontSize * 1.03f, fontWeight = FontWeight.SemiBold)
         }
     }
-    val cardDescription = remember(item.title, item.subtitle, item.cornerLabel) {
+    val watchedAccessibilityLabel = if (isWatched) {
+        stringResource(com.nuvio.tv.R.string.episodes_cd_watched)
+    } else {
+        null
+    }
+    val cardDescription = remember(item.title, item.subtitle, item.cornerLabel, watchedAccessibilityLabel) {
         listOfNotNull(
             item.title.takeIf { it.isNotBlank() },
             item.subtitle?.takeIf { it.isNotBlank() },
-            item.cornerLabel?.takeIf { it.isNotBlank() }
+            item.cornerLabel?.takeIf { it.isNotBlank() },
+            watchedAccessibilityLabel
         ).joinToString(", ")
     }
     val titleSmall = MaterialTheme.typography.titleSmall
