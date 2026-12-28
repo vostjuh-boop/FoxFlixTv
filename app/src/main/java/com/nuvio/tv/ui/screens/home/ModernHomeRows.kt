@@ -25,6 +25,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.stateDescription
 import com.nuvio.tv.ui.v2.appearance.LocalV2Appearance
 import com.nuvio.tv.ui.v2.atmosphere.atmosphereFocusDetail
@@ -1044,7 +1045,8 @@ internal fun ModernRowSection(
             color = NuvioTheme.colors.TextPrimary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = railHeaderModifier
+            // Expose each catalogue rail as a heading so TV screen readers can navigate by section.
+            modifier = railHeaderModifier.semantics { heading() }
         )
 
         val firstRowItem = row.items.list.firstOrNull()
