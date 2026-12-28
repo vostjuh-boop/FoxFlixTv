@@ -55,6 +55,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.structuralEqualityPolicy
@@ -662,7 +663,10 @@ private fun HeroTitleContent(
     }
     Column(
         modifier = (if (highlighterEnabled) Modifier.recompositionHighlighter() else Modifier)
-            .clearAndSetSemantics { contentDescription = heroDescription },
+            .clearAndSetSemantics {
+                contentDescription = heroDescription
+                heading()
+            },
         verticalArrangement = Arrangement.spacedBy(titleSpacing)
     ) {
         com.nuvio.tv.ui.v2.atmosphere.AtmosphereGreeting(Modifier.graphicsLayer { alpha = metaAlpha })
