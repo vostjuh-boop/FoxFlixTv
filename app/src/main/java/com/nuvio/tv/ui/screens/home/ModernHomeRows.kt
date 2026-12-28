@@ -473,7 +473,7 @@ internal fun shrinkAhead(previous: Int, index: Int, previousWidth: Int, previous
         previousWidth - previousWidthAtFocus else 0
 
 internal const val ROW_GLIDE_MS = 180
-private const val SETTLE_GLIDE_MS = 135
+private const val SETTLE_GLIDE_MS = 150
 private val ROW_END_PADDING = 52.dp
 private const val MIN_HELD_GLIDE_MS = 32
 
