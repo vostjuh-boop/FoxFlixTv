@@ -2093,22 +2093,22 @@ private fun ModernCarouselCard(
     // Keep fast DPAD scrolling visually steady: focus scaling resumes as soon as the key is released.
     val focusScaleTarget = if (focusedState.value && !isFastScrollingState.value) {
         when (foxFlixHomeStyle) {
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.03f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.075f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.04f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.055f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.085f
         }
     } else 1f
-    // Spring motion feels more natural when moving focus with a TV remote, while each style
-    // keeps its own response speed: Netflix is crisp, Original balanced, and Glass softer.
+    // Match focus motion to each TV style: Original stays restrained, Netflix reacts crisply,
+    // and Cinematic Glass eases into a more pronounced, floating focus state.
     val focusSpringStiffness = when (foxFlixHomeStyle) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 500f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 650f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 420f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 520f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 780f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 360f
     }
     val focusSpringDamping = when (foxFlixHomeStyle) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.82f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.92f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.82f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.88f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.95f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.78f
     }
     val foxFlixFocusScale by animateFloatAsState(
         targetValue = focusScaleTarget,
