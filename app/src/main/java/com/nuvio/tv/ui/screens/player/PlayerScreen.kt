@@ -2194,7 +2194,9 @@ fun PlayerScreen(
                     message = uiState.error!!,
                     title = errorCard?.title,
                     facts = errorCard?.facts,
-                    onOtherSources = if (errorCard != null && !uiState.isLive) {
+                    // Keep the manual source list available for every failed VOD source,
+                    // including errors without a specialized error-card match.
+                    onOtherSources = if (!uiState.isLive) {
                         ({ viewModel.onEvent(PlayerEvent.OnErrorOtherSources) })
                     } else {
                         null
