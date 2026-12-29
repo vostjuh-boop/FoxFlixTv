@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 @Immutable
 class NuvioFocusRingStyle internal constructor(
@@ -23,7 +24,8 @@ class NuvioFocusRingStyle internal constructor(
     }
 
     fun border(width: Dp, alpha: Float = 1f): BorderStroke {
-        return BorderStroke(width, brush(alpha))
+        // Keep standard TV controls' FoxFlix focus outline readable from a sofa, even when callers request a hairline.
+        return BorderStroke(maxOf(width, 2.dp), brush(alpha))
     }
 }
 
