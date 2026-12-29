@@ -1838,24 +1838,6 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
             )
             return
         }
-        // If an addon matches a language ranked above the internal match, prefer the addon.
-        if (matchedTargetPosition > 0 && addonSubtitlesLoaded) {
-            val primaryAddonMatch = targets.take(matchedTargetPosition).firstNotNullOfOrNull { higherTarget ->
-                orderedAddonSubtitles.firstOrNull { subtitle ->
-                    PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, higherTarget)
-                }
-            }
-            if (primaryAddonMatch != null) {
-                autoSubtitleSelected = true
-                Log.d(
-                    PlayerRuntimeController.TAG,
-                    "AUTO_SUB pick addon (primary) over internal (secondary): addon lang=${primaryAddonMatch.lang} vs internal variant=$trackVariant"
-                )
-                selectAddonSubtitle(primaryAddonMatch)
-                maybeRunAutomaticSubtitleSync(primaryAddonMatch) // AutoSync hook
-                return
-            }
-        }
         // A matching embedded track wins over an external add-on track. Add-ons remain
         // available below as a fallback when no preferred embedded track is present.
         autoSubtitleSelected = true
