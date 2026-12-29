@@ -647,17 +647,36 @@ fun StreamScreen(
                             focusedStreamIndex = currentIndex
                         }
                         streamSelectJob = scope.coroutineLaunch {
-                            val playbackInfo = viewModel.resolveStreamForPlayback(
-                                stream = stream,
-                                progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
-                            )
-                            if (playbackInfo != null) {
-                                viewModel.persistBingeGroupForStream(stream)
-                                // Warm the connection while the player is built.
-                                viewModel.prewarmSelectedPlayback(playbackInfo)
-                                pendingRestoreOnResume = true
-                                routePlayback(playbackInfo)
-                                viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+                            try {
+                                val playbackInfo = viewModel.resolveStreamForPlayback(
+                                    stream = stream,
+                                    progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
+                                )
+                                if (playbackInfo != null &&
+                                    (!playbackInfo.url.isNullOrBlank() ||
+                                        (playbackInfo.isTorrent && !playbackInfo.infoHash.isNullOrBlank()))
+                                ) {
+                                    viewModel.persistBingeGroupForStream(stream)
+                                    // Warm the connection while the player is built.
+                                    viewModel.prewarmSelectedPlayback(playbackInfo)
+                                    pendingRestoreOnResume = true
+                                    routePlayback(playbackInfo)
+                                    viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+                                } else {
+                                    com.nuvio.tv.ui.components.ArcNotice.makeText(
+                                        context,
+                                        "Deze bron is niet beschikbaar. Probeer opnieuw of kies een andere bron.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                com.nuvio.tv.ui.components.ArcNotice.makeText(
+                                    context,
+                                    "Deze bron kon niet worden geopend. Probeer opnieuw of kies een andere bron.",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     },
