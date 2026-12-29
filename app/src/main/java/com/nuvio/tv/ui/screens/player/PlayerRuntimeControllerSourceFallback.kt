@@ -59,9 +59,10 @@ internal fun PlayerRuntimeController.showErrorUnlessSourceFallback(errorMessage:
 }
 
 /**
- * When the auto-selected source fails before playback starts, quietly plays the next source that
- * auto source selection would pick, up to the configured number of further sources. It never
- * applies to a source the user picked, and it excludes the engine switch on error.
+ * When an auto-selected source fails to start or later reports a fatal playback error after the
+ * player's same-source recovery ladder has given up, quietly plays the next source that auto
+ * source selection would pick, up to the configured number of further sources. It never applies
+ * to a source the user picked, and it excludes the engine switch on error.
  *
  * Returns `true` when a fallback was started and the error must not be shown yet.
  */
@@ -69,7 +70,9 @@ internal fun PlayerRuntimeController.tryFallbackToNextSourceAfterError(errorMess
     if (sourceFallbackJob?.isActive == true) return true
     BusyHosts.app.onSourceLeft()
     if (!streamAutoPlayFallbackActive || autoSwitchInternalPlayerOnErrorEnabled) return false
-    if (hasRenderedFirstFrame && !tunneledFirstFrameAssumed) return false
+    // This handler is reached only after the player's same-source recovery ladder has failed.
+    // Keep failover active after the first frame too: a fatal mid-playback source failure should
+    // be allowed to move to another source, with switchToSourceStream preserving the playhead.
     val failedUrl = currentStreamUrl
     if (failedUrl.isBlank() || failedUrl != autoSelectedSourceUrl) return false
     if (sourceFallbackAttempts >= streamAutoPlayFallbackMaxSources) {
