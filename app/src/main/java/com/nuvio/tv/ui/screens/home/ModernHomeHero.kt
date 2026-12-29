@@ -53,7 +53,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.LayoutDirection
@@ -63,6 +63,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Button
+import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.compose.foundation.Image
@@ -87,6 +89,7 @@ import com.nuvio.tv.ui.components.TrailerPlayer
 import com.nuvio.tv.ui.components.LocalNoirPosters
 import com.nuvio.tv.ui.components.noirHeroFilter
 import com.nuvio.tv.core.player.TrailerVideoPlane
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.layout.onPlaced
@@ -521,6 +524,8 @@ internal fun HeroTitleBlock(
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     trailerPlaying: () -> Boolean = { false },
     descriptionAutoScrollEnabled: Boolean = false,
+    onHeroPlay: () -> Unit = {},
+    onHeroDetails: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // The providers read hero state that is rewritten on every focus move, often with an equal
@@ -569,7 +574,9 @@ internal fun HeroTitleBlock(
             mdbListShowOnHero = mdbListShowOnHero,
             mdbListRatingOrder = mdbListRatingOrder,
             trailerPlaying = trailerPlaying,
-            descriptionAutoScrollEnabled = descriptionAutoScrollEnabled
+            descriptionAutoScrollEnabled = descriptionAutoScrollEnabled,
+            onHeroPlay = onHeroPlay,
+            onHeroDetails = onHeroDetails
         )
     }
 }
@@ -585,7 +592,9 @@ private fun HeroTitleContent(
     mdbListShowOnHero: Boolean = false,
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     trailerPlaying: () -> Boolean = { false },
-    descriptionAutoScrollEnabled: Boolean = false
+    descriptionAutoScrollEnabled: Boolean = false,
+    onHeroPlay: () -> Unit = {},
+    onHeroDetails: () -> Unit = {}
 ) {
     val highlighterEnabled = LocalRecompositionHighlighterEnabled.current
     val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
@@ -670,7 +679,7 @@ private fun HeroTitleContent(
     }
     Column(
         modifier = (if (highlighterEnabled) Modifier.recompositionHighlighter() else Modifier)
-            .clearAndSetSemantics {
+            .semantics {
                 contentDescription = heroDescription
                 heading()
             },
@@ -926,6 +935,14 @@ private fun HeroTitleContent(
                 modifier = Modifier.weight(1f, fill = false).graphicsLayer { alpha = metaAlpha }
             )
         }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HeroActionButton(label = "Afspelen", primary = true, onClick = onHeroPlay)
+            HeroActionButton(label = "Meer info", primary = false, onClick = onHeroDetails)
+        }
     }
 }
 
@@ -1149,5 +1166,35 @@ private fun HeroBackdropImages(image: coil3.Image?, keepPrevious: Boolean, modif
             Image(it, null, Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
                 contentScale = ContentScale.Crop, alignment = Alignment.TopEnd, colorFilter = grade)
         }
+    }
+}
+
+
+@Composable
+private fun HeroActionButton(
+    label: String,
+    primary: Boolean,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(50)
+    val orange = Color(0xFFFF8A3D)
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .border(
+                width = if (focused) 2.dp else 1.dp,
+                color = if (focused) orange else Color.White.copy(alpha = 0.42f),
+                shape = shape
+            ),
+        colors = ButtonDefaults.colors(
+            containerColor = if (primary) Color(0xCCF47721) else Color(0xCC18202B),
+            contentColor = Color.White,
+            focusedContainerColor = if (primary) Color(0xFFF47721) else Color(0x663B4655),
+            focusedContentColor = Color.White
+        )
+    ) {
+        Text(text = label, maxLines = 1)
     }
 }
