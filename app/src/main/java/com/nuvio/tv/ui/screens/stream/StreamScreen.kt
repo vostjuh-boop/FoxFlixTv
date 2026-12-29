@@ -203,6 +203,8 @@ fun StreamScreen(
     )
     val scope = rememberCoroutineScope()
     var streamSelectJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    var resolvingStream by remember { mutableStateOf<Stream?>(null) }
+    var failedStream by remember { mutableStateOf<Stream?>(null) }
     val streamHazeState = remember {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) HazeState() else null
     }
@@ -618,6 +620,8 @@ fun StreamScreen(
                     resumeText = resumeText,
                     error = uiState.error,
                     streams = uiState.filteredStreams,
+                    resolvingStream = resolvingStream,
+                    failedStream = failedStream,
                     listView = uiState.listView,
                     onOpenSort = { showSortDialog = true },
                     onOpenFilter = { showFilterDialog = true },
@@ -636,47 +640,82 @@ fun StreamScreen(
                     onStreamSelected = { stream ->
                         if (streamSelectJob?.isActive == true) return@RightStreamSection
                         TtffTrace.begin("press_manual")
-                        val currentIndex = uiState.filteredStreams.indexOfFirst {
+                        val candidates = uiState.filteredStreams
+                        val currentIndex = candidates.indexOfFirst {
                             it.url == stream.url &&
                                 it.infoHash == stream.infoHash &&
                                 it.ytId == stream.ytId &&
                                 it.serverTarget == stream.serverTarget &&
                                 it.addonName == stream.addonName
                         }
-                        if (currentIndex >= 0) {
-                            focusedStreamIndex = currentIndex
-                        }
+                        if (currentIndex >= 0) focusedStreamIndex = currentIndex
+                        resolvingStream = stream
+                        failedStream = null
                         streamSelectJob = scope.coroutineLaunch {
                             try {
-                                val playbackInfo = viewModel.resolveStreamForPlayback(
-                                    stream = stream,
-                                    progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
-                                )
-                                if (playbackInfo != null &&
-                                    (!playbackInfo.url.isNullOrBlank() ||
-                                        (playbackInfo.isTorrent && !playbackInfo.infoHash.isNullOrBlank()))
-                                ) {
-                                    viewModel.persistBingeGroupForStream(stream)
-                                    // Warm the connection while the player is built.
+                                var resolvedPlayback: StreamPlaybackInfo? = null
+                                var resolvedSource: Stream? = null
+                                var usedFallback = false
+                                val orderedCandidates = if (currentIndex >= 0) {
+                                    listOf(stream) + candidates.drop(currentIndex + 1)
+                                } else listOf(stream)
+                                for ((candidateIndex, candidate) in orderedCandidates.withIndex()) {
+                                    val result = try {
+                                        viewModel.resolveStreamForPlayback(
+                                            stream = candidate,
+                                            progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
+                                        )
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
+                                    } catch (_: Exception) {
+                                        null
+                                    }
+                                    if (result != null &&
+                                        (!result.url.isNullOrBlank() ||
+                                            (result.isTorrent && !result.infoHash.isNullOrBlank()))
+                                    ) {
+                                        resolvedPlayback = result
+                                        resolvedSource = candidate
+                                        usedFallback = candidateIndex > 0
+                                        break
+                                    }
+                                }
+                                val playbackInfo = resolvedPlayback
+                                val selectedSource = resolvedSource
+                                if (playbackInfo != null && selectedSource != null) {
+                                    val selectedIndex = candidates.indexOf(selectedSource)
+                                    if (selectedIndex >= 0) focusedStreamIndex = selectedIndex
+                                    viewModel.persistBingeGroupForStream(selectedSource)
                                     viewModel.prewarmSelectedPlayback(playbackInfo)
                                     pendingRestoreOnResume = true
                                     routePlayback(playbackInfo)
                                     viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+                                    if (usedFallback) {
+                                        com.nuvio.tv.ui.components.ArcNotice.makeText(
+                                            context,
+                                            "De gekozen bron werkte niet. Een volgende beschikbare bron wordt geopend.",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
                                 } else {
+                                    failedStream = stream
                                     com.nuvio.tv.ui.components.ArcNotice.makeText(
                                         context,
-                                        "Deze bron is niet beschikbaar. Probeer opnieuw of kies een andere bron.",
+                                        "Geen beschikbare bron gevonden. Probeer opnieuw of kies een andere bron.",
                                         Toast.LENGTH_SHORT
                                     ).show()
                                 }
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (_: Exception) {
+                                failedStream = stream
                                 com.nuvio.tv.ui.components.ArcNotice.makeText(
                                     context,
                                     "Deze bron kon niet worden geopend. Probeer opnieuw of kies een andere bron.",
                                     Toast.LENGTH_SHORT
                                 ).show()
+                            } finally {
+                                resolvingStream = null
                             }
                         }
                     },
@@ -1009,6 +1048,8 @@ private fun RightStreamSection(
     resumeText: String?,
     error: String?,
     streams: List<Stream>,
+    resolvingStream: Stream? = null,
+    failedStream: Stream? = null,
     listView: StreamListView = StreamListView(),
     onOpenSort: () -> Unit = {},
     onOpenFilter: () -> Unit = {},
@@ -1649,6 +1690,8 @@ private fun StreamsList(
                 StreamCard(
                     stream = stream,
                     info = info,
+                    isResolving = resolvingStream == stream,
+                    isUnavailable = failedStream == stream,
                     onLongPress = info?.item?.let { item -> onStreamLongPress?.let { handler -> { handler(item.copy(stream = stream)) } } },
                     partyLabel = partyFingerprint?.let { partyMatchLabel(it, stream) },
                     showFileSizeBadges = showFileSizeBadges,
@@ -1743,6 +1786,8 @@ private fun StreamsList(
 private fun StreamCard(
     stream: Stream,
     info: StreamRowInfo? = null,
+    isResolving: Boolean = false,
+    isUnavailable: Boolean = false,
     onLongPress: (() -> Unit)? = null,
     partyLabel: String? = null,
     showFileSizeBadges: Boolean,
@@ -1855,6 +1900,20 @@ private fun StreamCard(
                         Spacer(modifier = Modifier.height(20.dp))
                     }
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
+                }
+
+                if (isResolving) {
+                    Text(
+                        text = "Bron wordt geopend…",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NuvioTheme.colors.Secondary
+                    )
+                } else if (isUnavailable) {
+                    Text(
+                        text = "Bron niet beschikbaar",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = NuvioTheme.colors.Warning
+                    )
                 }
 
                 Text(
