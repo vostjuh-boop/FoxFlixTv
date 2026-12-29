@@ -130,6 +130,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.nuvio.tv.ui.navigation.sourceSelectionRestoreTarget
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay as coroutineDelay
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch as coroutineLaunch
@@ -348,12 +349,18 @@ fun StreamScreen(
             viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
             return@LaunchedEffect
         }
-        val playbackInfo = viewModel.resolveStreamForPlayback(
-            stream = stream,
-            progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
-        )
+        val playbackInfo = try {
+            viewModel.resolveStreamForPlayback(
+                stream = stream,
+                progressPercent = (resumePercent?.toDouble() ?: 0.0) * 100.0
+            )
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
         if (playbackInfo == null) {
-            viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
+            viewModel.onAutoPlayResolutionUnavailable()
             return@LaunchedEffect
         }
         // Warm the connection while the player is built. Placed after the
@@ -361,9 +368,13 @@ fun StreamScreen(
         viewModel.prewarmSelectedPlayback(playbackInfo)
         // Torrent streams have url == null but carry an infoHash; navigation
         // builds a torrent:// sentinel URL downstream.
-        if (playbackInfo.url != null || (playbackInfo.isTorrent && playbackInfo.infoHash != null)) {
+        if (!playbackInfo.url.isNullOrBlank() ||
+            (playbackInfo.isTorrent && !playbackInfo.infoHash.isNullOrBlank())
+        ) {
             viewModel.awaitStreamLinkCacheSave()
             routeAutoPlay(playbackInfo)
+        } else {
+            viewModel.onAutoPlayResolutionUnavailable()
         }
     }
 
@@ -392,7 +403,15 @@ fun StreamScreen(
             viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
             return@LaunchedEffect
         }
-        if (playbackInfo.url != null || (playbackInfo.isTorrent && playbackInfo.infoHash != null)) {
+        if (playbackInfo.url.isNullOrBlank() &&
+            !(playbackInfo.isTorrent && !playbackInfo.infoHash.isNullOrBlank())
+        ) {
+            viewModel.onAutoPlayResolutionUnavailable()
+            return@LaunchedEffect
+        }
+        if (!playbackInfo.url.isNullOrBlank() ||
+            (playbackInfo.isTorrent && !playbackInfo.infoHash.isNullOrBlank())
+        ) {
             // Torrent cached links still need P2P consent
             if (playbackInfo.isTorrent && !p2pEnabled) {
                 pendingTorrentPlaybackInfo = playbackInfo

@@ -1896,6 +1896,7 @@
     <string name="stream_retry">Opnieuw proberen</string>
     <string name="stream_no_streams">Geen streams gevonden</string>
     <string name="stream_no_streams_hint">Probeer meer add-ons te installeren om streams te vinden</string>
+    <string name="stream_autoplay_fallback_message">Automatisch afspelen vond geen bruikbare bron. Kies zelf een stream of probeer opnieuw.</string>
     <string name="stream_finding_source">Streambron zoeken</string>
     <string name="debrid_resolving_stream">Debrid-stream ophalen</string>
     <string name="debrid_stale_stream">Dit Debrid-resultaat is verlopen. Streams worden vernieuwd.</string>

@@ -266,6 +266,8 @@ class StreamScreenViewModel @Inject constructor(
     private var sessionFillJob: Job? = null
     private var pendingCacheSaveJob: Job? = null
     private var playedFallbackSource: Stream? = null
+    private var playbackResolutionFailureNotified = false
+    private var autoPlayFallbackMessageSentForSession = false
     private var streamBadgePresentationJob: Job? = null
     private var streamFilterExpandJob: Job? = null
     private var streamFilterFullList: List<Stream> = emptyList()
@@ -1173,11 +1175,13 @@ class StreamScreenViewModel @Inject constructor(
                     updateSourceChipsForEmbedded(embeddedAddonStreams.addonName)
                     if (directAutoPlayFlowEnabledForSession && !resolvedAutoPlayTarget) {
                         directAutoPlayFlowEnabledForSession = false
+                        val fallbackMessage = takeAutoPlayFallbackMessage()
                         updateUiStateIfChanged {
                             it.copy(
                                 isDirectAutoPlayFlow = false,
                                 showDirectAutoPlayOverlay = false,
-                                directAutoPlayMessage = null
+                                directAutoPlayMessage = null,
+                                playbackErrorMessage = it.playbackErrorMessage ?: fallbackMessage
                             )
                         }
                     }
@@ -1299,11 +1303,13 @@ class StreamScreenViewModel @Inject constructor(
                                     if (!hasCheckingTorrents) {
                                         autoPlayHandledForSession = true
                                         directAutoPlayFlowEnabledForSession = false
+                                        val fallbackMessage = takeAutoPlayFallbackMessage()
                                         updateUiStateIfChanged {
                                             it.copy(
                                                 isDirectAutoPlayFlow = false,
                                                 showDirectAutoPlayOverlay = false,
-                                                directAutoPlayMessage = null
+                                                directAutoPlayMessage = null,
+                                                playbackErrorMessage = it.playbackErrorMessage ?: fallbackMessage
                                             )
                                         }
                                     }
@@ -1459,15 +1465,16 @@ class StreamScreenViewModel @Inject constructor(
                 }
                 if (directAutoPlayFlowEnabledForSession && !resolvedAutoPlayTarget && !heldAtEnd) {
                     directAutoPlayFlowEnabledForSession = false
+                    val fallbackMessage = takeAutoPlayFallbackMessage()
                     // All addons finished with no instant stream to auto-play: drop the loader and
-                    // reveal the manual picker now instead of holding until the hard timeout. Clear
-                    // isLoading too, so an empty result set doesn't leave the screen stuck loading.
+                    // reveal the manual picker instead of holding until the hard timeout.
                     updateUiStateIfChanged {
                         it.copy(
                             isLoading = false,
                             isDirectAutoPlayFlow = false,
                             showDirectAutoPlayOverlay = false,
-                            directAutoPlayMessage = null
+                            directAutoPlayMessage = null,
+                            playbackErrorMessage = it.playbackErrorMessage ?: fallbackMessage
                         )
                     }
                     externalPlaybackTracker.releaseAutoNextOverlay(forceRelease = true)
@@ -1501,12 +1508,14 @@ class StreamScreenViewModel @Inject constructor(
                 autoSelectTriggered = true
                 if (directAutoPlayFlowEnabledForSession && !resolvedAutoPlayTarget) {
                     directAutoPlayFlowEnabledForSession = false
+                    val fallbackMessage = takeAutoPlayFallbackMessage()
                     updateUiStateIfChanged {
                         it.copy(
                             isLoading = false,
                             isDirectAutoPlayFlow = false,
                             showDirectAutoPlayOverlay = false,
-                            directAutoPlayMessage = null
+                            directAutoPlayMessage = null,
+                            playbackErrorMessage = it.playbackErrorMessage ?: fallbackMessage
                         )
                     }
                     externalPlaybackTracker.releaseAutoNextOverlay(forceRelease = true)
@@ -1529,11 +1538,13 @@ class StreamScreenViewModel @Inject constructor(
                 if (!hasCheckingTorrents) {
                     autoPlayHandledForSession = true
                     directAutoPlayFlowEnabledForSession = false
+                    val fallbackMessage = takeAutoPlayFallbackMessage()
                     updateUiStateIfChanged {
                         it.copy(
                             isDirectAutoPlayFlow = false,
                             showDirectAutoPlayOverlay = false,
-                            directAutoPlayMessage = null
+                            directAutoPlayMessage = null,
+                            playbackErrorMessage = it.playbackErrorMessage ?: fallbackMessage
                         )
                     }
                 }
@@ -1572,6 +1583,7 @@ class StreamScreenViewModel @Inject constructor(
                     }
                     if (!resolvedAutoPlayTarget || phantomStuck) {
                         directAutoPlayFlowEnabledForSession = false
+                        val fallbackMessage = takeAutoPlayFallbackMessage()
                         updateUiStateIfChanged {
                             it.copy(
                                 isLoading = false,
@@ -1579,7 +1591,8 @@ class StreamScreenViewModel @Inject constructor(
                                 showDirectAutoPlayOverlay = false,
                                 externalPlayerOverlayVisible = false,
                                 autoPlayPlaybackInfo = null,
-                                directAutoPlayMessage = null
+                                directAutoPlayMessage = null,
+                                playbackErrorMessage = it.playbackErrorMessage ?: fallbackMessage
                             )
                         }
                         externalPlaybackTracker.releaseAutoNextOverlay(forceRelease = true)
@@ -2066,6 +2079,7 @@ class StreamScreenViewModel @Inject constructor(
     fun abandonPendingUsenetPlayback() = pendingUsenetPlayback.release()
 
     suspend fun resolveStreamForPlayback(stream: Stream, progressPercent: Double = 0.0): StreamPlaybackInfo? {
+        playbackResolutionFailureNotified = false
         usenetPlayerLaunchJob?.cancel()
         usenetPlayerLaunchJob = null
         abandonPendingUsenetPlayback()
@@ -2336,6 +2350,13 @@ class StreamScreenViewModel @Inject constructor(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
+            if (_uiState.value.autoPlayStream != null ||
+                _uiState.value.autoPlayPlaybackInfo != null ||
+                _uiState.value.isDirectAutoPlayFlow
+            ) {
+                playbackResolutionFailureNotified = true
+                autoPlayFallbackMessageSentForSession = true
+            }
             updateUiStateIfChanged {
                 it.copy(
                     showDirectAutoPlayOverlay = false,
@@ -2360,6 +2381,41 @@ class StreamScreenViewModel @Inject constructor(
 
     fun onPlaybackErrorShown() {
         updateUiStateIfChanged { it.copy(playbackErrorMessage = null) }
+    }
+
+    /**
+     * Releases a failed automatic-play handoff into the manual source picker without
+     * navigating away from the selected movie or episode.
+     */
+    fun onAutoPlayResolutionUnavailable() {
+        val fallbackMessage = if (playbackResolutionFailureNotified) {
+            null
+        } else {
+            takeAutoPlayFallbackMessage()
+        }
+        playbackResolutionFailureNotified = false
+        autoPlayHandledForSession = true
+        directAutoPlayFlowEnabledForSession = false
+        updateUiStateIfChanged {
+            it.copy(
+                isLoading = false,
+                isDirectAutoPlayFlow = false,
+                showDirectAutoPlayOverlay = false,
+                externalPlayerOverlayVisible = false,
+                directAutoPlayMessage = null,
+                directAutoPlayProgress = null,
+                autoPlayStream = null,
+                autoPlayPlaybackInfo = null,
+                playbackErrorMessage = it.playbackErrorMessage ?: fallbackMessage
+            )
+        }
+        externalPlaybackTracker.releaseAutoNextOverlay(forceRelease = true)
+    }
+
+    private fun takeAutoPlayFallbackMessage(): String? {
+        if (autoPlayFallbackMessageSentForSession) return null
+        autoPlayFallbackMessageSentForSession = true
+        return context.getString(R.string.stream_autoplay_fallback_message)
     }
 
     /**
@@ -2516,6 +2572,13 @@ class StreamScreenViewModel @Inject constructor(
 
     private fun showDirectDebridPlaybackError(message: String, refreshStreams: Boolean) {
         abandonPendingUsenetPlayback()
+        if (_uiState.value.autoPlayStream != null ||
+            _uiState.value.autoPlayPlaybackInfo != null ||
+            _uiState.value.isDirectAutoPlayFlow
+        ) {
+            playbackResolutionFailureNotified = true
+            autoPlayFallbackMessageSentForSession = true
+        }
         directAutoPlayFlowEnabledForSession = false
         updateUiStateIfChanged {
             it.copy(
