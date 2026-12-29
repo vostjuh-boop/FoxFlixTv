@@ -2201,6 +2201,7 @@ fun PlayerScreen(
                     } else {
                         null
                     },
+                    onRetry = { viewModel.onEvent(PlayerEvent.OnRetry) },
                     showSwitchToMpvAction = uiState.showSwitchToMpvErrorAction &&
                         uiState.internalPlayerEngine != InternalPlayerEngine.MVP_PLAYER,
                     onSwitchToMpv = { viewModel.onEvent(PlayerEvent.OnSwitchToMpvPlayer) },
@@ -5363,6 +5364,7 @@ private fun ErrorOverlay(
     title: String? = null,
     facts: String? = null,
     onOtherSources: (() -> Unit)? = null,
+    onRetry: (() -> Unit)? = null,
     showSwitchToMpvAction: Boolean = false,
     onSwitchToMpv: (() -> Unit)? = null,
     showReportAction: Boolean,
@@ -5375,6 +5377,9 @@ private fun ErrorOverlay(
 ) {
     val onSwitchMpvAction = onSwitchToMpv.takeIf { showSwitchToMpvAction }
     val buttons = buildList {
+        if (onRetry != null) {
+            add(ErrorOverlayButton("retry", stringResource(R.string.action_retry), onRetry, primary = true))
+        }
         if (onPlayWithoutAudio != null) {
             add(ErrorOverlayButton("noaudio", stringResource(R.string.player_play_without_audio), onPlayWithoutAudio, primary = true))
         }
@@ -5411,7 +5416,7 @@ private fun ErrorOverlay(
     }
     val buttonKeys = buttons.joinToString { it.key }
     val requesters = remember(buttonKeys) { buttons.map { FocusRequester() } }
-    val targetIndex = buttons.indexOfFirst { it.key == "noaudio" || it.key == "sources" || it.key == "mpv" }.takeIf { it >= 0 } ?: buttons.lastIndex
+    val targetIndex = buttons.indexOfFirst { it.key == "retry" || it.key == "noaudio" || it.key == "sources" || it.key == "mpv" }.takeIf { it >= 0 } ?: buttons.lastIndex
     val targetFocusRequester = requesters[targetIndex]
 
     var targetButtonPlaced by remember(buttonKeys) { mutableStateOf(false) }
