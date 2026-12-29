@@ -167,6 +167,9 @@ fun ModernHomeContent(
     trailerPreviewUrls: Map<String, String> = emptyMap(),
     trailerPreviewAudioUrls: Map<String, String> = emptyMap(),
     onNavigateToDetail: (String, String, String) -> Unit,
+    onPlayCatalogItem: (String, String, String) -> Unit = { itemId, itemType, addonBaseUrl ->
+        onNavigateToDetail(itemId, itemType, addonBaseUrl)
+    },
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
     onContinueWatchingDetails: (ContinueWatchingItem) -> Unit = { item ->
         onNavigateToDetail(item.contentId(), item.contentType(), "")
@@ -1247,7 +1250,7 @@ fun ModernHomeContent(
                 onHeroPlay = {
                     when (val payload = settledCarouselItemState.value?.payload) {
                         is ModernPayload.Catalog -> if (!payload.itemId.startsWith("__placeholder_")) {
-                            onNavigateToDetail(payload.itemId, payload.itemType, payload.addonBaseUrl)
+                            onPlayCatalogItem(payload.itemId, payload.itemType, payload.addonBaseUrl)
                         }
                         is ModernPayload.ContinueWatching -> onContinueWatchingClick(payload.item)
                         is ModernPayload.CollectionFolder -> onNavigateToFolderDetail(payload.collectionId, payload.folderId)

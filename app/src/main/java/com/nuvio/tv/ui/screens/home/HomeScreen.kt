@@ -83,6 +83,7 @@ internal fun homeStillEmpty(loading: Boolean, hasContent: Boolean, hasError: Boo
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToDetail: (String, String, String) -> Unit,
+    onPlayCatalogItem: (String, String, String) -> Unit = onNavigateToDetail,
     onContinueWatchingDetails: (ContinueWatchingItem) -> Unit,
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit = onContinueWatchingDetails,
     onContinueWatchingStartFromBeginning: (ContinueWatchingItem) -> Unit = onContinueWatchingClick,
@@ -815,6 +816,7 @@ private fun ModernHomeRoute(
             trailerPreviewUrls = viewModel.trailerPreviewUrls,
             trailerPreviewAudioUrls = viewModel.trailerPreviewAudioUrls,
             onNavigateToDetail = onNavigateToDetail,
+            onPlayCatalogItem = onPlayCatalogItem,
             onContinueWatchingClick = onContinueWatchingClick,
             onContinueWatchingDetails = onContinueWatchingDetails,
             onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginning,
