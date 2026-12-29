@@ -1932,7 +1932,11 @@ fun PlayerScreen(
                         addonName = uiState.currentStreamAddonName,
                         host = null
                     )
-                    listOfNotNull(uiState.currentStreamAddonName?.takeIf { it.isNotBlank() }, provider)
+                    listOfNotNull(
+                        uiState.currentStreamName?.takeIf { it.isNotBlank() },
+                        uiState.currentStreamAddonName?.takeIf { it.isNotBlank() },
+                        provider
+                    )
                         .distinct()
                         .joinToString(" \u00b7 ")
                         .takeIf { it.isNotBlank() }
