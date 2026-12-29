@@ -1157,7 +1157,7 @@ private fun RightStreamSection(
                     }
                     streams.isEmpty() && listView.hiddenByStyle.isEmpty() && listView.hiddenForTv.isEmpty() -> {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            EmptyState()
+                            EmptyState(onRetry = onRetry)
                             if (pluginFooter != null) {
                                 Box(modifier = Modifier.widthIn(max = 640.dp).padding(horizontal = NuvioTheme.spacing.lg)) {
                                     pluginFooter()
@@ -1297,8 +1297,9 @@ private fun ErrorState(
     }
 }
 
+@OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun EmptyState() {
+private fun EmptyState(onRetry: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -1319,6 +1320,44 @@ private fun EmptyState() {
             color = NuvioTheme.extendedColors.textSecondary,
             textAlign = TextAlign.Center
         )
+
+        Spacer(modifier = Modifier.height(NuvioTheme.spacing.xl))
+
+        if (LocalV2Appearance.current != null) {
+            com.nuvio.tv.ui.v2.components.NuvioFilterPill(onClick = onRetry) {
+                Text(
+                    text = stringResource(R.string.stream_retry),
+                    color = if (com.nuvio.tv.ui.v2.components.LocalFilterPillOnPill.current) {
+                        com.nuvio.tv.ui.v2.appearance.PureBlackLook.PillText
+                    } else {
+                        NuvioTheme.colors.TextPrimary
+                    }
+                )
+            }
+        } else {
+            var isFocused by remember { mutableStateOf(false) }
+            ArcOwnCard(
+                onClick = onRetry,
+                modifier = Modifier.onFocusChanged { isFocused = it.isFocused },
+                rest = NuvioTheme.colors.BackgroundCard,
+                focusedRest = NuvioTheme.colors.Secondary,
+                border = CardDefaults.border(
+                    focusedBorder = Border(
+                        border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
+                        shape = RoundedCornerShape(NuvioTheme.radii.sm)
+                    )
+                ),
+                shape = RoundedCornerShape(NuvioTheme.radii.sm),
+                scale = 1.02f
+            ) { focusedInk ->
+                Text(
+                    text = stringResource(R.string.stream_retry),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = focusedInk ?: (if (isFocused) NuvioTheme.colors.OnSecondary else NuvioTheme.colors.TextPrimary),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp)
+                )
+            }
+        }
     }
 }
 
