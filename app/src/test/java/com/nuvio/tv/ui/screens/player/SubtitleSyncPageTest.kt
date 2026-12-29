@@ -144,4 +144,12 @@ class SubtitleSyncPageTest {
         assertNull(after.subtitleSyncPanel)
         assertEquals(url, after.subtitleSyncMarkerUrl)
     }
+    @Test
+    fun `manual sync delay is clamped before narrowing timestamps`() {
+        assertEquals(1_700, subtitleDelayFromSyncCapture(10_000L, 8_000L, 300L))
+        assertEquals(SUBTITLE_DELAY_MAX_MS, subtitleDelayFromSyncCapture(Long.MAX_VALUE, 0L, 0L))
+        assertEquals(SUBTITLE_DELAY_MIN_MS, subtitleDelayFromSyncCapture(Long.MIN_VALUE, 0L, 0L))
+        assertEquals(SUBTITLE_DELAY_MIN_MS, subtitleDelayFromSyncCapture(0L, Long.MAX_VALUE, 0L))
+    }
+
 }
