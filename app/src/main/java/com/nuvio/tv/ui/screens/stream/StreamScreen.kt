@@ -1247,6 +1247,8 @@ private fun RightStreamSection(
                     else -> {
                         StreamsList(
                             streams = streams,
+                            resolvingStream = resolvingStream,
+                            failedStream = failedStream,
                             listView = listView,
                             onShowMore = onShowMore,
                             onStreamLongPress = onStreamLongPress,
@@ -1444,6 +1446,8 @@ private fun EmptyState(onRetry: () -> Unit) {
 @Composable
 private fun StreamsList(
     streams: List<Stream>,
+    resolvingStream: Stream? = null,
+    failedStream: Stream? = null,
     listView: StreamListView = StreamListView(),
     onShowMore: (com.nuvio.tv.core.streamrules.Tier) -> Unit = {},
     onStreamLongPress: ((com.nuvio.tv.core.streamrules.RankedStream) -> Unit)? = null,
