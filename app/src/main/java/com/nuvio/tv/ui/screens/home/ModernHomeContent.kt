@@ -777,18 +777,18 @@ fun ModernHomeContent(
     // retaining the user's base poster-size setting and the shared live row pipeline.
     val portraitModernPosterScale = when (foxFlixHomeStyle) {
         FoxFlixHomeStyle.ORIGINAL -> 1.08f
-        FoxFlixHomeStyle.NETFLIX -> 1.14f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.06f
+        FoxFlixHomeStyle.NETFLIX -> 1.16f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.04f
     }
     val landscapeModernPosterScale = when (foxFlixHomeStyle) {
         FoxFlixHomeStyle.ORIGINAL -> 1.34f
-        FoxFlixHomeStyle.NETFLIX -> 1.30f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.42f
+        FoxFlixHomeStyle.NETFLIX -> 1.26f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.46f
     }
     val portraitCardWidthFactor = when (foxFlixHomeStyle) {
         FoxFlixHomeStyle.ORIGINAL -> 0.84f
-        FoxFlixHomeStyle.NETFLIX -> 0.88f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.82f
+        FoxFlixHomeStyle.NETFLIX -> 0.90f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.80f
     }
     val landscapeCardWidthFactor = when (foxFlixHomeStyle) {
         FoxFlixHomeStyle.ORIGINAL -> 1.24f
@@ -805,8 +805,8 @@ fun ModernHomeContent(
     }
     val portraitCardHeightFactor = when (foxFlixHomeStyle) {
         FoxFlixHomeStyle.ORIGINAL -> 0.84f
-        FoxFlixHomeStyle.NETFLIX -> 0.80f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.90f
+        FoxFlixHomeStyle.NETFLIX -> 0.78f
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.94f
     }
     val portraitCatalogCardHeight = portraitBaseHeight * portraitCardHeightFactor * portraitModernPosterScale
     val landscapeCatalogCardWidth = portraitBaseWidth * landscapeCardWidthFactor * landscapeModernPosterScale
