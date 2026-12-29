@@ -1026,8 +1026,8 @@ internal fun ModernRowSection(
         val cardRailSpacing = when (homeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.md
             // Netflix keeps more artwork visible across the TV screen; Glass gives posters room to breathe.
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 8.dp
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 24.dp
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 6.dp
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 28.dp
         }
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         // Keep the title-to-poster gap in rhythm with each style's overall density.
@@ -2094,8 +2094,8 @@ private fun ModernCarouselCard(
     val focusScaleTarget = if (focusedState.value && !isFastScrollingState.value) {
         when (foxFlixHomeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.025f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.065f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.03f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.075f
         }
     } else 1f
     // Spring motion feels more natural when moving focus with a TV remote, while each style
