@@ -1503,6 +1503,8 @@ private fun ModernHomeHero(
     mediaModifier: Modifier,
     onTrailerEnded: () -> Unit,
     onFirstFrameRendered: () -> Unit,
+    onHeroPlay: () -> Unit,
+    onHeroDetails: () -> Unit,
     portraitMode: Boolean,
     showImdbRatings: Boolean,
     mdbListShowOnHero: Boolean,
@@ -1553,6 +1555,8 @@ private fun ModernHomeHero(
         },
         descriptionMaxLines = descriptionMaxLines,
         descriptionAutoScrollEnabled = descriptionAutoScrollEnabled,
+        onHeroPlay = onHeroPlay,
+        onHeroDetails = onHeroDetails,
         modifier = titleModifier
     )
 }
