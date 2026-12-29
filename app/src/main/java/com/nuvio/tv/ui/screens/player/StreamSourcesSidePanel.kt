@@ -113,15 +113,47 @@ internal fun StreamSourcesSidePanel(
         }
     }
 
-    // Keep usable sources ahead of links already known to have failed in this
-    // playback session. Stable keys are generated after ordering so TV focus and
-    // list identity remain attached to the same stream when results refresh.
-    val displayedStreams = remember(uiState.sourceFilteredStreams, uiState.deadSourceStreamUrls) {
-        uiState.sourceFilteredStreams.sortedWith(
-            compareBy<Stream> { stream ->
-                if (stream.deadSourceKey()?.let(uiState.deadSourceStreamUrls::contains) == true) 1 else 0
-            }
+    // Keep the currently playing (last successful) source first when it is still
+    // healthy, then other usable sources, and put sources known to have failed last.
+    // The current source identity is derived from player state, so it survives source
+    // list refreshes during this playback session without storing credentials or URLs.
+    val lastSuccessfulSourceIndex = remember(
+        uiState.sourceFilteredStreams,
+        uiState.currentStreamInfoHash,
+        uiState.currentStreamFileIdx,
+        uiState.currentStreamAddonName,
+        uiState.currentStreamUrl,
+        uiState.currentStreamName,
+        uiState.currentStreamDescription,
+        currentFilename
+    ) {
+        findCurrentStreamIndex(
+            streams = uiState.sourceFilteredStreams,
+            currentStreamInfoHash = uiState.currentStreamInfoHash,
+            currentStreamFileIdx = uiState.currentStreamFileIdx,
+            currentStreamAddonName = uiState.currentStreamAddonName,
+            currentStreamUrl = uiState.currentStreamUrl,
+            currentStreamName = uiState.currentStreamName,
+            currentStreamDescription = uiState.currentStreamDescription,
+            currentFilename = currentFilename
         )
+    }
+    val displayedStreams = remember(
+        uiState.sourceFilteredStreams,
+        uiState.deadSourceStreamUrls,
+        lastSuccessfulSourceIndex
+    ) {
+        uiState.sourceFilteredStreams.withIndex().sortedWith(
+            compareBy<IndexedValue<Stream>> { indexed ->
+                val failed = indexed.value.deadSourceKey()
+                    ?.let(uiState.deadSourceStreamUrls::contains) == true
+                when {
+                    failed -> 2
+                    indexed.index == lastSuccessfulSourceIndex -> 0
+                    else -> 1
+                }
+            }.thenBy { it.index }
+        ).map { it.value }
     }
     val streamKeys = remember(displayedStreams) {
         val seen = mutableMapOf<String, Int>()
@@ -432,7 +464,7 @@ internal fun StreamSourcesSidePanel(
                         }
                     }
                     LaunchedEffect(lastVisibleIndex.value, displayedStreams.size) {
-                        if (lastVisibleIndex.value >= uiState.sourceFilteredStreams.size - 20) {
+                        if (lastVisibleIndex.value >= displayedStreams.size - 20) {
                             onExpandStreams()
                         }
                     }
