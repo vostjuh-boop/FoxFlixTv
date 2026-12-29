@@ -113,9 +113,19 @@ internal fun StreamSourcesSidePanel(
         }
     }
 
-    val streamKeys = remember(uiState.sourceFilteredStreams) {
+    // Keep usable sources ahead of links already known to have failed in this
+    // playback session. Stable keys are generated after ordering so TV focus and
+    // list identity remain attached to the same stream when results refresh.
+    val displayedStreams = remember(uiState.sourceFilteredStreams, uiState.deadSourceStreamUrls) {
+        uiState.sourceFilteredStreams.sortedWith(
+            compareBy<Stream> { stream ->
+                if (stream.deadSourceKey()?.let(uiState.deadSourceStreamUrls::contains) == true) 1 else 0
+            }
+        )
+    }
+    val streamKeys = remember(displayedStreams) {
         val seen = mutableMapOf<String, Int>()
-        uiState.sourceFilteredStreams.map { stream ->
+        displayedStreams.map { stream ->
             val base = stream.stableKey(0)
             val count = seen.getOrDefault(base, 0)
             seen[base] = count + 1
@@ -134,7 +144,7 @@ internal fun StreamSourcesSidePanel(
         currentFilename
     ) {
         findCurrentStreamIndex(
-            streams = uiState.sourceFilteredStreams,
+            streams = displayedStreams,
             currentStreamInfoHash = uiState.currentStreamInfoHash,
             currentStreamFileIdx = uiState.currentStreamFileIdx,
             currentStreamAddonName = uiState.currentStreamAddonName,
@@ -421,7 +431,7 @@ internal fun StreamSourcesSidePanel(
                             streamListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
                         }
                     }
-                    LaunchedEffect(lastVisibleIndex.value, uiState.sourceFilteredStreams.size) {
+                    LaunchedEffect(lastVisibleIndex.value, displayedStreams.size) {
                         if (lastVisibleIndex.value >= uiState.sourceFilteredStreams.size - 20) {
                             onExpandStreams()
                         }
@@ -497,7 +507,7 @@ internal fun StreamSourcesSidePanel(
                                 }
                             }
                     ) {
-                        itemsIndexed(uiState.sourceFilteredStreams, key = { index, _ ->
+                        itemsIndexed(displayedStreams, key = { index, _ ->
                             streamKeys[index]
                         }) { index, stream ->
                             androidx.compose.foundation.layout.Column {
