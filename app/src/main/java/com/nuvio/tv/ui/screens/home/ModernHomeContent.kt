@@ -1244,6 +1244,26 @@ fun ModernHomeContent(
                 trailerShowing = heroTrailerShowing,
                 descriptionMaxLines = heroDescriptionMaxLines,
                 descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                onHeroPlay = {
+                    when (val payload = settledCarouselItemState.value?.payload) {
+                        is ModernPayload.Catalog -> if (!payload.itemId.startsWith("__placeholder_")) {
+                            onNavigateToDetail(payload.itemId, payload.itemType, payload.addonBaseUrl)
+                        }
+                        is ModernPayload.ContinueWatching -> onContinueWatchingClick(payload.item)
+                        is ModernPayload.CollectionFolder -> onNavigateToFolderDetail(payload.collectionId, payload.folderId)
+                        null -> Unit
+                    }
+                },
+                onHeroDetails = {
+                    when (val payload = settledCarouselItemState.value?.payload) {
+                        is ModernPayload.Catalog -> if (!payload.itemId.startsWith("__placeholder_")) {
+                            onNavigateToDetail(payload.itemId, payload.itemType, payload.addonBaseUrl)
+                        }
+                        is ModernPayload.ContinueWatching -> onContinueWatchingDetails(payload.item)
+                        is ModernPayload.CollectionFolder -> onNavigateToFolderDetail(payload.collectionId, payload.folderId)
+                        null -> Unit
+                    }
+                },
                 titleModifier = heroMetadataModifier
             )
 
