@@ -2937,6 +2937,9 @@ fun PlayerRuntimeController.onEvent(
             showSourcesPanel()
         }
         PlayerEvent.OnErrorOtherSources -> {
+            // Remember the failed URL for this playback session so source fallback and
+            // the manual source list can avoid sending the user back to the same link.
+            if (currentStreamUrl.isNotBlank()) deadSourceStreamUrls += currentStreamUrl
             openSourcesFromErrorCard()
         }
         PlayerEvent.OnDismissSourcesPanel -> {
@@ -2982,6 +2985,9 @@ fun PlayerRuntimeController.onEvent(
         }
         is PlayerEvent.OnSelectDiscTitle -> selectDiscTitle(event.name)
         PlayerEvent.OnRetry -> {
+            // A retry is still allowed, but if it fails again automatic fallback must
+            // move on rather than selecting this same URL repeatedly.
+            if (currentStreamUrl.isNotBlank()) sourceFallbackTriedKeys += "url:$currentStreamUrl"
             cancelStreamFallback()
             hasRenderedFirstFrame = false
             endDetectionArmed = false
