@@ -76,6 +76,15 @@ class SubtitleTrackFocusTest {
     }
 
     @Test
+    fun `remembered subtitle option is scoped to its language`() {
+        val remembered = mapOf("nl" to "nl-sub-b", "en" to "en-sub-a")
+        assertEquals("nl-sub-b", rememberedSubtitleFocusOptionId("nl", remembered))
+        assertEquals("en-sub-a", rememberedSubtitleFocusOptionId("en", remembered))
+        assertNull(rememberedSubtitleFocusOptionId("fr", remembered))
+        assertNull(rememberedSubtitleFocusOptionId(null, remembered))
+    }
+
+    @Test
     fun `selected language is used when remembered language disappeared`() {
         assertEquals("en", preferredSubtitleFocusLanguageKey(listOf("en", "fr"), "nl", "en"))
     }
