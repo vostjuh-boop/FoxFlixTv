@@ -64,4 +64,15 @@ class SubtitleTrackFocusTest {
     fun `generic plugin name uses generic source label`() {
         assertEquals("Add-on", subtitleSourceLabel(false, "Plugin", "Ingebouwd"))
     }
+
+    @Test
+    fun `embedded source is grouped separately from addons`() {
+        assertEquals("embedded", subtitleSourceGroupKey("INTERNAL", "Ingebouwd", "Ingebouwd"))
+        assertEquals("embedded", subtitleSourceGroupKey("ADDON", "Ingebouwd", "Ingebouwd"))
+    }
+
+    @Test
+    fun `addon source grouping retains addon identity`() {
+        assertEquals("Add-on · OpenSubtitles", subtitleSourceGroupKey("ADDON", "Add-on · OpenSubtitles", "Ingebouwd"))
+    }
 }
