@@ -1721,7 +1721,12 @@ internal fun subtitleRowMeta(meta: String?, title: String): String? {
 }
 
 internal fun subtitleRowSecondLine(exactLabel: String?, meta: String?): String? =
-    listOfNotNull(exactLabel, meta).joinToString(" \u00b7 ").ifBlank { null }
+    listOfNotNull(exactLabel, meta)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .joinToString(" \u00b7 ")
+        .ifBlank { null }
 
 /** Subtitles made for this exact file first, then the installed add-on order, then the order the add-ons sent. */
 internal fun subtitleOptionOrder(addonOrder: Map<String, Int>): Comparator<IndexedValue<Subtitle>> =
