@@ -199,7 +199,17 @@ internal fun AudioSelectionOverlay(
             if (editorOpen) {
                 runCatching { delayMinusFocusRequester.requestFocus() }
             } else {
-                runCatching { tracksFocusRequester.requestFocus() }
+                val focusIndex = preferredAudioTrackFocusIndex(
+                    tracks = tracks,
+                    lastFocusedIndex = lastFocusedAudioIndex,
+                    selectedIndex = selectedIndex
+                )
+                val targetListIndex = tracks.indexOfFirst { it.index == focusIndex }
+                if (targetListIndex >= 0) {
+                    listState.scrollToItem(targetListIndex)
+                    delay(80)
+                    runCatching { tracksFocusRequester.requestFocus() }
+                }
             }
         }
 
@@ -258,6 +268,11 @@ internal fun AudioSelectionOverlay(
                 AudioTracksContent(
                     tracks = tracks,
                     selectedIndex = selectedIndex,
+                    focusIndex = preferredAudioTrackFocusIndex(
+                        tracks = tracks,
+                        lastFocusedIndex = lastFocusedAudioIndex,
+                        selectedIndex = selectedIndex
+                    ),
                     listState = listState,
                     initialFocusRequester = tracksFocusRequester,
                     rightFocusRequester = FocusRequester.Default,
@@ -274,6 +289,7 @@ internal fun AudioSelectionOverlay(
 private fun AudioTracksContent(
     tracks: List<TrackInfo>,
     selectedIndex: Int,
+    focusIndex: Int?,
     listState: androidx.compose.foundation.lazy.LazyListState,
     initialFocusRequester: FocusRequester,
     rightFocusRequester: FocusRequester,
@@ -308,9 +324,7 @@ private fun AudioTracksContent(
                 onFocused = { onTrackFocused(track.index) },
                 onClick = { onTrackSelected(track.index) },
                 rightFocusRequester = rightFocusRequester,
-                focusRequester = if (
-                    track.index == selectedIndex || (selectedIndex < 0 && track == tracks.firstOrNull())
-                ) {
+                focusRequester = if (track.index == focusIndex) {
                     initialFocusRequester
                 } else {
                     null
