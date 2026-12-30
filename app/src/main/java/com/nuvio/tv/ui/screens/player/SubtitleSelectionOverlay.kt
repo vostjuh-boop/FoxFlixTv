@@ -274,6 +274,7 @@ internal fun SubtitleSelectionOverlay(
                 selectedAddonSubtitle = selectedAddonSubtitle
             ).takeUnless { it == SubtitleOffLanguageKey }
         )
+        userFocusedSubtitleLanguageKey = null
         shownLanguageKey = null
     }
     fun select(item: SubtitleOptionRailItem) {
