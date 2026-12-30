@@ -2127,7 +2127,7 @@ internal fun PlayerRuntimeController.adjustSubtitleDelay(deltaMs: Int) {
 }
 
 internal fun PlayerRuntimeController.adjustSubtitleDelay(deltaMs: Int, showOverlay: Boolean) {
-    setSubtitleDelayMs(targetMs = _uiState.value.subtitleDelayMs + deltaMs, showOverlay = showOverlay)
+    setSubtitleDelayMs(targetMs = adjustedSubtitleDelayMs(_uiState.value.subtitleDelayMs, deltaMs), showOverlay = showOverlay)
 }
 
 internal fun PlayerRuntimeController.resetSubtitleDelay(showOverlay: Boolean = true) {
