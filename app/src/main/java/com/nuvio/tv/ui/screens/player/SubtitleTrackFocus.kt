@@ -56,6 +56,7 @@ internal fun subtitleOptionListIndex(
 }
 
 // Build 134: skip unnecessary list movement when the restored target is already visible.
+// Build 135: keep asynchronous add-on updates from reclaiming active TV focus.
 /** True when the target row is outside the currently visible LazyColumn range. */
 internal fun subtitleListNeedsScroll(targetIndex: Int, firstVisibleIndex: Int, lastVisibleIndex: Int): Boolean =
     targetIndex < firstVisibleIndex || targetIndex > lastVisibleIndex
