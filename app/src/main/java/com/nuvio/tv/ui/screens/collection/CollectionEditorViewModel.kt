@@ -386,7 +386,8 @@ class CollectionEditorViewModel @Inject constructor(
                 editingFolder = newFolder,
                 initialEditingFolder = newFolder,
                 showFolderEditor = true,
-                movingFolderKey = null
+                movingFolderKey = null,
+                saveFailed = false
             )
         }
     }
@@ -409,7 +410,8 @@ class CollectionEditorViewModel @Inject constructor(
         _uiState.update { state ->
             state.copy(
                 folders = state.folders.filter { it.id != folderId },
-                movingFolderKey = null
+                movingFolderKey = null,
+                saveFailed = false
             )
         }
     }
@@ -627,11 +629,11 @@ class CollectionEditorViewModel @Inject constructor(
     }
 
     fun setViewMode(viewMode: FolderViewMode) {
-        _uiState.update { it.copy(viewMode = viewMode) }
+        _uiState.update { it.copy(viewMode = viewMode, saveFailed = false) }
     }
 
     fun setShowAllTab(show: Boolean) {
-        _uiState.update { it.copy(showAllTab = show) }
+        _uiState.update { it.copy(showAllTab = show, saveFailed = false) }
     }
 
     fun addCatalogSource(catalog: AvailableCatalog) {
