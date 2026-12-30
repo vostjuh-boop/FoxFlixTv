@@ -686,11 +686,11 @@ internal fun SubtitleSelectionOverlay(
                                 subtitleSourceGroupKey(previous.kind.name, previous.sourceLabel, builtInLabel)
                             }
                             if (subtitleSourceHeaderVisible(previousSourceKey, sourceKey)) {
-                                optionItem(key = "subtitle_source_header:$sourceKey") {
+                                item(key = "subtitle_source_header:$sourceKey") {
                                     PanelEyebrow(text = optionItem.sourceLabel)
                                 }
                             }
-                            optionItem(key = optionItem.id) {
+                            item(key = optionItem.id) {
                                 // The language heading already identifies the language; the source is shown once per group.
                                 val variant = optionItem.title.takeIf { title ->
                                     title.isNotBlank() &&
