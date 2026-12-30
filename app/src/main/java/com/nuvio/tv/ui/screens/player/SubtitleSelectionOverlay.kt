@@ -1637,6 +1637,21 @@ private fun preferredOverlayLanguageOrder(
     ).distinct()
 }
 
+/** Keep stream-provided tracks distinct from subtitles fetched from an add-on. */
+internal fun subtitleSourceLabel(
+    isStreamProvided: Boolean,
+    addonName: String,
+    builtInLabel: String
+): String {
+    if (isStreamProvided) return builtInLabel
+    val name = addonName.trim()
+    return if (name.isBlank() || name.equals("Plugin", ignoreCase = true)) {
+        "Add-on"
+    } else {
+        "Add-on · $name"
+    }
+}
+
 /** The second line of a subtitle row, left out when it only repeats what the title already says. */
 internal fun subtitleRowMeta(meta: String?, title: String): String? {
     fun squash(text: String) = text.trim().replace(Regex("\\s+"), " ").lowercase()
@@ -1677,7 +1692,11 @@ private fun buildSubtitleOptionRailItems(
             } else {
                 Subtitle.languageCodeToName(PlayerSubtitleUtils.normalizeLanguageCode(subtitle.lang))
             },
-            sourceLabel = if (subtitle.isStreamProvided) builtInLabel else subtitle.addonName,
+            sourceLabel = subtitleSourceLabel(
+                isStreamProvided = subtitle.isStreamProvided,
+                addonName = subtitle.addonName,
+                builtInLabel = builtInLabel
+            ),
             meta = subtitle.id.takeIf { it.isNotBlank() && it != subtitle.lang && it != subtitle.url },
             isSelected = optionId == selectedOptionId,
             addonSubtitle = subtitle,
