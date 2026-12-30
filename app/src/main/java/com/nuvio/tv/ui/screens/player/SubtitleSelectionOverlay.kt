@@ -245,6 +245,8 @@ internal fun SubtitleSelectionOverlay(
     BackHandler(enabled = visible && sourcePickerOpen) { closeSourcePicker() }
     var currentSelectedOptionId by remember(visible) { mutableStateOf(sessionSelectedOptionId) }
     var lastFocusedSubtitleOptionIds by remember(visible) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    // Once the user has focused a subtitle in this language, asynchronous add-on updates must not steal focus.
+    var userFocusedSubtitleLanguageKey by remember(visible) { mutableStateOf<String?>(null) }
     var lastUsedSubtitleSourceKey by remember(visible) { mutableStateOf<String?>(null) }
     // null = the language list is showing; otherwise the subtitles of that language.
     var shownLanguageKey by remember(visible) {
@@ -432,7 +434,9 @@ internal fun SubtitleSelectionOverlay(
                     runCatching { listState.animateScrollToItem(targetIndex) }
                 }
             }
-            runCatching { listFocusRequester.requestFocus() }
+            if (shouldRequestSubtitleListFocus(shownLanguage?.key, userFocusedSubtitleLanguageKey)) {
+                runCatching { listFocusRequester.requestFocus() }
+            }
         } else {
             runCatching { styleRequesters[StyleFocusKey.FontSizeDecrease]?.requestFocus() }
         }
@@ -753,7 +757,10 @@ internal fun SubtitleSelectionOverlay(
                                     selected = !mainTranslating && optionItem.id == currentSelectedOptionId,
                                     titleEnd = activeTrackStatusLabel(!mainTranslating && optionItem.id == currentSelectedOptionId),
                                     onClick = { select(optionItem) },
-                                    onFocused = { lastFocusedSubtitleOptionIds = lastFocusedSubtitleOptionIds + (shownLanguage.key to optionItem.id) },
+                                    onFocused = {
+                                        lastFocusedSubtitleOptionIds = lastFocusedSubtitleOptionIds + (shownLanguage.key to optionItem.id)
+                                        userFocusedSubtitleLanguageKey = shownLanguage.key
+                                    },
                                     onLongClick = {
                                         if (optionItem.id == currentSelectedOptionId) {
                                             currentSelectedOptionId = null

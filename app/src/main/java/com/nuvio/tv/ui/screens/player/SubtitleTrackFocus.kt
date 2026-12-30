@@ -59,3 +59,7 @@ internal fun subtitleOptionListIndex(
 /** True when the target row is outside the currently visible LazyColumn range. */
 internal fun subtitleListNeedsScroll(targetIndex: Int, firstVisibleIndex: Int, lastVisibleIndex: Int): Boolean =
     targetIndex < firstVisibleIndex || targetIndex > lastVisibleIndex
+
+/** Do not reclaim TV focus after asynchronous subtitle rows arrive in the active language. */
+internal fun shouldRequestSubtitleListFocus(languageKey: String?, userFocusedLanguageKey: String?): Boolean =
+    languageKey != null && languageKey != userFocusedLanguageKey

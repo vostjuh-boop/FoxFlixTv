@@ -72,6 +72,18 @@ class SubtitleTrackFocusTest {
     }
 
     @Test
+    fun `subtitle list focus is restored for a new language`() {
+        assertEquals(true, shouldRequestSubtitleListFocus("nl", null))
+        assertEquals(true, shouldRequestSubtitleListFocus("en", "nl"))
+    }
+
+    @Test
+    fun `subtitle list focus is not reclaimed after user navigation in same language`() {
+        assertEquals(false, shouldRequestSubtitleListFocus("nl", "nl"))
+        assertEquals(false, shouldRequestSubtitleListFocus(null, "nl"))
+    }
+
+    @Test
     fun `subtitle metadata removes blanks and duplicate labels`() {
         assertEquals("Exact match · WEB", subtitleRowSecondLine(" Exact match ", "WEB"))
         assertEquals("WEB", subtitleRowSecondLine("WEB", " WEB "))
