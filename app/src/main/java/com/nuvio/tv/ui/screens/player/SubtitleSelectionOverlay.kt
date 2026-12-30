@@ -1638,6 +1638,7 @@ private fun preferredOverlayLanguageOrder(
 }
 
 /** Keep stream-provided tracks distinct from subtitles fetched from an add-on. */
+// Build 125: source labels are explicit for Android TV readability.
 internal fun subtitleSourceLabel(
     isStreamProvided: Boolean,
     addonName: String,
