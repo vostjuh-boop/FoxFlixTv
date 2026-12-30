@@ -1,4 +1,4 @@
-name: PR Full Debug Build
+name: PR Full Debug Tests
 
 on:
   pull_request:
@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   full-debug-build:
-    name: Build fullDebug APK
+    name: Run fullDebug unit tests (no APK)
     runs-on: ubuntu-latest
 
     steps:
@@ -48,26 +48,6 @@ jobs:
             touch local.dev.properties
           fi
 
-      - name: Prepare CI signing config
-        run: |
-          keytool -genkeypair \
-            -v \
-            -keystore "$RUNNER_TEMP/ci-debug.jks" \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000
-
-          {
-            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/ci-debug.jks"
-            echo "NUVIO_RELEASE_KEY_ALIAS=androiddebugkey"
-            echo "NUVIO_RELEASE_KEY_PASSWORD=android"
-            echo "NUVIO_RELEASE_STORE_PASSWORD=android"
-          } >> "$GITHUB_ENV"
-
       - name: Verify Usenet Android sidecars
         run: |
           python3 -m unittest discover -s tests -p 'usenet_prebuilts_test.py'
@@ -77,13 +57,3 @@ jobs:
       - name: Run fullDebug unit tests (no APK)
         run: ./gradlew :app:testFullDebugUnitTest --stacktrace
 
-      - name: Test updater and Usenet and build fullDebug APK
-        run: ./gradlew :app:testFullDebugUnitTest --tests 'com.nuvio.tv.updater.*' --tests '*Usenet*' --tests '*Newznab*' --tests '*NntpProvider*' --tests '*UnplayableReleases*' --tests '*StreamFallbackSession*' --tests '*StreamAutoPlaySelector*' --tests '*StreamRepositoryPluginIsolation*' --tests '*PlayerPlayPauseTest' --tests '*PlayerStartupPlaybackPolicyTest' :app:assembleFullDebug --stacktrace
-
-      - name: Upload fullDebug APK
-        uses: actions/upload-artifact@v7
-        with:
-          path: app/build/outputs/apk/full/debug/app-full-universal-debug.apk
-          archive: false
-          if-no-files-found: error
-          retention-days: 7
