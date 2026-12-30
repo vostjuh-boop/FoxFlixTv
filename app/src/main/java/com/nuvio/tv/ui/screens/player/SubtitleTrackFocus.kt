@@ -14,3 +14,15 @@ internal fun preferredSubtitleFocusOptionId(
         ?: selectedId?.takeIf { it in optionIds }
         ?: optionIds.first()
 }
+
+/** Restore the remembered language row, falling back to the selected or first available language. */
+internal fun preferredSubtitleFocusLanguageKey(
+    languageKeys: List<String>,
+    lastFocusedKey: String?,
+    selectedKey: String?
+): String? {
+    if (languageKeys.isEmpty()) return null
+    return lastFocusedKey?.takeIf { it in languageKeys }
+        ?: selectedKey?.takeIf { it in languageKeys }
+        ?: languageKeys.first()
+}
