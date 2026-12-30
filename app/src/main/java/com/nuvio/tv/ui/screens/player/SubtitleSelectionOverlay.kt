@@ -679,16 +679,25 @@ internal fun SubtitleSelectionOverlay(
                                 focusRequester = if (focusOptionId == null) listFocusRequester else null
                             )
                         }
-                        shownOptions.forEach { option ->
-                            item(key = option.id) {
-                                val item = option
-                                // The language is the heading; keep the track's own name only when it adds something.
+                        shownOptions.forEachIndexed { index, option ->
+                            val item = option
+                            val sourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel, builtInLabel)
+                            val previousSourceKey = shownOptions.getOrNull(index - 1)?.let { previous ->
+                                subtitleSourceGroupKey(previous.kind.name, previous.sourceLabel, builtInLabel)
+                            }
+                            if (subtitleSourceHeaderVisible(previousSourceKey, sourceKey)) {
+                                item(key = "subtitle_source_header:$sourceKey") {
+                                    PanelEyebrow(text = item.sourceLabel)
+                                }
+                            }
+                            item(key = item.id) {
+                                // The language heading already identifies the language; the source is shown once per group.
                                 val variant = item.title.takeIf { title ->
                                     title.isNotBlank() &&
                                         !title.equals(shownLanguage.label, ignoreCase = true) &&
                                         !title.equals(shownLanguage.key, ignoreCase = true)
                                 }
-                                val title = if (variant != null) "$variant - ${item.sourceLabel}" else item.sourceLabel
+                                val title = variant ?: shownLanguage.label
                                 val meta = subtitleRowSecondLine(
                                     exactLabel = exactMatchLabel.takeIf { item.fileMatch },
                                     meta = subtitleRowMeta(item.meta, title)
@@ -1652,6 +1661,10 @@ private fun preferredOverlayLanguageOrder(
 // Build 126 compile-fix: pass the localized built-in source label to grouping.
 internal fun subtitleSourceGroupKey(kind: String, sourceLabel: String, builtInLabel: String): String =
     if (kind == "INTERNAL" || sourceLabel == builtInLabel) "embedded" else sourceLabel
+
+/** Show a source heading only when a new contiguous source group begins. */
+internal fun subtitleSourceHeaderVisible(previousSourceKey: String?, currentSourceKey: String): Boolean =
+    previousSourceKey != currentSourceKey
 
 /** Keep stream-provided tracks distinct from subtitles fetched from an add-on. */
 // Build 125: source labels are explicit for Android TV readability.
