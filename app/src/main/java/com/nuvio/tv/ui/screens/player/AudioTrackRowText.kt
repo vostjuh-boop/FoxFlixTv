@@ -5,6 +5,10 @@ import androidx.media3.common.MimeTypes
 
 internal data class AudioTrackRowText(val title: String, val subtitle: String?)
 
+/** Shared status label for the active audio or subtitle choice. */
+internal fun activeTrackStatusLabel(isSelected: Boolean): String? =
+    if (isSelected) "ACTIEF" else null
+
 /**
  * Text for one row of the Audio list. The main line is the file's own track name, or the language when the file
  * has none, plus the role when the name does not already say it. Codec, channels and sample rate go on the line

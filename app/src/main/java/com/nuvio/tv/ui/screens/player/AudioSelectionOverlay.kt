@@ -358,6 +358,7 @@ private fun AudioTrackCard(
         title = rowText.title,
         subtitle = rowText.subtitle,
         titleMaxLines = 2,
+        titleEnd = activeTrackStatusLabel(isSelected),
         selected = isSelected,
         onClick = onClick,
         onFocused = onFocused,

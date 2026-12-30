@@ -734,7 +734,7 @@ internal fun SubtitleSelectionOverlay(
                                     titleMaxLines = 2,
                                     subtitleMaxLines = 2,
                                     selected = !mainTranslating && optionItem.id == currentSelectedOptionId,
-                                    titleEnd = if (!mainTranslating && optionItem.id == currentSelectedOptionId) "ACTIEF" else null,
+                                    titleEnd = activeTrackStatusLabel(!mainTranslating && optionItem.id == currentSelectedOptionId),
                                     onClick = { select(optionItem) },
                                     onFocused = { lastFocusedSubtitleOptionId = optionItem.id },
                                     onLongClick = {
