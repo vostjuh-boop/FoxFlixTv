@@ -1597,6 +1597,7 @@ open class MainActivity : ComponentActivity() {
                     }
 
                     val strNavHome = stringResource(R.string.nav_home)
+                    val strNavCollections = stringResource(R.string.collections_header)
                     val strNavDiscover = stringResource(R.string.nav_discover)
                     val strNavSearch = stringResource(R.string.nav_search)
                     val strNavLibrary = stringResource(R.string.nav_library)
@@ -1605,6 +1606,7 @@ open class MainActivity : ComponentActivity() {
                     val strNavScout = stringResource(R.string.scout_title)
                     val drawerItems = remember(
                         strNavHome,
+                        strNavCollections,
                         strNavDiscover,
                         strNavSearch,
                         strNavLibrary,
@@ -1620,6 +1622,13 @@ open class MainActivity : ComponentActivity() {
                                     route = Screen.Home.route,
                                     label = strNavHome,
                                     icon = Icons.Default.Home
+                                )
+                            )
+                            add(
+                                DrawerItem(
+                                    route = Screen.Collections.route,
+                                    label = strNavCollections,
+                                    icon = Icons.Default.Folder
                                 )
                             )
                             if (discoverLocation == DiscoverLocation.IN_SIDEBAR) {
@@ -3433,6 +3442,7 @@ internal fun launchTargetsReady(storedMode: ExperienceMode?, hasChosenLayout: Bo
 /** Pages with a menu entry; a page without one, such as a hidden Calendar opened from a reminder, goes Back to Home. */
 internal fun appRootRoutes(discoverInSidebar: Boolean, calendarInMenu: Boolean, scoutInMenu: Boolean): Set<String> = buildSet {
     add(Screen.Home.route)
+    add(Screen.Collections.route)
     add(Screen.Search.route)
     if (scoutInMenu) add(Screen.Scout.route)
     add(Screen.Library.route)
