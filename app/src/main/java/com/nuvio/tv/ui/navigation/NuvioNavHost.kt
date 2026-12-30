@@ -1642,6 +1642,9 @@ private fun PlaybackNavHost(
                 onNavigateToEditor = { collectionId ->
                     navController.navigate(Screen.CollectionEditor.createRoute(collectionId))
                 },
+                onNavigateToFolder = { collectionId, folderId ->
+                    navController.navigate(Screen.FolderDetail.createRoute(collectionId, folderId))
+                },
                 onBack = { navController.popBackStack() }
             )
         }
