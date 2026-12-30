@@ -243,6 +243,7 @@ internal fun SubtitleSelectionOverlay(
     BackHandler(enabled = visible && secondPickerOpen) { if (secondFiles != null) secondFilesOf = null else secondPickerOpen = false }
     BackHandler(enabled = visible && sourcePickerOpen) { closeSourcePicker() }
     var currentSelectedOptionId by remember(visible) { mutableStateOf(sessionSelectedOptionId) }
+    var lastFocusedSubtitleOptionId by remember(visible) { mutableStateOf<String?>(null) }
     // null = the language list is showing; otherwise the subtitles of that language.
     var shownLanguageKey by remember(visible) {
         mutableStateOf(openLanguageKey.takeUnless { it == SubtitleOffLanguageKey })
@@ -327,8 +328,11 @@ internal fun SubtitleSelectionOverlay(
     }
     val listFocusRequester = remember { FocusRequester() }
     // Row 0 is "None" on the language list and "Languages" on a language's list.
-    val focusOptionId = shownOptions.firstOrNull { it.id == currentSelectedOptionId }?.id
-        ?: shownOptions.firstOrNull()?.id
+    val focusOptionId = preferredSubtitleFocusOptionId(
+        optionIds = shownOptions.map { it.id },
+        lastFocusedId = lastFocusedSubtitleOptionId,
+        selectedId = currentSelectedOptionId
+    )
     val listState = remember(visible, shownLanguage?.key) {
         val index = if (shownLanguage == null) {
             languageItems.indexOfFirst { it.key == languageFocusKey } + 1
@@ -672,6 +676,7 @@ internal fun SubtitleSelectionOverlay(
                                     titleMaxLines = if (meta == null) 3 else 2,
                                     selected = !mainTranslating && item.id == currentSelectedOptionId,
                                     onClick = { select(item) },
+                                    onFocused = { lastFocusedSubtitleOptionId = item.id },
                                     onLongClick = {
                                         if (item.id == currentSelectedOptionId) {
                                             currentSelectedOptionId = null
