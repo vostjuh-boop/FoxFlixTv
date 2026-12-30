@@ -118,7 +118,11 @@ fun CollectionManagementScreen(
                     }
                 }
                 content.onSuccess(viewModel::handleFileContent)
-                    .onFailure { viewModel.updateImportText("") }
+                    .onFailure { failure ->
+                        viewModel.handleFileReadError(
+                            tooLarge = failure.message?.contains("2 MB limit", ignoreCase = true) == true
+                        )
+                    }
             }
         }
     }
