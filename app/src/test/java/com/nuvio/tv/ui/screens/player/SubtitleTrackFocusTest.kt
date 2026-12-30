@@ -25,3 +25,23 @@ class SubtitleTrackFocusTest {
         assertNull(preferredSubtitleFocusOptionId(emptyList(), "sub-b", "sub-a"))
     }
 }
+
+    @Test
+    fun `remembered language is restored when still available`() {
+        assertEquals("nl", preferredSubtitleFocusLanguageKey(listOf("en", "nl"), "nl", "en"))
+    }
+
+    @Test
+    fun `selected language is used when remembered language disappeared`() {
+        assertEquals("en", preferredSubtitleFocusLanguageKey(listOf("en", "fr"), "nl", "en"))
+    }
+
+    @Test
+    fun `first language is used when remembered and selected languages disappeared`() {
+        assertEquals("en", preferredSubtitleFocusLanguageKey(listOf("en", "fr"), "nl", "de"))
+    }
+
+    @Test
+    fun `empty language list has no focus target`() {
+        assertNull(preferredSubtitleFocusLanguageKey(emptyList(), "nl", "en"))
+    }
