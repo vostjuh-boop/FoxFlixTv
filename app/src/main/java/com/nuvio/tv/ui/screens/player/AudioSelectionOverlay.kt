@@ -138,8 +138,12 @@ internal fun AudioSelectionOverlay(
         if (!visible) return@LaunchedEffect
 
         if (tracks.isNotEmpty()) {
-            val selectedListIndex = tracks.indexOfFirst { it.index == selectedIndex }.takeIf { it >= 0 } ?: 0
-            listState.scrollToItem(selectedListIndex)
+            val focusPosition = preferredAudioTrackFocusPosition(
+                tracks = tracks,
+                lastFocusedIndex = lastFocusedAudioIndex,
+                selectedIndex = selectedIndex
+            ) ?: 0
+            listState.scrollToItem(focusPosition)
             delay(120)
             runCatching { tracksFocusRequester.requestFocus() }
         } else {
@@ -204,7 +208,11 @@ internal fun AudioSelectionOverlay(
                     lastFocusedIndex = lastFocusedAudioIndex,
                     selectedIndex = selectedIndex
                 )
-                val targetListIndex = tracks.indexOfFirst { it.index == focusIndex }
+                val targetListIndex = preferredAudioTrackFocusPosition(
+                    tracks = tracks,
+                    lastFocusedIndex = lastFocusedAudioIndex,
+                    selectedIndex = selectedIndex
+                ) ?: -1
                 if (targetListIndex >= 0) {
                     listState.scrollToItem(targetListIndex)
                     delay(80)

@@ -14,3 +14,13 @@ internal fun preferredAudioTrackFocusIndex(
         ?: selectedIndex.takeIf { candidate -> tracks.any { it.index == candidate } }
         ?: tracks.first().index
 }
+
+/** Resolve the remembered track identity to its current LazyColumn position after track refreshes. */
+internal fun preferredAudioTrackFocusPosition(
+    tracks: List<TrackInfo>,
+    lastFocusedIndex: Int?,
+    selectedIndex: Int
+): Int? {
+    val targetTrackIndex = preferredAudioTrackFocusIndex(tracks, lastFocusedIndex, selectedIndex) ?: return null
+    return tracks.indexOfFirst { it.index == targetTrackIndex }.takeIf { it >= 0 }
+}
