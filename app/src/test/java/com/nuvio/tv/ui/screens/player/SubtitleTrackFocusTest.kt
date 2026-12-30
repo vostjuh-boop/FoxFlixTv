@@ -75,4 +75,15 @@ class SubtitleTrackFocusTest {
     fun `addon source grouping retains addon identity`() {
         assertEquals("Add-on · OpenSubtitles", subtitleSourceGroupKey("ADDON", "Add-on · OpenSubtitles", "Ingebouwd"))
     }
+
+    @Test
+    fun `source heading appears at the start of a source group`() {
+        assertEquals(true, subtitleSourceHeaderVisible(null, "embedded"))
+        assertEquals(true, subtitleSourceHeaderVisible("embedded", "Add-on · OpenSubtitles"))
+    }
+
+    @Test
+    fun `source heading is not repeated within the same group`() {
+        assertEquals(false, subtitleSourceHeaderVisible("Add-on · OpenSubtitles", "Add-on · OpenSubtitles"))
+    }
 }
