@@ -5207,6 +5207,28 @@ private fun SubtitleDelayOverlay(
             )
         }
 
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = formatSubtitleDelay(SUBTITLE_DELAY_MIN_MS).keepLtr(),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.58f)
+            )
+            Text(
+                text = formatSubtitleDelay(0).keepLtr(),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.58f)
+            )
+            Text(
+                text = formatSubtitleDelay(SUBTITLE_DELAY_MAX_MS).keepLtr(),
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.White.copy(alpha = 0.58f)
+            )
+        }
+
         Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
 
         // Nuvio Original's Standard Look keeps its own light buttons, which grow with the card; the other looks draw their control.
@@ -5800,10 +5822,6 @@ internal fun DialogButton(
             overflow = TextOverflow.Ellipsis
         )
     }
-}
-
-private fun formatSubtitleDelay(delayMs: Int): String {
-    return String.format(Locale.US, "%+.3fs", delayMs / 1000f)
 }
 
 /**
