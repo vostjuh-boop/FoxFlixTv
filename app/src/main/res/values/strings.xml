@@ -4886,4 +4886,7 @@
     <string name="foxflix_home_style_original">FoxFlix Original</string>
     <string name="foxflix_home_style_netflix">Netflix Style</string>
     <string name="foxflix_home_style_cinematic">Pure Cinematic Home Glass</string>
+    <string name="collections_import_file_empty">The selected file is empty. Choose a JSON file containing collections.</string>
+    <string name="collections_import_file_too_large">The selected file is too large. Collection imports are limited to 2 MB.</string>
+    <string name="collections_import_file_read_failed">The selected file could not be read. Please choose another JSON file.</string>
 </resources>
