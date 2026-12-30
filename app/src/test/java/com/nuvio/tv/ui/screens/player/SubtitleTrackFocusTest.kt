@@ -24,7 +24,6 @@ class SubtitleTrackFocusTest {
     fun `empty options have no focus target`() {
         assertNull(preferredSubtitleFocusOptionId(emptyList(), "sub-b", "sub-a"))
     }
-}
 
     @Test
     fun `remembered language is restored when still available`() {
@@ -45,3 +44,24 @@ class SubtitleTrackFocusTest {
     fun `empty language list has no focus target`() {
         assertNull(preferredSubtitleFocusLanguageKey(emptyList(), "nl", "en"))
     }
+
+    @Test
+    fun `embedded subtitle uses localized built in label`() {
+        assertEquals("Ingebouwd", subtitleSourceLabel(true, "OpenSubtitles", "Ingebouwd"))
+    }
+
+    @Test
+    fun `addon subtitle includes its source name`() {
+        assertEquals("Add-on · OpenSubtitles", subtitleSourceLabel(false, "OpenSubtitles", "Ingebouwd"))
+    }
+
+    @Test
+    fun `unnamed addon subtitle uses generic source label`() {
+        assertEquals("Add-on", subtitleSourceLabel(false, "  ", "Ingebouwd"))
+    }
+
+    @Test
+    fun `generic plugin name uses generic source label`() {
+        assertEquals("Add-on", subtitleSourceLabel(false, "Plugin", "Ingebouwd"))
+    }
+}
