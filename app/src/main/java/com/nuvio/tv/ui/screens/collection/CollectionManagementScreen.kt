@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,6 +94,7 @@ import kotlinx.coroutines.withContext
 fun CollectionManagementScreen(
     viewModel: CollectionManagementViewModel = hiltViewModel(),
     onNavigateToEditor: (String?) -> Unit,
+    onNavigateToFolder: (String, String) -> Unit,
     onBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -371,6 +373,7 @@ fun CollectionManagementScreen(
                         onNavigateToEditor(collection.id)
                     },
                     onDelete = { collectionToDelete = collection },
+                    onOpenFolder = { folderId -> onNavigateToFolder(collection.id, folderId) },
                     onStartMove = onStartMove,
                     onConfirmMove = onConfirmMove
                 )
@@ -706,6 +709,7 @@ private fun CollectionListItem(
     deleteFocusRequester: FocusRequester? = null,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onOpenFolder: (String) -> Unit,
     onStartMove: () -> Unit,
     onConfirmMove: () -> Unit
 ) {
@@ -759,6 +763,23 @@ private fun CollectionListItem(
                     style = MaterialTheme.typography.bodySmall,
                     color = NuvioTheme.colors.TextTertiary
                 )
+                if (collection.folders.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .padding(top = NuvioTheme.spacing.sm)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
+                    ) {
+                        collection.folders.forEach { folder ->
+                            NuvioButton(
+                                onClick = { onOpenFolder(folder.id) },
+                                enabled = actionsEnabled && !isMoving
+                            ) {
+                                Text(folder.title)
+                            }
+                        }
+                    }
+                }
             }
 
             Row(
