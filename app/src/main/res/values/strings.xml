@@ -3260,6 +3260,7 @@
     <!-- Collection Editor -->
     <string name="collections_editor_row_title">Row Title</string>
     <string name="collections_editor_save">Save</string>
+    <string name="collections_editor_save_failed">Could not save this collection. Your changes are still here; please try again.</string>
     <string name="collections_editor_unsaved_title">Save changes?</string>
     <string name="collections_editor_unsaved_subtitle">You have unsaved changes to this collection.</string>
     <string name="collections_editor_unsaved_incomplete_title">Unsaved changes</string>
