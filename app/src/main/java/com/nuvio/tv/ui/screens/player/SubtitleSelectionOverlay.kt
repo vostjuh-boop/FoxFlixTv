@@ -244,7 +244,7 @@ internal fun SubtitleSelectionOverlay(
     BackHandler(enabled = visible && secondPickerOpen) { if (secondFiles != null) secondFilesOf = null else secondPickerOpen = false }
     BackHandler(enabled = visible && sourcePickerOpen) { closeSourcePicker() }
     var currentSelectedOptionId by remember(visible) { mutableStateOf(sessionSelectedOptionId) }
-    var lastFocusedSubtitleOptionId by remember(visible) { mutableStateOf<String?>(null) }
+    var lastFocusedSubtitleOptionIds by remember(visible) { mutableStateOf<Map<String, String>>(emptyMap()) }
     var lastUsedSubtitleSourceKey by remember(visible) { mutableStateOf<String?>(null) }
     // null = the language list is showing; otherwise the subtitles of that language.
     var shownLanguageKey by remember(visible) {
@@ -348,9 +348,10 @@ internal fun SubtitleSelectionOverlay(
     }
     val listFocusRequester = remember { FocusRequester() }
     // Row 0 is "None" on the language list and "Languages" on a language's list.
+    val rememberedOptionId = rememberedSubtitleFocusOptionId(shownLanguageKey, lastFocusedSubtitleOptionIds)
     val focusOptionId = preferredSubtitleFocusOptionId(
         optionIds = shownOptions.map { it.id },
-        lastFocusedId = lastFocusedSubtitleOptionId,
+        lastFocusedId = rememberedOptionId,
         selectedId = currentSelectedOptionId
     )
     val listState = remember(visible, shownLanguage?.key) {
@@ -736,7 +737,7 @@ internal fun SubtitleSelectionOverlay(
                                     selected = !mainTranslating && optionItem.id == currentSelectedOptionId,
                                     titleEnd = activeTrackStatusLabel(!mainTranslating && optionItem.id == currentSelectedOptionId),
                                     onClick = { select(optionItem) },
-                                    onFocused = { lastFocusedSubtitleOptionId = optionItem.id },
+                                    onFocused = { lastFocusedSubtitleOptionIds = lastFocusedSubtitleOptionIds + (shownLanguage.key to optionItem.id) },
                                     onLongClick = {
                                         if (optionItem.id == currentSelectedOptionId) {
                                             currentSelectedOptionId = null
