@@ -106,7 +106,21 @@ fun CollectionManagementScreen(
     val collectionJsonPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri ->
-        if (uri != null) viewModel.loadFromUri(context, uri)
+        if (uri != null) {
+            scope.launch {
+                val content = runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            val bytes = input.readBytes()
+                            require(bytes.size <= 2 * 1024 * 1024) { "JSON file exceeds the 2 MB limit." }
+                            String(bytes, Charsets.UTF_8)
+                        } ?: error("Could not open the selected file.")
+                    }
+                }
+                content.onSuccess(viewModel::handleFileContent)
+                    .onFailure { viewModel.updateImportText("") }
+            }
+        }
     }
 
     val collectionsScrollState = rememberScrollState()
@@ -247,7 +261,7 @@ fun CollectionManagementScreen(
                         onClick = {
                             scope.launch {
                                 try {
-                                    val json = viewModel.getExportJson()
+                                    val json = viewModel.exportCollections()
                                     withContext(Dispatchers.IO) {
                                         val resolver = context.contentResolver
                                         // Delete existing file first
