@@ -282,7 +282,7 @@ internal fun SubtitleSelectionOverlay(
             }
             SubtitleOptionKind.ADDON -> item.addonSubtitle?.let { subtitle ->
                 currentSelectedOptionId = item.id
-                lastUsedSubtitleSourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel)
+                lastUsedSubtitleSourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel, builtInLabel)
                 onAddonSubtitleSelected(subtitle)
             }
         }
