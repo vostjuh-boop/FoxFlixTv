@@ -64,3 +64,13 @@ internal fun subtitleListNeedsScroll(targetIndex: Int, firstVisibleIndex: Int, l
 /** Do not reclaim TV focus after asynchronous subtitle rows arrive in the active language. */
 internal fun shouldRequestSubtitleListFocus(languageKey: String?, userFocusedLanguageKey: String?): Boolean =
     languageKey != null && languageKey != userFocusedLanguageKey
+
+/**
+ * Keep already displayed subtitle rows in their original order as progressive add-on
+ * results arrive. Removed rows are discarded and genuinely new rows are appended.
+ */
+internal fun stableSubtitleOptionIds(previousIds: List<String>, incomingIds: List<String>): List<String> {
+    val incoming = incomingIds.distinct()
+    val incomingSet = incoming.toSet()
+    return previousIds.filter { it in incomingSet }.distinct() + incoming.filter { it !in previousIds }
+}

@@ -57,6 +57,28 @@ class SubtitleTrackFocusTest {
     }
 
     @Test
+    fun `progressive subtitle results preserve existing order and append new rows`() {
+        assertEquals(
+            listOf("embedded-a", "addon-b", "addon-c"),
+            stableSubtitleOptionIds(
+                previousIds = listOf("embedded-a", "addon-b"),
+                incomingIds = listOf("addon-c", "embedded-a", "addon-b")
+            )
+        )
+    }
+
+    @Test
+    fun `progressive subtitle order removes unavailable rows and deduplicates results`() {
+        assertEquals(
+            listOf("addon-b", "addon-c"),
+            stableSubtitleOptionIds(
+                previousIds = listOf("embedded-a", "addon-b"),
+                incomingIds = listOf("addon-b", "addon-c", "addon-c")
+            )
+        )
+    }
+
+    @Test
     fun `visible focused row does not trigger an extra scroll`() {
         assertEquals(false, subtitleListNeedsScroll(5, 3, 7))
     }

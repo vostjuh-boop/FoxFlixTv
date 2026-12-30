@@ -245,6 +245,8 @@ internal fun SubtitleSelectionOverlay(
     BackHandler(enabled = visible && sourcePickerOpen) { closeSourcePicker() }
     var currentSelectedOptionId by remember(visible) { mutableStateOf(sessionSelectedOptionId) }
     var lastFocusedSubtitleOptionIds by remember(visible) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    // Preserve the order of options already shown while add-on results arrive progressively.
+    var optionOrderByLanguage by remember(visible) { mutableStateOf<Map<String, List<String>>>(emptyMap()) }
     // Once the user has focused a subtitle in this language, asynchronous add-on updates must not steal focus.
     var userFocusedSubtitleLanguageKey by remember(visible) { mutableStateOf<String?>(null) }
     var lastUsedSubtitleSourceKey by remember(visible) { mutableStateOf<String?>(null) }
@@ -258,11 +260,23 @@ internal fun SubtitleSelectionOverlay(
     val rawShownOptions = shownLanguage?.let { optionsByLanguage[it.key] }.orEmpty()
     // Keep options from the last-used source together at the top without changing
     // the relative order within either source group.
-    val shownOptions = remember(rawShownOptions, lastUsedSubtitleSourceKey) {
-        if (lastUsedSubtitleSourceKey == null) rawShownOptions
-        else rawShownOptions.sortedBy { option ->
-            if (subtitleSourceGroupKey(option.kind.name, option.sourceLabel, builtInLabel) == lastUsedSubtitleSourceKey) 0 else 1
-        }
+    LaunchedEffect(shownLanguage?.key, rawShownOptions.map { it.id }) {
+        val languageKey = shownLanguage?.key ?: return@LaunchedEffect
+        val incomingIds = rawShownOptions.map { it.id }
+        optionOrderByLanguage = optionOrderByLanguage + (
+            languageKey to stableSubtitleOptionIds(optionOrderByLanguage[languageKey].orEmpty(), incomingIds)
+        )
+    }
+    val shownOptions = remember(rawShownOptions, lastUsedSubtitleSourceKey, optionOrderByLanguage) {
+        val stableOrder = optionOrderByLanguage[shownLanguage?.key].orEmpty()
+        val stableRank = stableOrder.withIndex().associate { it.value to it.index }
+        rawShownOptions.sortedWith(
+            compareBy<SubtitleOptionRailItem> {
+                if (lastUsedSubtitleSourceKey != null &&
+                    subtitleSourceGroupKey(it.kind.name, it.sourceLabel, builtInLabel) == lastUsedSubtitleSourceKey
+                ) 0 else 1
+            }.thenBy { stableRank[it.id] ?: Int.MAX_VALUE }
+        )
     }
     BackHandler(enabled = visible && !editorOpen && !syncPageOpen && shownLanguage != null && languageItems.size > 1) {
         languageFocusKey = preferredSubtitleFocusLanguageKey(
@@ -705,6 +719,11 @@ internal fun SubtitleSelectionOverlay(
                             }
                             if (showTranslateRow && language.key == translateUnder) translateRow()
                         }
+                        if (sessionIsLoadingAddons && languageItems.isNotEmpty()) {
+                            item(key = "subtitle_loading_more_languages") {
+                                OverlayLoadingCard(text = stringResource(R.string.subtitle_loading_addon))
+                            }
+                        }
                         if (languageItems.isEmpty() && !sessionIsLoadingAddons) {
                             item(key = "subtitle_none_found") {
                                 OverlayEmptyCard(text = stringResource(R.string.subtitle_no_subtitles_found))
@@ -773,6 +792,11 @@ internal fun SubtitleSelectionOverlay(
                                 )
                             }
                             if (showSyncRow && option.id == currentSelectedOptionId) syncRow("subtitle_sync")
+                        }
+                        if (sessionIsLoadingAddons && shownOptions.isNotEmpty()) {
+                            item(key = "subtitle_loading_more_options") {
+                                OverlayLoadingCard(text = stringResource(R.string.subtitle_loading_addon))
+                            }
                         }
                     }
                 }
