@@ -39,6 +39,7 @@ data class CollectionManagementUiState(
     val validationResult: ValidationResult? = null,
     val validatedJson: String? = null,
     val isLoadingImport: Boolean = false,
+    val importSummary: CollectionImportSummary? = null,
     val error: String? = null,
     val movingCollectionKey: String? = null
 )
@@ -211,7 +212,8 @@ class CollectionManagementViewModel @Inject constructor(
             it.copy(
                 showImportDialog = true, importText = "", importError = null,
                 importMode = ImportMode.FILE, importUrl = "",
-                validationResult = null, validatedJson = null, isLoadingImport = false
+                validationResult = null, validatedJson = null, isLoadingImport = false,
+                importSummary = null
             )
         }
     }
@@ -250,10 +252,18 @@ class CollectionManagementViewModel @Inject constructor(
             _uiState.update { it.copy(importError = context.getString(R.string.collections_import_invalid_or_empty)) }
             return
         }
-        val merged = mergeImportedCollections(_uiState.value.collections, imported)
+        val current = _uiState.value.collections
+        val mergeResult = mergeImportedCollections(current, imported)
         viewModelScope.launch {
             try {
-                collectionsDataStore.setCollections(merged)
+                if (mergeResult.collections != current) {
+                    collectionsDataStore.setCollections(mergeResult.collections)
+                    try {
+                        collectionSyncService.triggerPush()
+                    } catch (_: Exception) {
+                        // The local import is already committed; a sync failure must not roll it back.
+                    }
+                }
             } catch (ce: CancellationException) {
                 throw ce
             } catch (e: Exception) {
@@ -268,11 +278,6 @@ class CollectionManagementViewModel @Inject constructor(
                 }
                 return@launch
             }
-            try {
-                collectionSyncService.triggerPush()
-            } catch (_: Exception) {
-                // The local import is already committed; a sync failure must not roll it back.
-            }
             _uiState.update {
                 it.copy(
                     showImportDialog = false,
@@ -282,7 +287,8 @@ class CollectionManagementViewModel @Inject constructor(
                     validatedJson = null,
                     importUrl = "",
                     importMode = ImportMode.FILE,
-                    isLoadingImport = false
+                    isLoadingImport = false,
+                    importSummary = mergeResult.summary
                 )
             }
         }
