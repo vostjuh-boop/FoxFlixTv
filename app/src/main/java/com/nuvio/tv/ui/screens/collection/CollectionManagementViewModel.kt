@@ -316,8 +316,33 @@ class CollectionManagementViewModel @Inject constructor(
     }
 
     fun handleFileContent(content: String) {
+        if (content.isBlank()) {
+            _uiState.update {
+                it.copy(importText = "", validationResult = null, validatedJson = null,
+                    importError = context.getString(R.string.collections_import_file_empty))
+            }
+            return
+        }
+        if (content.toByteArray(Charsets.UTF_8).size > MAX_COLLECTION_IMPORT_BYTES) {
+            handleFileReadError(tooLarge = true)
+            return
+        }
         _uiState.update { it.copy(importText = content) }
         validateJson(content)
+    }
+
+    fun handleFileReadError(tooLarge: Boolean = false) {
+        _uiState.update {
+            it.copy(
+                importText = "",
+                validationResult = null,
+                validatedJson = null,
+                importError = context.getString(
+                    if (tooLarge) R.string.collections_import_file_too_large
+                    else R.string.collections_import_file_read_failed
+                )
+            )
+        }
     }
 
     fun fetchUrl() {
@@ -335,10 +360,34 @@ class CollectionManagementViewModel @Inject constructor(
                     .build()
                 val request = okhttp3.Request.Builder().url(url).build()
                 // Read the body on IO too: execute() only returns the headers.
-                val (code, body) = withContext(Dispatchers.IO) {
+                val (code, body, tooLarge) = withContext(Dispatchers.IO) {
                     client.newCall(request).execute().use { response ->
-                        response.code to if (response.isSuccessful) response.body?.string().orEmpty() else null
+                        val responseBody = response.body
+                        val exceedsLimit = (responseBody?.contentLength() ?: -1L) > MAX_COLLECTION_IMPORT_BYTES
+                        val content = if (response.isSuccessful && !exceedsLimit) {
+                            responseBody?.byteStream()?.use { stream ->
+                                val output = java.io.ByteArrayOutputStream()
+                                val buffer = ByteArray(8 * 1024)
+                                var total = 0
+                                while (true) {
+                                    val count = stream.read(buffer)
+                                    if (count < 0) break
+                                    total += count
+                                    if (total > MAX_COLLECTION_IMPORT_BYTES) break
+                                    output.write(buffer, 0, count)
+                                }
+                                if (total > MAX_COLLECTION_IMPORT_BYTES) null
+                                else output.toString(Charsets.UTF_8.name())
+                            }.orEmpty()
+                        } else null
+                        Triple(response.code, content, exceedsLimit)
                     }
+                }
+                if (tooLarge) {
+                    _uiState.update {
+                        it.copy(isLoadingImport = false, importError = context.getString(R.string.collections_import_file_too_large))
+                    }
+                    return@launch
                 }
                 if (body == null) {
                     _uiState.update {
