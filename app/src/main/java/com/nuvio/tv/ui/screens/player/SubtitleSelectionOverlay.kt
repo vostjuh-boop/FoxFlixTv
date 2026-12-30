@@ -1649,6 +1649,7 @@ private fun preferredOverlayLanguageOrder(
 }
 
 /** Stable grouping key used to bring the last-used subtitle source to the top. */
+// Build 126 compile-fix: pass the localized built-in source label to grouping.
 internal fun subtitleSourceGroupKey(kind: String, sourceLabel: String, builtInLabel: String): String =
     if (kind == "INTERNAL" || sourceLabel == builtInLabel) "embedded" else sourceLabel
 
