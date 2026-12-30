@@ -680,44 +680,44 @@ internal fun SubtitleSelectionOverlay(
                             )
                         }
                         shownOptions.forEachIndexed { index, option ->
-                            val item = option
-                            val sourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel, builtInLabel)
+                            val optionItem = option
+                            val sourceKey = subtitleSourceGroupKey(optionItem.kind.name, optionItem.sourceLabel, builtInLabel)
                             val previousSourceKey = shownOptions.getOrNull(index - 1)?.let { previous ->
                                 subtitleSourceGroupKey(previous.kind.name, previous.sourceLabel, builtInLabel)
                             }
                             if (subtitleSourceHeaderVisible(previousSourceKey, sourceKey)) {
-                                item(key = "subtitle_source_header:$sourceKey") {
-                                    PanelEyebrow(text = item.sourceLabel)
+                                optionItem(key = "subtitle_source_header:$sourceKey") {
+                                    PanelEyebrow(text = optionItem.sourceLabel)
                                 }
                             }
-                            item(key = item.id) {
+                            optionItem(key = optionItem.id) {
                                 // The language heading already identifies the language; the source is shown once per group.
-                                val variant = item.title.takeIf { title ->
+                                val variant = optionItem.title.takeIf { title ->
                                     title.isNotBlank() &&
                                         !title.equals(shownLanguage.label, ignoreCase = true) &&
                                         !title.equals(shownLanguage.key, ignoreCase = true)
                                 }
                                 val title = variant ?: shownLanguage.label
                                 val meta = subtitleRowSecondLine(
-                                    exactLabel = exactMatchLabel.takeIf { item.fileMatch },
-                                    meta = subtitleRowMeta(item.meta, title)
+                                    exactLabel = exactMatchLabel.takeIf { optionItem.fileMatch },
+                                    meta = subtitleRowMeta(optionItem.meta, title)
                                 )
                                 PlayerPanelRow(
                                     title = title,
                                     subtitle = meta,
                                     titleMaxLines = if (meta == null) 3 else 2,
-                                    selected = !mainTranslating && item.id == currentSelectedOptionId,
-                                    titleEnd = if (!mainTranslating && item.id == currentSelectedOptionId) "✓ Actief" else null,
-                                    onClick = { select(item) },
-                                    onFocused = { lastFocusedSubtitleOptionId = item.id },
+                                    selected = !mainTranslating && optionItem.id == currentSelectedOptionId,
+                                    titleEnd = if (!mainTranslating && optionItem.id == currentSelectedOptionId) "✓ Actief" else null,
+                                    onClick = { select(optionItem) },
+                                    onFocused = { lastFocusedSubtitleOptionId = optionItem.id },
                                     onLongClick = {
-                                        if (item.id == currentSelectedOptionId) {
+                                        if (optionItem.id == currentSelectedOptionId) {
                                             currentSelectedOptionId = null
                                             onDisableSubtitles()
                                         }
                                     },
-                                    focusRequester = if (item.id == focusOptionId) listFocusRequester else null,
-                                    modifier = Modifier.panelRadioSemantics(item.id == currentSelectedOptionId)
+                                    focusRequester = if (optionItem.id == focusOptionId) listFocusRequester else null,
+                                    modifier = Modifier.panelRadioSemantics(optionItem.id == currentSelectedOptionId)
                                 )
                             }
                             if (showSyncRow && option.id == currentSelectedOptionId) syncRow("subtitle_sync")
