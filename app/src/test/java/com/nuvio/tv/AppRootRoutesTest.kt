@@ -14,6 +14,13 @@ class AppRootRoutesTest {
         assertTrue(Screen.Collections.route in appRootRoutes(discoverInSidebar = false, calendarInMenu = false, scoutInMenu = false))
     }
 
+    @Test fun `collection folder routes safely encode ids for TV navigation`() {
+        assertEquals(
+            "folder_detail/collection%20id/folder%2Fid",
+            Screen.FolderDetail.createRoute("collection id", "folder/id")
+        )
+    }
+
     @Test fun `a hidden Calendar is not a menu page, so Back from it goes Home`() {
         assertTrue(Screen.Calendar.route in appRootRoutes(discoverInSidebar = false, calendarInMenu = true, scoutInMenu = false))
         assertFalse(Screen.Calendar.route in appRootRoutes(discoverInSidebar = false, calendarInMenu = false, scoutInMenu = false))
