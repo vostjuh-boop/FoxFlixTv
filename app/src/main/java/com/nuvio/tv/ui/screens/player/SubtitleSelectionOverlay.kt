@@ -253,7 +253,15 @@ internal fun SubtitleSelectionOverlay(
     val shownLanguage = languageItems.firstOrNull { it.key == shownLanguageKey }
     val shownOptions = shownLanguage?.let { optionsByLanguage[it.key] }.orEmpty()
     BackHandler(enabled = visible && !editorOpen && !syncPageOpen && shownLanguage != null && languageItems.size > 1) {
-        languageFocusKey = shownLanguageKey
+        languageFocusKey = preferredSubtitleFocusLanguageKey(
+            languageKeys = languageItems.map { it.key },
+            lastFocusedKey = shownLanguageKey,
+            selectedKey = selectedSubtitleLanguageKey(
+                internalTracks = sessionInternalTracks,
+                selectedInternalIndex = selectedInternalIndex,
+                selectedAddonSubtitle = selectedAddonSubtitle
+            ).takeUnless { it == SubtitleOffLanguageKey }
+        )
         shownLanguageKey = null
     }
     fun select(item: SubtitleOptionRailItem) {
@@ -335,7 +343,11 @@ internal fun SubtitleSelectionOverlay(
     )
     val listState = remember(visible, shownLanguage?.key) {
         val index = if (shownLanguage == null) {
-            languageItems.indexOfFirst { it.key == languageFocusKey } + 1
+            languageItems.indexOfFirst { it.key == preferredSubtitleFocusLanguageKey(
+                languageKeys = languageItems.map { language -> language.key },
+                lastFocusedKey = languageFocusKey,
+                selectedKey = openLanguageKey.takeUnless { it == SubtitleOffLanguageKey }
+            ) } + 1
         } else {
             shownOptions.indexOfFirst { it.id == focusOptionId } + 1
         }
@@ -675,6 +687,7 @@ internal fun SubtitleSelectionOverlay(
                                     subtitle = meta,
                                     titleMaxLines = if (meta == null) 3 else 2,
                                     selected = !mainTranslating && item.id == currentSelectedOptionId,
+                                    titleEnd = if (!mainTranslating && item.id == currentSelectedOptionId) "✓ Actief" else null,
                                     onClick = { select(item) },
                                     onFocused = { lastFocusedSubtitleOptionId = item.id },
                                     onLongClick = {
