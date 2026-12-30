@@ -1180,10 +1180,19 @@ private fun HeroActionButton(
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(50)
     val orange = Color(0xFFFF8A3D)
+    val focusScale by animateFloatAsState(
+        targetValue = homeHeroActionFocusScale(focused),
+        animationSpec = tween(durationMillis = 140),
+        label = "hero-action-focus-scale"
+    )
     Button(
         onClick = onClick,
         modifier = Modifier
             .onFocusChanged { focused = it.isFocused }
+            .graphicsLayer {
+                scaleX = focusScale
+                scaleY = focusScale
+            }
             .border(
                 width = if (focused) 2.dp else 1.dp,
                 color = if (focused) orange else Color.White.copy(alpha = 0.42f),

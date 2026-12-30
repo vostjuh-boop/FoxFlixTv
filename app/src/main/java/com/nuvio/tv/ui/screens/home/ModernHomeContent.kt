@@ -290,10 +290,17 @@ fun ModernHomeContent(
     // DPAD_DOWN/UP press never composes the incoming row's cards on the press
     // frame (that first composition costs a ~150 ms vertical hitch).
     // Symmetric to match the symmetric poster prewarm in ModernHomeRowsList.
+    val initialVerticalScroll = remember(focusState.verticalScrollIndex, focusState.verticalScrollOffset, carouselRows.list.size) {
+        homeInitialScrollPosition(
+            savedIndex = focusState.verticalScrollIndex,
+            savedOffset = focusState.verticalScrollOffset,
+            rowCount = carouselRows.list.size
+        )
+    }
     val verticalRowListState = rememberLazyListState(
         cacheWindow = MODERN_HOME_ROWS_CACHE_WINDOW,
-        initialFirstVisibleItemIndex = focusState.verticalScrollIndex,
-        initialFirstVisibleItemScrollOffset = focusState.verticalScrollOffset
+        initialFirstVisibleItemIndex = initialVerticalScroll.index,
+        initialFirstVisibleItemScrollOffset = initialVerticalScroll.offset
     )
     val isVerticalRowsScrollingState = remember(verticalRowListState) {
         derivedStateOf { verticalRowListState.isScrollInProgress }
