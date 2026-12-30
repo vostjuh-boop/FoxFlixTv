@@ -105,6 +105,7 @@ data class CollectionEditorUiState(
     val movingFolderKey: String? = null,
     val movingSourceKey: String? = null,
     val isSaving: Boolean = false,
+    val saveFailed: Boolean = false,
     val initialCollectionSnapshot: CollectionEditorDraftSnapshot? = null,
     val initialEditingFolder: CollectionFolder? = null
 ) {
@@ -357,19 +358,19 @@ class CollectionEditorViewModel @Inject constructor(
     }
 
     fun setTitle(title: String) {
-        _uiState.update { it.copy(title = title) }
+        _uiState.update { it.copy(title = title, saveFailed = false) }
     }
 
     fun setBackdropImageUrl(url: String) {
-        _uiState.update { it.copy(backdropImageUrl = url) }
+        _uiState.update { it.copy(backdropImageUrl = url, saveFailed = false) }
     }
 
     fun setPinToTop(pinToTop: Boolean) {
-        _uiState.update { it.copy(pinToTop = pinToTop) }
+        _uiState.update { it.copy(pinToTop = pinToTop, saveFailed = false) }
     }
 
     fun setFocusGlowEnabled(enabled: Boolean) {
-        _uiState.update { it.copy(focusGlowEnabled = enabled) }
+        _uiState.update { it.copy(focusGlowEnabled = enabled, saveFailed = false) }
     }
 
     fun addFolder() {
@@ -1384,7 +1385,7 @@ class CollectionEditorViewModel @Inject constructor(
         val state = _uiState.value
         if (state.isSaving || state.title.isBlank() || state.folders.isEmpty()) return
         clearFolderMoveState()
-        _uiState.update { it.copy(movingFolderKey = null, isSaving = true) }
+        _uiState.update { it.copy(movingFolderKey = null, isSaving = true, saveFailed = false) }
         viewModelScope.launch {
             var saved = false
             try {
@@ -1421,7 +1422,7 @@ class CollectionEditorViewModel @Inject constructor(
                             initialCollectionSnapshot = current.currentCollectionSnapshot()
                         )
                     } else {
-                        current.copy(isSaving = false)
+                        current.copy(isSaving = false, saveFailed = true)
                     }
                 }
             }
