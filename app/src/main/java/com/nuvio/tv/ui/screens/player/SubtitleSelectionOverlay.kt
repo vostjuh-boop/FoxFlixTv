@@ -355,16 +355,24 @@ internal fun SubtitleSelectionOverlay(
         selectedId = currentSelectedOptionId
     )
     val listState = remember(visible, shownLanguage?.key) {
-        val index = if (shownLanguage == null) {
+        val initialIndex = if (shownLanguage == null) {
             languageItems.indexOfFirst { it.key == preferredSubtitleFocusLanguageKey(
                 languageKeys = languageItems.map { language -> language.key },
                 lastFocusedKey = languageFocusKey,
                 selectedKey = openLanguageKey.takeUnless { it == SubtitleOffLanguageKey }
             ) } + 1
         } else {
-            shownOptions.indexOfFirst { it.id == focusOptionId } + 1
+            val sourceGroupKeys = shownOptions.map { option ->
+                subtitleSourceGroupKey(option.kind.name, option.sourceLabel, builtInLabel)
+            }
+            subtitleOptionListIndex(
+                optionIds = shownOptions.map { it.id },
+                sourceGroupKeys = sourceGroupKeys,
+                targetId = focusOptionId,
+                syncRowAfterId = currentSelectedOptionId.takeIf { showSyncRow }
+            ) ?: 1
         }
-        LazyListState(firstVisibleItemIndex = (index - 1).coerceAtLeast(0))
+        LazyListState(firstVisibleItemIndex = (initialIndex - 1).coerceAtLeast(0))
     }
     val styleListState = remember(visible) { LazyListState() }
     val styleRequesters = rememberStyleFocusRequesters()

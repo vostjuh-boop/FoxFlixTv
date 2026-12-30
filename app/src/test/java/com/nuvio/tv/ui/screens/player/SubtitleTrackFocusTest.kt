@@ -44,6 +44,19 @@ class SubtitleTrackFocusTest {
     }
 
     @Test
+    fun `option list index accounts for repeated and changing source groups with sync row`() {
+        assertEquals(
+            8,
+            subtitleOptionListIndex(
+                optionIds = listOf("embedded-a", "embedded-b", "addon-a", "addon-b"),
+                sourceGroupKeys = listOf("embedded", "embedded", "addon-one", "addon-two"),
+                targetId = "addon-b",
+                syncRowAfterId = "embedded-a"
+            )
+        )
+    }
+
+    @Test
     fun `subtitle metadata removes blanks and duplicate labels`() {
         assertEquals("Exact match · WEB", subtitleRowSecondLine(" Exact match ", "WEB"))
         assertEquals("WEB", subtitleRowSecondLine("WEB", " WEB "))
