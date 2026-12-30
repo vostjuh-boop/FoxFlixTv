@@ -57,6 +57,21 @@ class SubtitleTrackFocusTest {
     }
 
     @Test
+    fun `visible focused row does not trigger an extra scroll`() {
+        assertEquals(false, subtitleListNeedsScroll(5, 3, 7))
+    }
+
+    @Test
+    fun `focused row above visible range requires scroll`() {
+        assertEquals(true, subtitleListNeedsScroll(2, 3, 7))
+    }
+
+    @Test
+    fun `focused row below visible range requires scroll`() {
+        assertEquals(true, subtitleListNeedsScroll(8, 3, 7))
+    }
+
+    @Test
     fun `subtitle metadata removes blanks and duplicate labels`() {
         assertEquals("Exact match · WEB", subtitleRowSecondLine(" Exact match ", "WEB"))
         assertEquals("WEB", subtitleRowSecondLine("WEB", " WEB "))

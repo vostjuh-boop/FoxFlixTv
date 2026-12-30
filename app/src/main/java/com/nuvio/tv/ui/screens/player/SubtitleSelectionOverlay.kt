@@ -422,7 +422,15 @@ internal fun SubtitleSelectionOverlay(
                     targetId = focusOptionId,
                     syncRowAfterId = currentSelectedOptionId.takeIf { showSyncRow }
                 )
-                if (targetIndex != null) runCatching { listState.scrollToItem(targetIndex) }
+                val visibleItems = listState.layoutInfo.visibleItemsInfo
+                val firstVisibleIndex = visibleItems.firstOrNull()?.index ?: -1
+                val lastVisibleIndex = visibleItems.lastOrNull()?.index ?: -1
+                if (
+                    targetIndex != null &&
+                    (firstVisibleIndex < 0 || subtitleListNeedsScroll(targetIndex, firstVisibleIndex, lastVisibleIndex))
+                ) {
+                    runCatching { listState.animateScrollToItem(targetIndex) }
+                }
             }
             runCatching { listFocusRequester.requestFocus() }
         } else {

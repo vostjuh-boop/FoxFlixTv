@@ -54,3 +54,7 @@ internal fun subtitleOptionListIndex(
     }
     return null
 }
+
+/** True when the target row is outside the currently visible LazyColumn range. */
+internal fun subtitleListNeedsScroll(targetIndex: Int, firstVisibleIndex: Int, lastVisibleIndex: Int): Boolean =
+    targetIndex < firstVisibleIndex || targetIndex > lastVisibleIndex
