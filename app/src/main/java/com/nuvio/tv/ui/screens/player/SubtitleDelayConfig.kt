@@ -29,3 +29,6 @@ internal fun adjustedSubtitleDelayMs(currentDelayMs: Int, deltaMs: Int): Int =
     (currentDelayMs.toLong() + deltaMs.toLong())
         .coerceIn(SUBTITLE_DELAY_MIN_MS.toLong(), SUBTITLE_DELAY_MAX_MS.toLong())
         .toInt()
+/** Signed, locale-stable label used by the TV subtitle-delay controls. */
+internal fun formatSubtitleDelay(delayMs: Int): String =
+    String.format(java.util.Locale.US, "%+.3fs", delayMs / 1000f)
