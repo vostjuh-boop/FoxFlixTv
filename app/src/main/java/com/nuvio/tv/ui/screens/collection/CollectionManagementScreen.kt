@@ -4,6 +4,8 @@ import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -101,6 +103,11 @@ fun CollectionManagementScreen(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val collectionJsonPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) viewModel.loadFromUri(context, uri)
+    }
 
     val collectionsScrollState = rememberScrollState()
     val collectionRowHeightCache = remember { mutableMapOf<String, Float>() }
@@ -210,9 +217,9 @@ fun CollectionManagementScreen(
             isLoadingImport = uiState.isLoadingImport,
             onValidate = { viewModel.validateCurrentText() },
             onPickFile = {
-                scope.launch {
-                    viewModel.loadFromFile(context)
-                }
+                collectionJsonPicker.launch(
+                    arrayOf("application/json", "text/json", "application/octet-stream", "text/plain")
+                )
             },
             onConfirmImport = { viewModel.confirmImport() }
         )

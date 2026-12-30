@@ -3238,6 +3238,8 @@
     <string name="collections_import_no_data">No data to import</string>
     <string name="collections_import_invalid_or_empty">Invalid format or empty collections</string>
     <string name="collections_import_file_not_found_downloads">File not found in Downloads.\nExport collections first to create it.</string>
+    <string name="collections_import_file_too_large">This JSON file is too large. Choose a file smaller than 2 MB.</string>
+    <string name="collections_import_failed_save">Could not save the imported collections: %1$s</string>
     <string name="collections_import_failed_read_file">Failed to read file: %1$s</string>
     <string name="collections_cancel">Cancel</string>
     <string name="collections_mode_paste">Paste JSON</string>
