@@ -203,11 +203,6 @@ internal fun AudioSelectionOverlay(
             if (editorOpen) {
                 runCatching { delayMinusFocusRequester.requestFocus() }
             } else {
-                val focusIndex = preferredAudioTrackFocusIndex(
-                    tracks = tracks,
-                    lastFocusedIndex = lastFocusedAudioIndex,
-                    selectedIndex = selectedIndex
-                )
                 val targetListIndex = preferredAudioTrackFocusPosition(
                     tracks = tracks,
                     lastFocusedIndex = lastFocusedAudioIndex,

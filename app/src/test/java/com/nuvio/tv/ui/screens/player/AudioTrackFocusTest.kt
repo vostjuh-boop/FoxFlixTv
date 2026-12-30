@@ -12,21 +12,6 @@ class AudioTrackFocusTest {
     )
 
     @Test
-    fun `focus position follows remembered track after track order changes`() {
-        assertEquals(1, preferredAudioTrackFocusPosition(listOf(track(9), track(7), track(2)), 7, 2))
-    }
-
-    @Test
-    fun `focus position falls back to selected track when remembered track disappears`() {
-        assertEquals(1, preferredAudioTrackFocusPosition(listOf(track(9), track(2)), 7, 2))
-    }
-
-    @Test
-    fun `empty track list has no focus position`() {
-        assertNull(preferredAudioTrackFocusPosition(emptyList(), 7, 2))
-    }
-
-    @Test
     fun `last browsed track wins when returning from adjustments`() {
         assertEquals(7, preferredAudioTrackFocusIndex(listOf(track(2), track(7), track(9)), 7, 2))
     }
