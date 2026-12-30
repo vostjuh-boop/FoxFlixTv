@@ -687,8 +687,12 @@ internal fun SubtitleSelectionOverlay(
                                 subtitleSourceGroupKey(previous.kind.name, previous.sourceLabel, builtInLabel)
                             }
                             if (subtitleSourceHeaderVisible(previousSourceKey, sourceKey)) {
+                                val sourceIsActive = !mainTranslating && shownOptions.any { candidate ->
+                                    candidate.id == currentSelectedOptionId &&
+                                        subtitleSourceGroupKey(candidate.kind.name, candidate.sourceLabel, builtInLabel) == sourceKey
+                                }
                                 item(key = "subtitle_source_header:$sourceKey") {
-                                    PanelEyebrow(text = optionItem.sourceLabel)
+                                    PanelEyebrow(text = subtitleSourceHeaderLabel(optionItem.sourceLabel, sourceIsActive))
                                 }
                             }
                             item(key = optionItem.id) {
@@ -706,9 +710,10 @@ internal fun SubtitleSelectionOverlay(
                                 PlayerPanelRow(
                                     title = title,
                                     subtitle = meta,
-                                    titleMaxLines = if (meta == null) 3 else 2,
+                                    titleMaxLines = 2,
+                                    subtitleMaxLines = 2,
                                     selected = !mainTranslating && optionItem.id == currentSelectedOptionId,
-                                    titleEnd = if (!mainTranslating && optionItem.id == currentSelectedOptionId) "✓ Actief" else null,
+                                    titleEnd = if (!mainTranslating && optionItem.id == currentSelectedOptionId) "ACTIEF" else null,
                                     onClick = { select(optionItem) },
                                     onFocused = { lastFocusedSubtitleOptionId = optionItem.id },
                                     onLongClick = {
@@ -1666,6 +1671,10 @@ internal fun subtitleSourceGroupKey(kind: String, sourceLabel: String, builtInLa
 /** Show a source heading only when a new contiguous source group begins. */
 internal fun subtitleSourceHeaderVisible(previousSourceKey: String?, currentSourceKey: String): Boolean =
     previousSourceKey != currentSourceKey
+
+/** Mark the source group that currently contains the active subtitle track. */
+internal fun subtitleSourceHeaderLabel(sourceLabel: String, hasActiveOption: Boolean): String =
+    if (hasActiveOption) "$sourceLabel · ACTIEF" else sourceLabel
 
 /** Keep stream-provided tracks distinct from subtitles fetched from an add-on. */
 // Build 125: source labels are explicit for Android TV readability.

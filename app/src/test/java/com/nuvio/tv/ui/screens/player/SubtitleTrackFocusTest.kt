@@ -83,6 +83,16 @@ class SubtitleTrackFocusTest {
     }
 
     @Test
+    fun `source heading marks the group containing the active subtitle`() {
+        assertEquals("Ingebouwd · ACTIEF", subtitleSourceHeaderLabel("Ingebouwd", true))
+    }
+
+    @Test
+    fun `source heading leaves inactive groups unmarked`() {
+        assertEquals("Add-on · OpenSubtitles", subtitleSourceHeaderLabel("Add-on · OpenSubtitles", false))
+    }
+
+    @Test
     fun `source heading is not repeated within the same group`() {
         assertEquals(false, subtitleSourceHeaderVisible("Add-on · OpenSubtitles", "Add-on · OpenSubtitles"))
     }
