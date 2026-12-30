@@ -258,7 +258,7 @@ internal fun SubtitleSelectionOverlay(
     val shownOptions = remember(rawShownOptions, lastUsedSubtitleSourceKey) {
         if (lastUsedSubtitleSourceKey == null) rawShownOptions
         else rawShownOptions.sortedBy { option ->
-            if (subtitleSourceGroupKey(option.kind.name, option.sourceLabel) == lastUsedSubtitleSourceKey) 0 else 1
+            if (subtitleSourceGroupKey(option.kind.name, option.sourceLabel, builtInLabel) == lastUsedSubtitleSourceKey) 0 else 1
         }
     }
     BackHandler(enabled = visible && !editorOpen && !syncPageOpen && shownLanguage != null && languageItems.size > 1) {
@@ -277,7 +277,7 @@ internal fun SubtitleSelectionOverlay(
         when (item.kind) {
             SubtitleOptionKind.INTERNAL -> item.internalTrackIndex?.let { trackIndex ->
                 currentSelectedOptionId = item.id
-                lastUsedSubtitleSourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel)
+                lastUsedSubtitleSourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel, builtInLabel)
                 onInternalTrackSelected(trackIndex)
             }
             SubtitleOptionKind.ADDON -> item.addonSubtitle?.let { subtitle ->
@@ -1649,8 +1649,8 @@ private fun preferredOverlayLanguageOrder(
 }
 
 /** Stable grouping key used to bring the last-used subtitle source to the top. */
-internal fun subtitleSourceGroupKey(kind: String, sourceLabel: String): String =
-    if (kind == "INTERNAL" || sourceLabel == "Ingebouwd") "embedded" else sourceLabel
+internal fun subtitleSourceGroupKey(kind: String, sourceLabel: String, builtInLabel: String): String =
+    if (kind == "INTERNAL" || sourceLabel == builtInLabel) "embedded" else sourceLabel
 
 /** Keep stream-provided tracks distinct from subtitles fetched from an add-on. */
 // Build 125: source labels are explicit for Android TV readability.
