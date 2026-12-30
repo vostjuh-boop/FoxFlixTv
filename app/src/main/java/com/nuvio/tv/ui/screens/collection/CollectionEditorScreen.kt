@@ -282,6 +282,13 @@ fun CollectionEditorScreen(
                         Text(stringResource(R.string.collections_editor_save))
                     }
                 }
+                if (uiState.saveFailed) {
+                    Text(
+                        text = stringResource(R.string.collections_editor_save_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NuvioTheme.colors.Error
+                    )
+                }
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
 
                 Text(
