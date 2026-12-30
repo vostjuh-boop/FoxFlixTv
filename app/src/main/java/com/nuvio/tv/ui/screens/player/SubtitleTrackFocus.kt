@@ -27,6 +27,10 @@ internal fun preferredSubtitleFocusLanguageKey(
         ?: languageKeys.first()
 }
 
+/** Return the remembered option for one language without leaking focus between languages. */
+internal fun rememberedSubtitleFocusOptionId(languageKey: String?, rememberedByLanguage: Map<String, String>): String? =
+    languageKey?.let(rememberedByLanguage::get)
+
 /**
  * Calculate the actual LazyColumn row index for a subtitle option. Source headings and
  * the optional sync row count as list items too, so this keeps restored focus in view.
