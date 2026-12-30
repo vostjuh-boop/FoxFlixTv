@@ -244,6 +244,7 @@ internal fun SubtitleSelectionOverlay(
     BackHandler(enabled = visible && sourcePickerOpen) { closeSourcePicker() }
     var currentSelectedOptionId by remember(visible) { mutableStateOf(sessionSelectedOptionId) }
     var lastFocusedSubtitleOptionId by remember(visible) { mutableStateOf<String?>(null) }
+    var lastUsedSubtitleSourceKey by remember(visible) { mutableStateOf<String?>(null) }
     // null = the language list is showing; otherwise the subtitles of that language.
     var shownLanguageKey by remember(visible) {
         mutableStateOf(openLanguageKey.takeUnless { it == SubtitleOffLanguageKey })
@@ -251,7 +252,15 @@ internal fun SubtitleSelectionOverlay(
     // The language row that takes focus when the language list comes up.
     var languageFocusKey by remember(visible) { mutableStateOf(shownLanguageKey) }
     val shownLanguage = languageItems.firstOrNull { it.key == shownLanguageKey }
-    val shownOptions = shownLanguage?.let { optionsByLanguage[it.key] }.orEmpty()
+    val rawShownOptions = shownLanguage?.let { optionsByLanguage[it.key] }.orEmpty()
+    // Keep options from the last-used source together at the top without changing
+    // the relative order within either source group.
+    val shownOptions = remember(rawShownOptions, lastUsedSubtitleSourceKey) {
+        if (lastUsedSubtitleSourceKey == null) rawShownOptions
+        else rawShownOptions.sortedBy { option ->
+            if (subtitleSourceGroupKey(option.kind.name, option.sourceLabel) == lastUsedSubtitleSourceKey) 0 else 1
+        }
+    }
     BackHandler(enabled = visible && !editorOpen && !syncPageOpen && shownLanguage != null && languageItems.size > 1) {
         languageFocusKey = preferredSubtitleFocusLanguageKey(
             languageKeys = languageItems.map { it.key },
@@ -268,10 +277,12 @@ internal fun SubtitleSelectionOverlay(
         when (item.kind) {
             SubtitleOptionKind.INTERNAL -> item.internalTrackIndex?.let { trackIndex ->
                 currentSelectedOptionId = item.id
+                lastUsedSubtitleSourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel)
                 onInternalTrackSelected(trackIndex)
             }
             SubtitleOptionKind.ADDON -> item.addonSubtitle?.let { subtitle ->
                 currentSelectedOptionId = item.id
+                lastUsedSubtitleSourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel)
                 onAddonSubtitleSelected(subtitle)
             }
         }
@@ -1636,6 +1647,10 @@ private fun preferredOverlayLanguageOrder(
         toOverlayLanguageKey(tertiaryPreferredLanguage)
     ).distinct()
 }
+
+/** Stable grouping key used to bring the last-used subtitle source to the top. */
+internal fun subtitleSourceGroupKey(kind: String, sourceLabel: String): String =
+    if (kind == "INTERNAL" || sourceLabel == "Ingebouwd") "embedded" else sourceLabel
 
 /** Keep stream-provided tracks distinct from subtitles fetched from an add-on. */
 // Build 125: source labels are explicit for Android TV readability.
