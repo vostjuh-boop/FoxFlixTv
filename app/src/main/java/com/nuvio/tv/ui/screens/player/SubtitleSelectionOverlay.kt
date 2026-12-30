@@ -390,10 +390,31 @@ internal fun SubtitleSelectionOverlay(
         if (!back || runCatching { sourceRowFocus.requestFocus() }.isFailure) runCatching { listFocusRequester.requestFocus() }
     }
 
-    LaunchedEffect(visible, editorOpen) {
+    LaunchedEffect(
+        visible,
+        editorOpen,
+        shownLanguage?.key,
+        focusOptionId,
+        shownOptions,
+        currentSelectedOptionId,
+        showSyncRow
+    ) {
         if (!visible) return@LaunchedEffect
         kotlinx.coroutines.delay(120)
         if (!editorOpen) {
+            if (shownLanguage != null && focusOptionId != null) {
+                val optionIds = shownOptions.map { it.id }
+                val sourceGroupKeys = shownOptions.map { option ->
+                    subtitleSourceGroupKey(option.kind.name, option.sourceLabel, builtInLabel)
+                }
+                val targetIndex = subtitleOptionListIndex(
+                    optionIds = optionIds,
+                    sourceGroupKeys = sourceGroupKeys,
+                    targetId = focusOptionId,
+                    syncRowAfterId = currentSelectedOptionId.takeIf { showSyncRow }
+                )
+                if (targetIndex != null) runCatching { listState.scrollToItem(targetIndex) }
+            }
             runCatching { listFocusRequester.requestFocus() }
         } else {
             runCatching { styleRequesters[StyleFocusKey.FontSizeDecrease]?.requestFocus() }

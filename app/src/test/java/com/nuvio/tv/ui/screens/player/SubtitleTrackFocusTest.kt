@@ -6,6 +6,51 @@ import org.junit.Test
 
 class SubtitleTrackFocusTest {
     @Test
+    fun `option list index includes source headings before the focused option`() {
+        assertEquals(
+            4,
+            subtitleOptionListIndex(
+                optionIds = listOf("embedded-a", "addon-a", "addon-b"),
+                sourceGroupKeys = listOf("embedded", "addon", "addon"),
+                targetId = "addon-a",
+                syncRowAfterId = null
+            )
+        )
+    }
+
+    @Test
+    fun `option list index includes sync row before later options`() {
+        assertEquals(
+            5,
+            subtitleOptionListIndex(
+                optionIds = listOf("embedded-a", "addon-a"),
+                sourceGroupKeys = listOf("embedded", "addon"),
+                targetId = "addon-a",
+                syncRowAfterId = "embedded-a"
+            )
+        )
+    }
+
+    @Test
+    fun `option list index is null when target is unavailable`() {
+        assertNull(
+            subtitleOptionListIndex(
+                optionIds = listOf("embedded-a"),
+                sourceGroupKeys = listOf("embedded"),
+                targetId = "missing",
+                syncRowAfterId = null
+            )
+        )
+    }
+
+    @Test
+    fun `subtitle metadata removes blanks and duplicate labels`() {
+        assertEquals("Exact match · WEB", subtitleRowSecondLine(" Exact match ", "WEB"))
+        assertEquals("WEB", subtitleRowSecondLine("WEB", " WEB "))
+        assertNull(subtitleRowSecondLine(" ", null))
+    }
+
+    @Test
     fun `last browsed subtitle is restored when still available`() {
         assertEquals("sub-b", preferredSubtitleFocusOptionId(listOf("sub-a", "sub-b"), "sub-b", "sub-a"))
     }
