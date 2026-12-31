@@ -989,8 +989,8 @@ internal fun ModernRowSection(
     val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
     val rowBottomSpacing = when (homeStyle) {
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 12.dp
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 6.dp
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 20.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 7.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 22.dp
     }
     Column(
         modifier = Modifier
@@ -1026,8 +1026,8 @@ internal fun ModernRowSection(
         val cardRailSpacing = when (homeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.md
             // Netflix keeps more artwork visible across the TV screen; Glass gives posters room to breathe.
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 6.dp
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 28.dp
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 7.dp
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 30.dp
         }
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         // Keep the title-to-poster gap in rhythm with each style's overall density.
@@ -2094,8 +2094,8 @@ private fun ModernCarouselCard(
     val focusScaleTarget = if (focusedState.value && !isFastScrollingState.value) {
         when (foxFlixHomeStyle) {
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.04f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.055f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.085f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.06f
+            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.09f
         }
     } else 1f
     // Match focus motion to each TV style: Original stays restrained, Netflix reacts crisply,
