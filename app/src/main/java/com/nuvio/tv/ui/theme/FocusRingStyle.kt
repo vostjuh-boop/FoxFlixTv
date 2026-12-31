@@ -39,6 +39,8 @@ internal fun createThemeBrush(colors: List<Color>): Brush {
     }
 }
 
+internal fun foxFlixTvFocusOutlineWidthDp(): Dp = 2.dp
+
 internal fun createFocusRingStyle(palette: ThemeColorPalette): NuvioFocusRingStyle {
     return NuvioFocusRingStyle(
         solidColor = palette.focusRing,

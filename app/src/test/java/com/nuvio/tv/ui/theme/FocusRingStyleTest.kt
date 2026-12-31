@@ -10,6 +10,11 @@ import org.junit.Test
 
 class FocusRingStyleTest {
     @Test
+    fun foxFlixTvFocusOutlineKeepsConsistentReadableThickness() {
+        assertEquals(2f, foxFlixTvFocusOutlineWidthDp().value, 0f)
+    }
+
+    @Test
     fun standardThemeUsesItsSolidFocusColor() {
         val style = createFocusRingStyle(ThemeColors.Ocean)
 
