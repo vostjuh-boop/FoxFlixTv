@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.home
 
 import androidx.compose.ui.graphics.Color
 import com.nuvio.tv.domain.model.FoxFlixHomeStyle
+import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -19,7 +20,7 @@ class FoxFlixHomeStylePresentationTest {
 
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
-        assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.INLINE_CARD))
+        assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))
         assertTrue(focusedPosterGrows(true, false, FocusedPosterTrailerPlaybackTarget.INLINE_CARD))
         assertTrue(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
     }
