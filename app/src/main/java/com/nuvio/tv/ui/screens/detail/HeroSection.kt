@@ -1800,7 +1800,7 @@ private fun CombinedMetaBadge(
     }
 }
 
-private fun normalizeCountryLabel(raw: String): String {
+internal fun normalizeCountryLabel(raw: String): String {
     val displayLocale = Locale.getDefault()
     return raw
         .split(",")
