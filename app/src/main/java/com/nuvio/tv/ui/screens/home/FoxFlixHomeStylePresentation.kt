@@ -234,6 +234,30 @@ internal fun nestedPrefetchCountFor(
     return onScreen.coerceIn(minimum, maximum)
 }
 
+/** Badge widths remain compact but readable across the three TV layouts. */
+internal fun foxFlixPosterBadgeMaxWidthDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 148f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 136f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 164f
+    }
+
+/** A slightly taller progress track improves visibility from normal TV viewing distance. */
+internal fun foxFlixPosterProgressHeightDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 3.5f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 3.5f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 4f
+    }
+
+/** Give the title overlay enough width to avoid unnecessary truncation on poster cards. */
+internal fun foxFlixPosterTitleWidthFraction(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.66f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.64f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.68f
+    }
+
 /** Style-specific focus scale, kept deliberately below 1.08 to protect TV row edges. */
 internal fun foxFlixPosterFocusScale(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
     when (style) {
@@ -2402,7 +2426,7 @@ private fun ModernCarouselCard(
                         onError = { landscapeLogoLoadFailed = true },
                         modifier = Modifier
                             .align(Alignment.BottomStart)
-                            .fillMaxWidth(0.62f)
+                            .fillMaxWidth(foxFlixPosterTitleWidthFraction(foxFlixHomeStyle))
                             .height(cardHeight * 0.34f)
                             .padding(start = 10.dp, end = 10.dp, bottom = NuvioTheme.spacing.sm),
                         contentScale = ContentScale.Fit,
@@ -2461,11 +2485,7 @@ private fun ModernCarouselCard(
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 3.dp
                     }
-                    val labelMaxWidth = when (foxFlixHomeStyle) {
-                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 144.dp
-                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 132.dp
-                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 160.dp
-                    }
+                    val labelMaxWidth = foxFlixPosterBadgeMaxWidthDp(foxFlixHomeStyle).dp
                     Text(
                         text = label,
                         style = labelTextStyle,
@@ -2486,9 +2506,7 @@ private fun ModernCarouselCard(
 
                 item.progressFraction?.takeIf { it > 0f }?.let { fraction ->
                     val barFill = rememberProgressFill()
-                    val progressHeight = if (
-                        foxFlixHomeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS
-                    ) 4.dp else 3.dp
+                    val progressHeight = foxFlixPosterProgressHeightDp(foxFlixHomeStyle).dp
                     val progressAnimationDuration = when (foxFlixHomeStyle) {
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 180
                         com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 140

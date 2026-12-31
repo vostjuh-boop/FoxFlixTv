@@ -30,6 +30,21 @@ class FoxFlixHomeStylePresentationTest {
         assertTrue(foxFlixPosterFocusScale(FoxFlixHomeStyle.ORIGINAL) < foxFlixPosterFocusScale(FoxFlixHomeStyle.CINEMATIC_GLASS))
     }
 
+    @Test fun posterBadgesTitlesAndProgressUseReadableTvDimensions() {
+        val styles = FoxFlixHomeStyle.entries
+        val badgeWidths = styles.map(::foxFlixPosterBadgeMaxWidthDp)
+        val titleWidths = styles.map(::foxFlixPosterTitleWidthFraction)
+        val progressHeights = styles.map(::foxFlixPosterProgressHeightDp)
+
+        assertEquals(3, badgeWidths.distinct().size)
+        assertTrue(badgeWidths.all { it in 120f..180f })
+        assertTrue(titleWidths.all { it in 0.60f..0.72f })
+        assertEquals(3, titleWidths.distinct().size)
+        assertTrue(progressHeights.all { it in 3f..4.5f })
+        assertTrue(foxFlixPosterProgressHeightDp(FoxFlixHomeStyle.CINEMATIC_GLASS) >=
+            foxFlixPosterProgressHeightDp(FoxFlixHomeStyle.ORIGINAL))
+    }
+
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))
