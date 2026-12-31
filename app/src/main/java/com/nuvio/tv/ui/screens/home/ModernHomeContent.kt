@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -853,7 +854,31 @@ fun ModernHomeContent(
         LocalContext.current.resources.displayMetrics.heightPixels.toDp()
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+    val foxFlixBackdropOverlay = when (foxFlixHomeStyle) {
+        FoxFlixHomeStyle.ORIGINAL -> null
+        FoxFlixHomeStyle.NETFLIX -> Brush.verticalGradient(
+            colors = listOf(
+                Color.Black.copy(alpha = 0.22f),
+                Color.Transparent,
+                Color.Black.copy(alpha = 0.10f)
+            )
+        )
+        FoxFlixHomeStyle.CINEMATIC_GLASS -> Brush.linearGradient(
+            colors = listOf(
+                Color(0xFF18364A).copy(alpha = 0.20f),
+                Color.Transparent,
+                Color(0xFF5C4630).copy(alpha = 0.10f)
+            )
+        )
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(NuvioTheme.colors.Background)
+            .then(
+                foxFlixBackdropOverlay?.let { Modifier.background(it) } ?: Modifier
+            )
+    ) {
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }
             val rowHorizontalPadding = if (isV2) 24.dp else 52.dp
 
