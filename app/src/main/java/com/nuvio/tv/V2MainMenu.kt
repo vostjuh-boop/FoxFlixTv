@@ -257,14 +257,14 @@ private fun V2MainMenuRow(
         Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             MenuCurrentPageBar(selected && !onPill)
             Spacer(Modifier.width(NuvioTheme.spacing.md))
-            DrawerItemIcon(iconRes = iconRes, icon = icon, modifier = Modifier.size(18.dp), tint = contentColor)
+            DrawerItemIcon(iconRes = iconRes, icon = icon, modifier = Modifier.size(20.dp), tint = contentColor)
             Spacer(Modifier.width(10.dp))
             Text(
                 text = label,
                 color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyLarge.copy(
+                style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = if (selected || isFocused) FontWeight.SemiBold else FontWeight.Medium,
                     shadow = if (onPicture && !onPill) MenuTextShadow else null
                 )
