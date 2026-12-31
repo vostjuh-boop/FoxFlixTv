@@ -31,6 +31,14 @@ class V2AppearancePreferenceStoreTest {
         assertFalse(decoded.introAnimationEnabled)
     }
 
+    @Test fun `FoxFlix home style selection is read from local preferences`() {
+        val key = stringPreferencesKey("foxflix_home_style")
+        assertEquals(FoxFlixHomeStyle.ORIGINAL, V2AppearancePreferenceStore.decode(emptyPreferences()).foxFlixHomeStyle)
+        FoxFlixHomeStyle.entries.forEach { selected ->
+            assertEquals(selected, V2AppearancePreferenceStore.decode(stored(key to selected.name)).foxFlixHomeStyle)
+        }
+    }
+
     @Test fun `old focus styles read as the style that looked the same`() {
         assertEquals(FocusStyle.OUTLINE, V2AppearancePreferenceStore.decode(stored(focus to "GLASS_LIFT")).focusStyle)
         assertEquals(FocusStyle.GLOW, V2AppearancePreferenceStore.decode(stored(focus to "CINEMATIC_FOCUS")).focusStyle)

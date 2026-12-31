@@ -110,6 +110,9 @@ private fun <T> V2OptionPreview(value: T, accent: Color, modifier: Modifier) {
         val sidebar=value == NavigationStyle.FLOATING_SIDEBAR
         val player=value is PlayerChromeStyle
         val focus=value is FocusStyle
+        val homeStyle=value is FoxFlixHomeStyle
+        val netflixHome=value == FoxFlixHomeStyle.NETFLIX
+        val cinematicHome=value == FoxFlixHomeStyle.CINEMATIC_GLASS
         val obsidian=value == VisualStyle.OBSIDIAN
         val black=value == VisualStyle.PURE_BLACK || obsidian
         drawRoundRect(Brush.linearGradient(if (black) listOf(Color.Black,Color(0xFF1C1C1C),Color.Black)
@@ -129,20 +132,40 @@ private fun <T> V2OptionPreview(value: T, accent: Color, modifier: Modifier) {
             } else if (black) drawRoundRect(Color.White.copy(alpha=.16f),Offset(w*.05f,h*.06f),Size(w*.9f,h*.14f),CornerRadius(3.dp.toPx()),style=Stroke(1.dp.toPx()))
             drawLine(Color.White.copy(alpha=.8f),Offset(w*.21f,h*.31f),Offset(w*.48f,h*.31f),3.dp.toPx())
             drawLine(Color.White.copy(alpha=.4f),Offset(w*.21f,h*.43f),Offset(w*.56f,h*.43f),1.dp.toPx())
-            repeat(6) { i ->
-                val x=w*(.21f+i*.125f)
-                drawRoundRect(if(i==0) Color(0xFFAA7748) else if (black) Color(0xFF1C1C1C) else Color(0xFF26323C),Offset(x,h*.55f),Size(w*.1f,h*.39f),CornerRadius(3.dp.toPx()))
-                if(i==0 && focus && value==FocusStyle.GLOW) {
-                    listOf(10f, 7f, 4f).forEach { width ->
-                        drawRoundRect(accent.copy(alpha=.16f), Offset(x,h*.55f), Size(w*.1f,h*.39f),
-                            CornerRadius(3.dp.toPx()), style=Stroke(width.dp.toPx()))
-                    }
+            if (homeStyle) {
+                // Make the three FoxFlix home choices visibly distinct in the TV settings preview.
+                val cardCount = if (netflixHome) 5 else 4
+                repeat(cardCount) { i ->
+                    val cardWidth = if (netflixHome) w * .105f else w * .19f
+                    val cardHeight = if (netflixHome) h * .38f else if (cinematicHome) h * .25f else h * .32f
+                    val x = w * .18f + i * (if (netflixHome) w * .135f else w * .195f)
+                    val y = if (cinematicHome) h * .64f else h * .55f
+                    val cardColor = if (i == 0) Color(0xFFAA7748) else Color(0xFF26323C)
+                    drawRoundRect(cardColor, Offset(x, y), Size(cardWidth, cardHeight), CornerRadius(4.dp.toPx()))
+                    if (i == 0) drawRoundRect(accent, Offset(x, y), Size(cardWidth, cardHeight),
+                        CornerRadius(4.dp.toPx()), style = Stroke(1.5.dp.toPx()))
                 }
-                if(i==0) drawRoundRect(accent,
-                    Offset(x,h*.55f),Size(w*.1f,h*.39f),CornerRadius(3.dp.toPx()),style=Stroke(1.5.dp.toPx()))
-                // Glint: the light caught along the top edge as focus lands.
-                if(i==0 && value==FocusStyle.GLINT) drawLine(Brush.horizontalGradient(listOf(Color.Transparent, Color.White, Color.Transparent),
-                    startX=x, endX=x+w*.1f), Offset(x,h*.55f), Offset(x+w*.1f,h*.55f), 2.dp.toPx())
+                if (cinematicHome) {
+                    drawRoundRect(Color(0xAA08131D), Offset(w*.05f,h*.12f), Size(w*.9f,h*.42f), CornerRadius(5.dp.toPx()))
+                    drawLine(Color.White.copy(alpha=.8f), Offset(w*.10f,h*.23f), Offset(w*.43f,h*.23f), 3.dp.toPx())
+                    drawLine(Color.White.copy(alpha=.45f), Offset(w*.10f,h*.32f), Offset(w*.58f,h*.32f), 1.dp.toPx())
+                }
+            } else {
+                repeat(6) { i ->
+                    val x=w*(.21f+i*.125f)
+                    drawRoundRect(if(i==0) Color(0xFFAA7748) else if (black) Color(0xFF1C1C1C) else Color(0xFF26323C),Offset(x,h*.55f),Size(w*.1f,h*.39f),CornerRadius(3.dp.toPx()))
+                    if(i==0 && focus && value==FocusStyle.GLOW) {
+                        listOf(10f, 7f, 4f).forEach { width ->
+                            drawRoundRect(accent.copy(alpha=.16f), Offset(x,h*.55f), Size(w*.1f,h*.39f),
+                                CornerRadius(3.dp.toPx()), style=Stroke(width.dp.toPx()))
+                        }
+                    }
+                    if(i==0) drawRoundRect(accent,
+                        Offset(x,h*.55f),Size(w*.1f,h*.39f),CornerRadius(3.dp.toPx()),style=Stroke(1.5.dp.toPx()))
+                    // Glint: the light caught along the top edge as focus lands.
+                    if(i==0 && value==FocusStyle.GLINT) drawLine(Brush.horizontalGradient(listOf(Color.Transparent, Color.White, Color.Transparent),
+                        startX=x, endX=x+w*.1f), Offset(x,h*.55f), Offset(x+w*.1f,h*.55f), 2.dp.toPx())
+                }
             }
         }
     }

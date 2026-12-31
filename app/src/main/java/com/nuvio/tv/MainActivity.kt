@@ -883,6 +883,7 @@ open class MainActivity : ComponentActivity() {
                 }.collectAsState(initial = com.nuvio.tv.core.tracking.LibraryMembershipLookup { _, _ -> false })
                 CompositionLocalProvider(
                     com.nuvio.tv.ui.components.LocalLibraryMembershipLookup provides libraryMembershipLookup,
+                    com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle provides appearance.foxFlixHomeStyle,
                     com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent provides artworkAccent,
                     com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphere provides atmosphere,
                     com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphereSettings provides atmosphereSettings.takeIf { atmosphereSettled },
