@@ -77,6 +77,23 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixHeroCopyWidthFraction(FoxFlixHomeStyle.NETFLIX))
     }
 
+    @Test fun heroActionButtonsUseDistinctTvSafeStyleTreatments() {
+        val styles = FoxFlixHomeStyle.entries
+        val focusedScales = styles.map { foxFlixHeroActionFocusScale(it, true) }
+        val borderWidths = styles.map { foxFlixHeroActionFocusBorderWidthDp(it, true) }
+        val cornerRadii = styles.map(::foxFlixHeroActionCornerRadiusDp)
+
+        assertEquals(3, focusedScales.distinct().size)
+        assertTrue(focusedScales.all { it in 1.02f..1.07f })
+        assertEquals(3, borderWidths.distinct().size)
+        assertTrue(borderWidths.all { it in 1.5f..3f })
+        assertEquals(3, cornerRadii.distinct().size)
+        assertTrue(cornerRadii.all { it in 10f..28f })
+        assertTrue(styles.all { foxFlixHeroActionFocusScale(it, false) == 1f })
+        assertTrue(foxFlixHeroActionFocusBorderWidthDp(FoxFlixHomeStyle.CINEMATIC_GLASS, true) >
+            foxFlixHeroActionFocusBorderWidthDp(FoxFlixHomeStyle.ORIGINAL, true))
+    }
+
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))

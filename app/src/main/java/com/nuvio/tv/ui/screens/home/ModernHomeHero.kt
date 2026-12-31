@@ -1178,11 +1178,18 @@ private fun HeroActionButton(
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(50)
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val shape = RoundedCornerShape(foxFlixHeroActionCornerRadiusDp(homeStyle).dp)
     val orange = Color(0xFFFF8A3D)
     val focusScale by animateFloatAsState(
-        targetValue = homeHeroActionFocusScale(focused),
-        animationSpec = tween(durationMillis = 140),
+        targetValue = foxFlixHeroActionFocusScale(homeStyle, focused),
+        animationSpec = tween(
+            durationMillis = when (homeStyle) {
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 150
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 120
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 190
+            }
+        ),
         label = "hero-action-focus-scale"
     )
     Button(
@@ -1194,7 +1201,7 @@ private fun HeroActionButton(
                 scaleY = focusScale
             }
             .border(
-                width = if (focused) 2.dp else 1.dp,
+                width = foxFlixHeroActionFocusBorderWidthDp(homeStyle, focused).dp,
                 color = if (focused) orange else Color.White.copy(alpha = 0.42f),
                 shape = shape
             ),

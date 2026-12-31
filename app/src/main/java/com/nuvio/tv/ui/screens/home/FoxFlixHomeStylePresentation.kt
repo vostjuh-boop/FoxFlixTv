@@ -322,6 +322,33 @@ internal fun foxFlixPosterFocusLiftDp(style: com.nuvio.tv.domain.model.FoxFlixHo
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> -3f
     }
 
+/** Hero actions use a restrained style-specific focus treatment that stays legible from a TV viewing distance. */
+internal fun foxFlixHeroActionFocusScale(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    focused: Boolean
+): Float = if (!focused) 1f else when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.035f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.06f
+}
+
+internal fun foxFlixHeroActionFocusBorderWidthDp(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    focused: Boolean
+): Float = if (!focused) 1f else when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 2f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 2.5f
+}
+
+internal fun foxFlixHeroActionCornerRadiusDp(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle
+): Float = when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 22f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 12f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 26f
+}
+
 /** A focused poster only grows when its trailer plays inside it, or when no trailer plays at all. */
 internal fun focusedPosterGrows(
     expandEnabled: Boolean,
