@@ -61,6 +61,29 @@ class FoxFlixHomeStylePresentationTest {
         assertTrue(styles.all { it.landscapeRowsViewportFraction in 0.4f..0.6f })
     }
 
+    @Test fun eachStyleHasDistinctBackdropIdentityAndGlassTreatment() {
+        val original = foxFlixHomeStylePresentation(FoxFlixHomeStyle.ORIGINAL)
+        val netflix = foxFlixHomeStylePresentation(FoxFlixHomeStyle.NETFLIX)
+        val glass = foxFlixHomeStylePresentation(FoxFlixHomeStyle.CINEMATIC_GLASS)
+
+        assertEquals(3, listOf(
+            original.backdropStartTint,
+            netflix.backdropStartTint,
+            glass.backdropStartTint
+        ).distinct().size)
+        assertEquals(3, listOf(
+            original.backdropEndTint,
+            netflix.backdropEndTint,
+            glass.backdropEndTint
+        ).distinct().size)
+        assertTrue(original.backdropTintAlpha in 0f..0.15f)
+        assertTrue(netflix.backdropTintAlpha > original.backdropTintAlpha)
+        assertTrue(glass.backdropTintAlpha > netflix.backdropTintAlpha)
+        assertFalse(original.heroGlassPanel)
+        assertFalse(netflix.heroGlassPanel)
+        assertTrue(glass.heroGlassPanel)
+    }
+
     @Test fun eachStyleHasItsOwnTvMotionTiming() {
         val original = foxFlixHomeStylePresentation(FoxFlixHomeStyle.ORIGINAL)
         val netflix = foxFlixHomeStylePresentation(FoxFlixHomeStyle.NETFLIX)

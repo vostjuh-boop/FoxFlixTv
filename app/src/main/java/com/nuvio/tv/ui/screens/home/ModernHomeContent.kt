@@ -18,6 +18,8 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Box
@@ -856,23 +858,14 @@ fun ModernHomeContent(
         LocalContext.current.resources.displayMetrics.heightPixels.toDp()
     }
 
-    val foxFlixBackdropOverlay = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> null
-        FoxFlixHomeStyle.NETFLIX -> Brush.verticalGradient(
-            colors = listOf(
-                Color.Black.copy(alpha = 0.22f),
-                Color.Transparent,
-                Color.Black.copy(alpha = 0.10f)
-            )
+    val backdropStyle = homeStylePresentation
+    val foxFlixBackdropOverlay = Brush.linearGradient(
+        colors = listOf(
+            backdropStyle.backdropStartTint.copy(alpha = backdropStyle.backdropTintAlpha),
+            Color.Transparent,
+            backdropStyle.backdropEndTint.copy(alpha = backdropStyle.backdropTintAlpha * 0.72f)
         )
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> Brush.linearGradient(
-            colors = listOf(
-                Color(0xFF18364A).copy(alpha = 0.20f),
-                Color.Transparent,
-                Color(0xFF5C4630).copy(alpha = 0.10f)
-            )
-        )
-    }
+    )
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1239,6 +1232,15 @@ fun ModernHomeContent(
                     )
                     .heightIn(max = modernHeroTextMaxHeight(screenHeight, rowsViewportHeight))
                     .fillMaxWidth(heroTextWidthFraction)
+                    .then(
+                        if (homeStylePresentation.heroGlassPanel) {
+                            Modifier
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(Color(0xB31A2633))
+                                .border(1.dp, Color.White.copy(alpha = 0.20f), RoundedCornerShape(18.dp))
+                                .padding(horizontal = 18.dp, vertical = 12.dp)
+                        } else Modifier
+                    )
             }
 
             val appContext = LocalContext.current.applicationContext
