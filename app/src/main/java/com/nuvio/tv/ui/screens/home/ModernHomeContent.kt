@@ -213,18 +213,17 @@ fun ModernHomeContent(
     // Each FoxFlix style uses the same live catalog/focus pipeline, with a deliberate
     // presentation: Original respects the existing card preference, Netflix uses portrait
     // posters, and Cinematic Glass uses landscape artwork with a full-screen hero.
-    val useLandscapePosters = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> uiState.modernLandscapePostersEnabled
-        FoxFlixHomeStyle.NETFLIX -> false
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> true
-    }
+    val useLandscapePosters = foxFlixHomeStyleUsesLandscapePosters(
+        style = foxFlixHomeStyle,
+        originalLandscapePostersEnabled = uiState.modernLandscapePostersEnabled
+    )
     val isV2 = v2Appearance != null
     val alwaysShowLandscapeClearlogo = uiState.alwaysShowLandscapeClearlogo
     val addonLandscapeBackdropLogo = uiState.addonLandscapeBackdropLogo
-    val fullScreenBackdrop = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> uiState.modernHeroFullScreenBackdropEnabled
-        FoxFlixHomeStyle.NETFLIX, FoxFlixHomeStyle.CINEMATIC_GLASS -> true
-    }
+    val fullScreenBackdrop = foxFlixHomeStyleUsesFullScreenBackdrop(
+        style = foxFlixHomeStyle,
+        originalFullScreenBackdropEnabled = uiState.modernHeroFullScreenBackdropEnabled
+    )
     val artworkAccent = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current
     val trailerPlaybackTarget = uiState.focusedPosterBackdropTrailerPlaybackTarget
     val effectiveAutoplayEnabled =

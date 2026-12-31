@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.home
 
 import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,6 +36,29 @@ class FoxFlixHomeStylePresentationTest {
         assertNotEquals(original.heroToRowsGap, netflix.heroToRowsGap)
         assertNotEquals(netflix.heroTextWidthFraction, glass.heroTextWidthFraction)
         assertNotEquals(original.portraitRowsViewportFraction, glass.portraitRowsViewportFraction)
+    }
+
+
+    @Test fun eachStyleAppliesItsExpectedPosterOrientationAndHeroBackdrop() {
+        assertFalse(foxFlixHomeStyleUsesLandscapePosters(FoxFlixHomeStyle.ORIGINAL, false))
+        assertTrue(foxFlixHomeStyleUsesLandscapePosters(FoxFlixHomeStyle.ORIGINAL, true))
+        assertFalse(foxFlixHomeStyleUsesLandscapePosters(FoxFlixHomeStyle.NETFLIX, true))
+        assertTrue(foxFlixHomeStyleUsesLandscapePosters(FoxFlixHomeStyle.CINEMATIC_GLASS, false))
+
+        assertFalse(foxFlixHomeStyleUsesFullScreenBackdrop(FoxFlixHomeStyle.ORIGINAL, false))
+        assertTrue(foxFlixHomeStyleUsesFullScreenBackdrop(FoxFlixHomeStyle.ORIGINAL, true))
+        assertTrue(foxFlixHomeStyleUsesFullScreenBackdrop(FoxFlixHomeStyle.NETFLIX, false))
+        assertTrue(foxFlixHomeStyleUsesFullScreenBackdrop(FoxFlixHomeStyle.CINEMATIC_GLASS, false))
+    }
+
+    @Test fun allThreeStylesKeepTheirDistinctPosterAndHeroGeometry() {
+        val styles = FoxFlixHomeStyle.entries.map(::foxFlixHomeStylePresentation)
+        assertEquals(3, styles.map { it.portraitPosterScale }.distinct().size)
+        assertEquals(3, styles.map { it.landscapePosterScale }.distinct().size)
+        assertEquals(3, styles.map { it.heroToRowsGap }.distinct().size)
+        assertEquals(3, styles.map { it.heroTextWidthFraction }.distinct().size)
+        assertTrue(styles.all { it.portraitRowsViewportFraction in 0.4f..0.6f })
+        assertTrue(styles.all { it.landscapeRowsViewportFraction in 0.4f..0.6f })
     }
 
     @Test fun netflixKeepsCompactHeroAndCinematicGlassGetsMoreBreathingRoom() {

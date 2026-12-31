@@ -32,3 +32,21 @@ internal fun foxFlixHomeStylePresentation(style: FoxFlixHomeStyle) = when (style
         32.dp, 0.58f
     )
 }
+
+/** Style-level behavior is centralized so the TV home and regression tests share the same rules. */
+internal fun foxFlixHomeStyleUsesLandscapePosters(
+    style: FoxFlixHomeStyle,
+    originalLandscapePostersEnabled: Boolean
+): Boolean = when (style) {
+    FoxFlixHomeStyle.ORIGINAL -> originalLandscapePostersEnabled
+    FoxFlixHomeStyle.NETFLIX -> false
+    FoxFlixHomeStyle.CINEMATIC_GLASS -> true
+}
+
+internal fun foxFlixHomeStyleUsesFullScreenBackdrop(
+    style: FoxFlixHomeStyle,
+    originalFullScreenBackdropEnabled: Boolean
+): Boolean = when (style) {
+    FoxFlixHomeStyle.ORIGINAL -> originalFullScreenBackdropEnabled
+    FoxFlixHomeStyle.NETFLIX, FoxFlixHomeStyle.CINEMATIC_GLASS -> true
+}
