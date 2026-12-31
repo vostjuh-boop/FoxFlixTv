@@ -650,7 +650,7 @@ internal fun HeroContentSection(
                 ) {
                     // A remote logo must never leave the title blank while it loads.
                     if (!logoLoaded && cachedLogo == null && !isTrailerPlaying) {
-                        Text(meta.name, style = MaterialTheme.typography.displayMedium,
+                        Text(meta.name, style = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, lineHeight = 46.sp),
                             color = NuvioTheme.colors.TextPrimary, maxLines = 2,
                             overflow = TextOverflow.Ellipsis)
                     }
@@ -684,7 +684,9 @@ internal fun HeroContentSection(
                 ) {
                     Text(
                         text = meta.name,
-                        style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.displayMedium),
+                        style = com.nuvio.tv.ui.components.titleStyle(
+                            MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, lineHeight = 46.sp)
+                        ),
                         color = NuvioTheme.colors.TextPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,

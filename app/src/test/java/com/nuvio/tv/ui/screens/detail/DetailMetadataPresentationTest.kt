@@ -27,6 +27,14 @@ class DetailMetadataPresentationTest {
     }
 
     @Test
+    fun `secondary metadata trims all fields and keeps stable presentation order`() {
+        assertEquals(
+            listOf("98 min", "Belgium", "FLEMISH"),
+            detailSecondaryMetadata("98 min ", " Belgium ", "Flemish")
+        )
+    }
+
+    @Test
     fun `secondary metadata can be completely absent`() {
         assertEquals(emptyList<String>(), detailSecondaryMetadata(" ", null, ""))
     }
