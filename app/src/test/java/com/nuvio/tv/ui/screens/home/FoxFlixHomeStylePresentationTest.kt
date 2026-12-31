@@ -6,6 +6,23 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 
 class FoxFlixHomeStylePresentationTest {
+    @Test fun everyStyleUsesValidTvLayoutBounds() {
+        FoxFlixHomeStyle.entries.forEach { style ->
+            val presentation = foxFlixHomeStylePresentation(style)
+            assertTrue(presentation.portraitPosterScale > 0f)
+            assertTrue(presentation.landscapePosterScale > 0f)
+            assertTrue(presentation.portraitWidthFactor > 0f)
+            assertTrue(presentation.landscapeWidthFactor > 0f)
+            assertTrue(presentation.portraitHeightFactor > 0f)
+            assertTrue(presentation.continueWatchingScale > 0f)
+            assertTrue(presentation.continueWatchingWideWidthFactor > 0f)
+            assertTrue(presentation.portraitRowsViewportFraction in 0f..1f)
+            assertTrue(presentation.landscapeRowsViewportFraction in 0f..1f)
+            assertTrue(presentation.heroTextWidthFraction in 0f..1f)
+            assertTrue(presentation.heroToRowsGap.value >= 0f)
+        }
+    }
+
     @Test fun eachHomeStyleHasADistinctVisualLayout() {
         val original = foxFlixHomeStylePresentation(FoxFlixHomeStyle.ORIGINAL)
         val netflix = foxFlixHomeStylePresentation(FoxFlixHomeStyle.NETFLIX)

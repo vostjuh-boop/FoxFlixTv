@@ -787,10 +787,28 @@ fun ModernHomeContent(
     val portraitBaseHeight = uiScale.posterSizeDp(uiState.posterCardHeightDp).dp
     // Give each selectable home style a visibly different card rhythm while
     // retaining the user's base poster-size setting and the shared live row pipeline.
-    val portraitModernPosterScale = homeStylePresentation.portraitPosterScale
-    val landscapeModernPosterScale = homeStylePresentation.landscapePosterScale
-    val portraitCardWidthFactor = homeStylePresentation.portraitWidthFactor
-    val landscapeCardWidthFactor = homeStylePresentation.landscapeWidthFactor
+    // Animate the measurable layout tokens so switching a FoxFlix style feels
+    // deliberate on TV instead of snapping poster sizes and spacing mid-navigation.
+    val portraitModernPosterScale by animateFloatAsState(
+        targetValue = homeStylePresentation.portraitPosterScale,
+        animationSpec = tween(durationMillis = 360),
+        label = "foxFlixPortraitPosterScale"
+    )
+    val landscapeModernPosterScale by animateFloatAsState(
+        targetValue = homeStylePresentation.landscapePosterScale,
+        animationSpec = tween(durationMillis = 360),
+        label = "foxFlixLandscapePosterScale"
+    )
+    val portraitCardWidthFactor by animateFloatAsState(
+        targetValue = homeStylePresentation.portraitWidthFactor,
+        animationSpec = tween(durationMillis = 360),
+        label = "foxFlixPortraitCardWidth"
+    )
+    val landscapeCardWidthFactor by animateFloatAsState(
+        targetValue = homeStylePresentation.landscapeWidthFactor,
+        animationSpec = tween(durationMillis = 360),
+        label = "foxFlixLandscapeCardWidth"
+    )
     val portraitCatalogCardWidth = portraitBaseWidth * portraitCardWidthFactor * portraitModernPosterScale
     val drawnDensity = LocalDensity.current
     val drawnPosterPx = with(drawnDensity) { portraitCatalogCardWidth.roundToPx() }
@@ -799,14 +817,26 @@ fun ModernHomeContent(
     LaunchedEffect(drawnPosterPx, drawnLogoPx, drawnScreenPx) {
         DrawnArtworkWidths.report(drawnPosterPx, drawnLogoPx, drawnScreenPx)
     }
-    val portraitCardHeightFactor = homeStylePresentation.portraitHeightFactor
+    val portraitCardHeightFactor by animateFloatAsState(
+        targetValue = homeStylePresentation.portraitHeightFactor,
+        animationSpec = tween(durationMillis = 360),
+        label = "foxFlixPortraitCardHeight"
+    )
     val portraitCatalogCardHeight = portraitBaseHeight * portraitCardHeightFactor * portraitModernPosterScale
     val landscapeCatalogCardWidth = portraitBaseWidth * landscapeCardWidthFactor * landscapeModernPosterScale
     val landscapeCatalogCardHeight = landscapeCatalogCardWidth / 1.77f
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
-    val continueWatchingScale = homeStylePresentation.continueWatchingScale
-    val continueWatchingWideWidthFactor = homeStylePresentation.continueWatchingWideWidthFactor
+    val continueWatchingScale by animateFloatAsState(
+        targetValue = homeStylePresentation.continueWatchingScale,
+        animationSpec = tween(durationMillis = 360),
+        label = "foxFlixContinueWatchingScale"
+    )
+    val continueWatchingWideWidthFactor by animateFloatAsState(
+        targetValue = homeStylePresentation.continueWatchingWideWidthFactor,
+        animationSpec = tween(durationMillis = 360),
+        label = "foxFlixContinueWatchingWidth"
+    )
     val continueWatchingCardWidth = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardWidth
         // Wide still scales with the poster width setting so it matches the rest of the row.
@@ -1181,17 +1211,24 @@ fun ModernHomeContent(
             }
             // Keep the hero copy visually connected to the first content rail,
             // while giving each selectable home style its own breathing room.
-            val heroToRowsGap = homeStylePresentation.heroToRowsGap
-            // Give each home style a distinct hero-copy silhouette: Netflix keeps a
-            // compact editorial column, Original stays balanced, and Glass gets more
-            // room for its cinematic title and synopsis.
-            val heroTextWidthFraction = homeStylePresentation.heroTextWidthFraction
+            val heroToRowsGap by animateFloatAsState(
+                targetValue = homeStylePresentation.heroToRowsGap.value,
+                animationSpec = tween(durationMillis = 360),
+                label = "foxFlixHeroRowsSpacing"
+            )
+            // Give each home style a distinct hero-copy silhouette and animate its
+            // width so the title and synopsis settle smoothly after a style change.
+            val heroTextWidthFraction by animateFloatAsState(
+                targetValue = homeStylePresentation.heroTextWidthFraction,
+                animationSpec = tween(durationMillis = 360),
+                label = "foxFlixHeroTextWidth"
+            )
             val heroMetadataModifier = remember(
                 rowHorizontalPadding,
                 rowsViewportHeight,
                 screenHeight,
                 foregroundModifier,
-                heroToRowsGap,
+                heroToRowsGap.dp,
                 heroTextWidthFraction
             ) {
                 foregroundModifier
