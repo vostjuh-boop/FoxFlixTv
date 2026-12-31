@@ -45,6 +45,22 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixPosterProgressHeightDp(FoxFlixHomeStyle.ORIGINAL))
     }
 
+    @Test fun homeRailSpacingAndHeadingScaleStayTvFriendlyAcrossStyles() {
+        val styles = FoxFlixHomeStyle.entries
+        val rowSpacing = styles.map(::foxFlixHomeRowBottomSpacingDp)
+        val railSpacing = styles.map(::foxFlixHomeRailSpacingDp)
+        val titleScale = styles.map(::foxFlixHomeRowTitleScale)
+
+        assertEquals(3, rowSpacing.distinct().size)
+        assertTrue(rowSpacing.all { it in 8f..28f })
+        assertEquals(3, railSpacing.distinct().size)
+        assertTrue(railSpacing.all { it in 8f..30f })
+        assertEquals(3, titleScale.distinct().size)
+        assertTrue(titleScale.all { it in 1.0f..1.12f })
+        assertTrue(foxFlixHomeRailSpacingDp(FoxFlixHomeStyle.NETFLIX) <
+            foxFlixHomeRailSpacingDp(FoxFlixHomeStyle.CINEMATIC_GLASS))
+    }
+
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))

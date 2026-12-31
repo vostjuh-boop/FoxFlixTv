@@ -234,6 +234,30 @@ internal fun nestedPrefetchCountFor(
     return onScreen.coerceIn(minimum, maximum)
 }
 
+/** Vertical rhythm between home rails, tuned per selectable TV style. */
+internal fun foxFlixHomeRowBottomSpacingDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 14f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 10f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 24f
+    }
+
+/** Horizontal poster rhythm balances visible artwork with comfortable focus separation. */
+internal fun foxFlixHomeRailSpacingDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 18f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 9f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 26f
+    }
+
+/** Keep section headings prominent without overwhelming the posters beneath them. */
+internal fun foxFlixHomeRowTitleScale(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.04f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.08f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.10f
+    }
+
 /** Badge widths remain compact but readable across the three TV layouts. */
 internal fun foxFlixPosterBadgeMaxWidthDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
     when (style) {
@@ -1027,11 +1051,7 @@ internal fun ModernRowSection(
         }
     }
     val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
-    val rowBottomSpacing = when (homeStyle) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 12.dp
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 7.dp
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 22.dp
-    }
+    val rowBottomSpacing = foxFlixHomeRowBottomSpacingDp(homeStyle).dp
     Column(
         modifier = Modifier
             .padding(bottom = rowBottomSpacing)
@@ -1051,24 +1071,20 @@ internal fun ModernRowSection(
                 fontWeight = FontWeight.Medium
             )
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> baseRowTitleStyle.copy(
-                fontSize = baseRowTitleStyle.fontSize * 1.08f,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 0.12.sp
             )
             com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> baseRowTitleStyle.copy(
-                fontSize = baseRowTitleStyle.fontSize * 1.08f,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 0.22.sp
             )
-        }
+        }.copy(
+            fontSize = baseRowTitleStyle.fontSize * foxFlixHomeRowTitleScale(homeStyle),
+            shadow = Shadow(color = Color.Black.copy(alpha = 0.28f), blurRadius = 2f)
+        )
         // Card rail spacing is a deliberate part of each selectable home style:
         // Netflix is denser, Original keeps the familiar rhythm, and Glass breathes more.
-        val cardRailSpacing = when (homeStyle) {
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.md
-            // Netflix keeps more artwork visible across the TV screen; Glass gives posters room to breathe.
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 7.dp
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 30.dp
-        }
+        val cardRailSpacing = foxFlixHomeRailSpacingDp(homeStyle).dp
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         // Keep the title-to-poster gap in rhythm with each style's overall density.
         val styledRowTitleBottom = when (homeStyle) {
