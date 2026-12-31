@@ -9,6 +9,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FoxFlixHomeStylePresentationTest {
+    @Test fun focusRingGlideTimingIsTvFriendlyAndStyleSpecific() {
+        val durations = FoxFlixHomeStyle.entries.map(::foxFlixFocusGlideDurationMillis)
+        assertEquals(3, durations.distinct().size)
+        assertTrue(durations.all { it in 120..260 })
+        assertTrue(foxFlixFocusGlideDurationMillis(FoxFlixHomeStyle.NETFLIX) < foxFlixFocusGlideDurationMillis(FoxFlixHomeStyle.ORIGINAL))
+        assertTrue(foxFlixFocusGlideDurationMillis(FoxFlixHomeStyle.ORIGINAL) < foxFlixFocusGlideDurationMillis(FoxFlixHomeStyle.CINEMATIC_GLASS))
+    }
+
     @Test fun everyStyleUsesValidTvLayoutBounds() {
         FoxFlixHomeStyle.entries.forEach { style ->
             val presentation = foxFlixHomeStylePresentation(style)
