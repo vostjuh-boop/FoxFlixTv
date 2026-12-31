@@ -21,7 +21,7 @@ class FoxFlixHomeStylePresentationTest {
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))
-        assertTrue(focusedPosterGrows(true, false, FocusedPosterTrailerPlaybackTarget.INLINE_CARD))
+        assertTrue(focusedPosterGrows(true, false, FocusedPosterTrailerPlaybackTarget.FEATHERED_WINDOW))
         assertTrue(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
     }
 
