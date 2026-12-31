@@ -1236,8 +1236,8 @@ fun ModernHomeContent(
                         if (homeStylePresentation.heroGlassPanel) {
                             Modifier
                                 .clip(RoundedCornerShape(18.dp))
-                                .background(Color(0xB31A2633))
-                                .border(1.dp, Color.White.copy(alpha = 0.20f), RoundedCornerShape(18.dp))
+                                .background(homeStylePresentation.heroGlassPanelColor)
+                                .border(1.dp, homeStylePresentation.heroGlassBorderColor, RoundedCornerShape(18.dp))
                                 .padding(horizontal = 18.dp, vertical = 12.dp)
                         } else Modifier
                     )

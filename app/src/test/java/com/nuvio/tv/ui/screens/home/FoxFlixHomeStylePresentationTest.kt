@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.screens.home
 
+import androidx.compose.ui.graphics.Color
 import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -82,6 +83,10 @@ class FoxFlixHomeStylePresentationTest {
         assertFalse(original.heroGlassPanel)
         assertFalse(netflix.heroGlassPanel)
         assertTrue(glass.heroGlassPanel)
+        assertEquals(Color(0xB31A2633), glass.heroGlassPanelColor)
+        assertEquals(Color.White.copy(alpha = 0.20f), glass.heroGlassBorderColor)
+        assertEquals(Color(0x00000000), original.heroGlassPanelColor)
+        assertEquals(Color(0x00000000), netflix.heroGlassPanelColor)
     }
 
     @Test fun eachStyleHasItsOwnTvMotionTiming() {

@@ -22,21 +22,26 @@ internal data class FoxFlixHomeStylePresentation(
     val backdropStartTint: Color,
     val backdropEndTint: Color,
     val backdropTintAlpha: Float,
-    val heroGlassPanel: Boolean
+    val heroGlassPanel: Boolean,
+    val heroGlassPanelColor: Color,
+    val heroGlassBorderColor: Color
 )
 
 internal fun foxFlixHomeStylePresentation(style: FoxFlixHomeStyle) = when (style) {
     FoxFlixHomeStyle.ORIGINAL -> FoxFlixHomeStylePresentation(
         1.08f, 1.34f, 0.84f, 1.24f, 0.84f, 1.34f, 2.1f, 0.52f, 0.49f,
-        24.dp, 0.52f, 320, 420, Color(0xFFFF8A3D), Color(0xFF202833), 0.10f, false
+        24.dp, 0.52f, 320, 420, Color(0xFFFF8A3D), Color(0xFF202833), 0.10f, false,
+        Color(0x00000000), Color(0x00000000)
     )
     FoxFlixHomeStyle.NETFLIX -> FoxFlixHomeStylePresentation(
         1.12f, 1.26f, 0.82f, 1.20f, 0.86f, 1.18f, 1.95f, 0.55f, 0.55f,
-        16.dp, 0.46f, 240, 300, Color(0xFFE50914), Color(0xFF090909), 0.20f, false
+        16.dp, 0.46f, 240, 300, Color(0xFFE50914), Color(0xFF090909), 0.20f, false,
+        Color(0x00000000), Color(0x00000000)
     )
     FoxFlixHomeStyle.CINEMATIC_GLASS -> FoxFlixHomeStylePresentation(
         1.04f, 1.52f, 0.80f, 1.32f, 0.94f, 1.46f, 2.24f, 0.45f, 0.45f,
-        32.dp, 0.58f, 420, 520, Color(0xFF18364A), Color(0xFFB18A55), 0.24f, true
+        32.dp, 0.58f, 420, 520, Color(0xFF18364A), Color(0xFFB18A55), 0.24f, true,
+        Color(0xB31A2633), Color.White.copy(alpha = 0.20f)
     )
 }
 
