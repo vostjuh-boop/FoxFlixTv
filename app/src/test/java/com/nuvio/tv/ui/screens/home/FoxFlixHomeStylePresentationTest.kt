@@ -18,6 +18,18 @@ class FoxFlixHomeStylePresentationTest {
         assertTrue(foxFlixFocusGlideDurationMillis(FoxFlixHomeStyle.ORIGINAL) < foxFlixFocusGlideDurationMillis(FoxFlixHomeStyle.CINEMATIC_GLASS))
     }
 
+    @Test fun posterFocusScaleAndLiftStayWithinTvSafeBoundsForEveryStyle() {
+        val styles = FoxFlixHomeStyle.entries
+        val scales = styles.map(::foxFlixPosterFocusScale)
+        val lifts = styles.map(::foxFlixPosterFocusLiftDp)
+
+        assertEquals(3, scales.distinct().size)
+        assertTrue(scales.all { it in 1.0f..1.08f })
+        assertTrue(lifts.all { it in -4f..0f })
+        assertTrue(foxFlixPosterFocusScale(FoxFlixHomeStyle.NETFLIX) < foxFlixPosterFocusScale(FoxFlixHomeStyle.CINEMATIC_GLASS))
+        assertTrue(foxFlixPosterFocusScale(FoxFlixHomeStyle.ORIGINAL) < foxFlixPosterFocusScale(FoxFlixHomeStyle.CINEMATIC_GLASS))
+    }
+
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))

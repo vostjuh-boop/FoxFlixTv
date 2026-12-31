@@ -234,6 +234,22 @@ internal fun nestedPrefetchCountFor(
     return onScreen.coerceIn(minimum, maximum)
 }
 
+/** Style-specific focus scale, kept deliberately below 1.08 to protect TV row edges. */
+internal fun foxFlixPosterFocusScale(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.04f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.055f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.07f
+    }
+
+/** Small, style-specific lift keeps focused cards readable without shifting row measurement. */
+internal fun foxFlixPosterFocusLiftDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> -2f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> -1f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> -3f
+    }
+
 /** A focused poster only grows when its trailer plays inside it, or when no trailer plays at all. */
 internal fun focusedPosterGrows(
     expandEnabled: Boolean,
@@ -2093,11 +2109,7 @@ private fun ModernCarouselCard(
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
     // Keep fast DPAD scrolling visually steady: focus scaling resumes as soon as the key is released.
     val focusScaleTarget = if (focusedState.value && !isFastScrollingState.value) {
-        when (foxFlixHomeStyle) {
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.04f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.06f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.09f
-        }
+        foxFlixPosterFocusScale(foxFlixHomeStyle)
     } else 1f
     // Match focus motion to each TV style: Original stays restrained, Netflix reacts crisply,
     // and Cinematic Glass eases into a more pronounced, floating focus state.
@@ -2119,11 +2131,7 @@ private fun ModernCarouselCard(
     // A restrained animated lift makes the focused poster easier to track from the sofa.
     // The three styles keep distinct movement without changing the card's measured layout.
     val focusLiftTarget = if (focusedState.value && !isFastScrollingState.value) {
-        when (foxFlixHomeStyle) {
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> -2f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> -1f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> -3f
-        }
+        foxFlixPosterFocusLiftDp(foxFlixHomeStyle)
     } else 0f
     val foxFlixFocusLift by animateFloatAsState(
         targetValue = focusLiftTarget,
