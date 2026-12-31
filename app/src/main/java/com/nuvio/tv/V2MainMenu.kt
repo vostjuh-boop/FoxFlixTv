@@ -59,7 +59,7 @@ import com.nuvio.tv.ui.screens.settings.settingsSilverEdge
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.brand.ArcBrandArt
 import com.nuvio.tv.ui.components.BrandMark
-import com.nuvio.tv.ui.components.BrandWordmark
+import com.nuvio.tv.ui.v2.components.V2Wordmark
 import com.nuvio.tv.ui.util.contentTextDirection
 import com.nuvio.tv.ui.v2.components.GlassRole
 import com.nuvio.tv.ui.v2.components.arcPageColor
@@ -147,8 +147,7 @@ internal fun V2MainMenuPanel(
                 }
             }
         }
-        BrandWordmark(
-            contentDescription = stringResource(R.string.app_name),
+        V2Wordmark(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(start = 20.dp)
