@@ -349,6 +349,31 @@ internal fun foxFlixHeroActionCornerRadiusDp(
     com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 26f
 }
 
+/** Hero information panel geometry follows each style while staying inside TV-safe bounds. */
+internal fun foxFlixHeroGlassCornerRadiusDp(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle
+): Float = when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 14f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 10f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 20f
+}
+
+internal fun foxFlixHeroGlassHorizontalPaddingDp(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle
+): Float = when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 12f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 10f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 18f
+}
+
+internal fun foxFlixHeroGlassVerticalPaddingDp(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle
+): Float = when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 8f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 6f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 12f
+}
+
 /** A focused poster only grows when its trailer plays inside it, or when no trailer plays at all. */
 internal fun focusedPosterGrows(
     expandEnabled: Boolean,

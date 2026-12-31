@@ -1235,10 +1235,17 @@ fun ModernHomeContent(
                     .then(
                         if (homeStylePresentation.heroGlassPanel) {
                             Modifier
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(foxFlixHeroGlassCornerRadiusDp(foxFlixHomeStyle).dp))
                                 .background(homeStylePresentation.heroGlassPanelColor)
-                                .border(1.dp, homeStylePresentation.heroGlassBorderColor, RoundedCornerShape(18.dp))
-                                .padding(horizontal = 18.dp, vertical = 12.dp)
+                                .border(
+                                    1.dp,
+                                    homeStylePresentation.heroGlassBorderColor,
+                                    RoundedCornerShape(foxFlixHeroGlassCornerRadiusDp(foxFlixHomeStyle).dp)
+                                )
+                                .padding(
+                                    horizontal = foxFlixHeroGlassHorizontalPaddingDp(foxFlixHomeStyle).dp,
+                                    vertical = foxFlixHeroGlassVerticalPaddingDp(foxFlixHomeStyle).dp
+                                )
                         } else Modifier
                     )
             }
