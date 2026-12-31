@@ -337,7 +337,7 @@ internal fun foxFlixHeroActionFocusBorderWidthDp(
     focused: Boolean
 ): Float = if (!focused) 1f else when (style) {
     com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 2f
-    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.75f
     com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 2.5f
 }
 
