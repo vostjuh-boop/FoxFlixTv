@@ -209,6 +209,7 @@ fun ModernHomeContent(
     val lifecycleOwner by rememberUpdatedState(LocalLifecycleOwner.current)
     val v2Appearance = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current
     val foxFlixHomeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val homeStylePresentation = foxFlixHomeStylePresentation(foxFlixHomeStyle)
     // Each FoxFlix style uses the same live catalog/focus pipeline, with a deliberate
     // presentation: Original respects the existing card preference, Netflix uses portrait
     // posters, and Cinematic Glass uses landscape artwork with a full-screen hero.
@@ -786,26 +787,10 @@ fun ModernHomeContent(
     val portraitBaseHeight = uiScale.posterSizeDp(uiState.posterCardHeightDp).dp
     // Give each selectable home style a visibly different card rhythm while
     // retaining the user's base poster-size setting and the shared live row pipeline.
-    val portraitModernPosterScale = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> 1.08f
-        FoxFlixHomeStyle.NETFLIX -> 1.12f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.04f
-    }
-    val landscapeModernPosterScale = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> 1.34f
-        FoxFlixHomeStyle.NETFLIX -> 1.26f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.52f
-    }
-    val portraitCardWidthFactor = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> 0.84f
-        FoxFlixHomeStyle.NETFLIX -> 0.82f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.80f
-    }
-    val landscapeCardWidthFactor = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> 1.24f
-        FoxFlixHomeStyle.NETFLIX -> 1.20f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.32f
-    }
+    val portraitModernPosterScale = homeStylePresentation.portraitPosterScale
+    val landscapeModernPosterScale = homeStylePresentation.landscapePosterScale
+    val portraitCardWidthFactor = homeStylePresentation.portraitWidthFactor
+    val landscapeCardWidthFactor = homeStylePresentation.landscapeWidthFactor
     val portraitCatalogCardWidth = portraitBaseWidth * portraitCardWidthFactor * portraitModernPosterScale
     val drawnDensity = LocalDensity.current
     val drawnPosterPx = with(drawnDensity) { portraitCatalogCardWidth.roundToPx() }
@@ -814,26 +799,14 @@ fun ModernHomeContent(
     LaunchedEffect(drawnPosterPx, drawnLogoPx, drawnScreenPx) {
         DrawnArtworkWidths.report(drawnPosterPx, drawnLogoPx, drawnScreenPx)
     }
-    val portraitCardHeightFactor = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> 0.84f
-        FoxFlixHomeStyle.NETFLIX -> 0.86f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.94f
-    }
+    val portraitCardHeightFactor = homeStylePresentation.portraitHeightFactor
     val portraitCatalogCardHeight = portraitBaseHeight * portraitCardHeightFactor * portraitModernPosterScale
     val landscapeCatalogCardWidth = portraitBaseWidth * landscapeCardWidthFactor * landscapeModernPosterScale
     val landscapeCatalogCardHeight = landscapeCatalogCardWidth / 1.77f
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
-    val continueWatchingScale = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> 1.34f
-        FoxFlixHomeStyle.NETFLIX -> 1.18f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.46f
-    }
-    val continueWatchingWideWidthFactor = when (foxFlixHomeStyle) {
-        FoxFlixHomeStyle.ORIGINAL -> 2.1f
-        FoxFlixHomeStyle.NETFLIX -> 1.95f
-        FoxFlixHomeStyle.CINEMATIC_GLASS -> 2.24f
-    }
+    val continueWatchingScale = homeStylePresentation.continueWatchingScale
+    val continueWatchingWideWidthFactor = homeStylePresentation.continueWatchingWideWidthFactor
     val continueWatchingCardWidth = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardWidth
         // Wide still scales with the poster width setting so it matches the rest of the row.
@@ -1113,11 +1086,7 @@ fun ModernHomeContent(
             // The three home styles reserve a different share of the TV screen for
             // the content rails: Netflix keeps its hero compact, while Glass gives
             // the cinematic artwork more breathing room.
-            val rowsViewportHeightFraction = when (foxFlixHomeStyle) {
-                FoxFlixHomeStyle.ORIGINAL -> if (useLandscapePosters) 0.49f else 0.52f
-                FoxFlixHomeStyle.NETFLIX -> 0.55f
-                FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.45f
-            }
+            val rowsViewportHeightFraction = if (useLandscapePosters) homeStylePresentation.landscapeRowsViewportFraction else homeStylePresentation.portraitRowsViewportFraction
             val tallestRowCardHeight = maxOf(
                 if (useLandscapePosters) landscapeCatalogCardHeight else portraitCatalogCardHeight,
                 continueWatchingCardHeight
@@ -1212,19 +1181,11 @@ fun ModernHomeContent(
             }
             // Keep the hero copy visually connected to the first content rail,
             // while giving each selectable home style its own breathing room.
-            val heroToRowsGap = when (foxFlixHomeStyle) {
-                FoxFlixHomeStyle.ORIGINAL -> 24.dp
-                FoxFlixHomeStyle.NETFLIX -> 16.dp
-                FoxFlixHomeStyle.CINEMATIC_GLASS -> 32.dp
-            }
+            val heroToRowsGap = homeStylePresentation.heroToRowsGap
             // Give each home style a distinct hero-copy silhouette: Netflix keeps a
             // compact editorial column, Original stays balanced, and Glass gets more
             // room for its cinematic title and synopsis.
-            val heroTextWidthFraction = when (foxFlixHomeStyle) {
-                FoxFlixHomeStyle.ORIGINAL -> MODERN_HERO_TEXT_WIDTH_FRACTION
-                FoxFlixHomeStyle.NETFLIX -> 0.46f
-                FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.58f
-            }
+            val heroTextWidthFraction = homeStylePresentation.heroTextWidthFraction
             val heroMetadataModifier = remember(
                 rowHorizontalPadding,
                 rowsViewportHeight,

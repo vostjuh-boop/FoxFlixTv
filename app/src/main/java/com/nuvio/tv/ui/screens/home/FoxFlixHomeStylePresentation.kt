@@ -1,0 +1,34 @@
+package com.nuvio.tv.ui.screens.home
+
+import androidx.compose.ui.unit.dp
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
+
+/** Shared TV layout tokens keep the three selectable FoxFlix home styles visually distinct. */
+internal data class FoxFlixHomeStylePresentation(
+    val portraitPosterScale: Float,
+    val landscapePosterScale: Float,
+    val portraitWidthFactor: Float,
+    val landscapeWidthFactor: Float,
+    val portraitHeightFactor: Float,
+    val continueWatchingScale: Float,
+    val continueWatchingWideWidthFactor: Float,
+    val portraitRowsViewportFraction: Float,
+    val landscapeRowsViewportFraction: Float,
+    val heroToRowsGap: androidx.compose.ui.unit.Dp,
+    val heroTextWidthFraction: Float
+)
+
+internal fun foxFlixHomeStylePresentation(style: FoxFlixHomeStyle) = when (style) {
+    FoxFlixHomeStyle.ORIGINAL -> FoxFlixHomeStylePresentation(
+        1.08f, 1.34f, 0.84f, 1.24f, 0.84f, 1.34f, 2.1f, 0.52f, 0.49f,
+        24.dp, MODERN_HERO_TEXT_WIDTH_FRACTION
+    )
+    FoxFlixHomeStyle.NETFLIX -> FoxFlixHomeStylePresentation(
+        1.12f, 1.26f, 0.82f, 1.20f, 0.86f, 1.18f, 1.95f, 0.55f, 0.55f,
+        16.dp, 0.46f
+    )
+    FoxFlixHomeStyle.CINEMATIC_GLASS -> FoxFlixHomeStylePresentation(
+        1.04f, 1.52f, 0.80f, 1.32f, 0.94f, 1.46f, 2.24f, 0.45f, 0.45f,
+        32.dp, 0.58f
+    )
+}
