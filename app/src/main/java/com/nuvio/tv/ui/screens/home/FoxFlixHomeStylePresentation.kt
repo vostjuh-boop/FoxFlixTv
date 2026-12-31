@@ -309,10 +309,20 @@ internal fun foxFlixPosterTitleWidthFraction(style: com.nuvio.tv.domain.model.Fo
 /** Style-specific focus scale, kept deliberately below 1.08 to protect TV row edges. */
 internal fun foxFlixPosterFocusScale(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
     when (style) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.04f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.055f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.07f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.045f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.06f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.075f
     }
+
+/** Shared poster and collection-folder corner treatment for each FoxFlix home style. */
+internal fun foxFlixPosterCornerRadiusDp(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    originalRadiusDp: Float
+): Float = when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> originalRadiusDp
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 9f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 22f
+}
 
 /** Small, style-specific lift keeps focused cards readable without shifting row measurement. */
 internal fun foxFlixPosterFocusLiftDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
@@ -1873,11 +1883,11 @@ private fun ModernCarouselCard(
     val foxFlixHomeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
     // Netflix keeps a tighter poster silhouette; Cinematic Glass gets softer, wider-feeling
     // corners. Original leaves the existing user-selected radius untouched.
-    val effectiveCardCornerRadius = when (foxFlixHomeStyle) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> cardCornerRadius
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 9.dp
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 22.dp
-    }
+    // Poster cards and collection-folder cards share one style-specific corner system.
+    val effectiveCardCornerRadius = foxFlixPosterCornerRadiusDp(
+        style = foxFlixHomeStyle,
+        originalRadiusDp = cardCornerRadius.value
+    ).dp
     val cardShape = remember(effectiveCardCornerRadius) { RoundedCornerShape(effectiveCardCornerRadius) }
     val cardDepthStyle = LocalCardDepthStyle.current
     val context = LocalContext.current

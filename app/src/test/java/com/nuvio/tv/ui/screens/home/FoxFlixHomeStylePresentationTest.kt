@@ -110,6 +110,18 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixHeroGlassHorizontalPaddingDp(FoxFlixHomeStyle.NETFLIX))
     }
 
+    @Test fun posterAndCollectionCornersFollowTheSelectedFoxFlixStyle() {
+        val original = foxFlixPosterCornerRadiusDp(FoxFlixHomeStyle.ORIGINAL, 16f)
+        val netflix = foxFlixPosterCornerRadiusDp(FoxFlixHomeStyle.NETFLIX, 16f)
+        val glass = foxFlixPosterCornerRadiusDp(FoxFlixHomeStyle.CINEMATIC_GLASS, 16f)
+
+        assertEquals(16f, original)
+        assertEquals(9f, netflix)
+        assertEquals(22f, glass)
+        assertEquals(3, listOf(original, netflix, glass).distinct().size)
+        assertTrue(listOf(original, netflix, glass).all { it in 8f..24f })
+    }
+
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))
