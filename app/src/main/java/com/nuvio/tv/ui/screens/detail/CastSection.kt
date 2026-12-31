@@ -113,10 +113,11 @@ fun CastSection(
 ) {
     if (cast.isEmpty() && leadingCast.isEmpty()) return
 
-    val castIds = remember(leadingCast, cast) { castWindowIds(leadingCast, cast) }
+    val visibleCast = remember(cast) { cast.filter { it.name.isNotBlank() }.distinctBy { castMemberIdentityKey(it.tmdbId, it.name, it.character) } }
+    val castIds = remember(leadingCast, visibleCast) { castWindowIds(leadingCast, visibleCast) }
     listState.keepDetailRowWindow(
         itemIds = castIds,
-        lazyKeyAt = { index -> castLazyKeyAt(index, leadingCast, cast) },
+        lazyKeyAt = { index -> castLazyKeyAt(index, leadingCast, visibleCast) },
         resetKey = windowResetKey
     )
 
@@ -127,7 +128,7 @@ fun CastSection(
         resolveCastFocusRequester(
             key = lastFocusedPersonKey(),
             leadingCast = leadingCast,
-            cast = cast,
+            cast = visibleCast,
             firstItemFocusRequester = firstItemFocusRequester,
             itemFocusRequesters = itemFocusRequesters
         )
@@ -137,7 +138,7 @@ fun CastSection(
             leadingCast.forEach { member ->
                 add("leading:${member.tmdbId ?: member.name}:${member.character.orEmpty()}")
             }
-            cast.forEach { member ->
+            visibleCast.forEach { member ->
                 add("cast:${member.tmdbId ?: member.name}:${member.character.orEmpty()}")
             }
         }
@@ -177,7 +178,7 @@ fun CastSection(
             return@LaunchedEffect
         }
         val leadingIndex = leadingCast.indexOfFirst { it.tmdbId == restorePersonId }
-        val castIndex = cast.indexOfFirst { it.tmdbId == restorePersonId }
+        val castIndex = visibleCast.indexOfFirst { it.tmdbId == restorePersonId }
         if (leadingIndex < 0 && castIndex < 0) {
             restorePending = false
             holdRestoreScrollSuppress = false
@@ -192,7 +193,7 @@ fun CastSection(
             }
             castIndex == 0 && leadingCast.isEmpty() -> firstItemFocusRequester
             else -> {
-                val member = cast[castIndex]
+                val member = visibleCast[castIndex]
                 val key = "cast:${member.tmdbId ?: member.name}:${member.character.orEmpty()}"
                 itemFocusRequesters.getOrPut(key) { FocusRequester() }
             }
@@ -316,7 +317,7 @@ fun CastSection(
                 }
             }
 
-            if (leadingCast.isNotEmpty() && cast.isNotEmpty()) {
+            if (leadingCast.isNotEmpty() && visibleCast.isNotEmpty()) {
                 item(key = CAST_ROLE_DIVIDER_ID) {
                     Box(
                         modifier = Modifier.height(cardSize),
@@ -334,7 +335,7 @@ fun CastSection(
             }
 
             itemsIndexed(
-                items = cast,
+                items = visibleCast,
                 key = { index, member -> castMemberLazyKey(index, member) }
             ) { index, member ->
                 val isRestoreTarget = member.tmdbId == restorePersonId
