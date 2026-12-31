@@ -1236,7 +1236,7 @@ fun ModernHomeContent(
                     .padding(
                         start = rowHorizontalPadding,
                         end = NuvioTheme.spacing.xxxl,
-                        bottom = rowsViewportHeight + heroToRowsGap
+                        bottom = rowsViewportHeight + heroToRowsGap.dp
                     )
                     .heightIn(max = modernHeroTextMaxHeight(screenHeight, rowsViewportHeight))
                     .fillMaxWidth(heroTextWidthFraction)
