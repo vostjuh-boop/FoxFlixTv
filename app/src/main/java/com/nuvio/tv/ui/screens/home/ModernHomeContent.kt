@@ -790,22 +790,22 @@ fun ModernHomeContent(
     // deliberate on TV instead of snapping poster sizes and spacing mid-navigation.
     val portraitModernPosterScale by animateFloatAsState(
         targetValue = homeStylePresentation.portraitPosterScale,
-        animationSpec = tween(durationMillis = 360),
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
         label = "foxFlixPortraitPosterScale"
     )
     val landscapeModernPosterScale by animateFloatAsState(
         targetValue = homeStylePresentation.landscapePosterScale,
-        animationSpec = tween(durationMillis = 360),
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
         label = "foxFlixLandscapePosterScale"
     )
     val portraitCardWidthFactor by animateFloatAsState(
         targetValue = homeStylePresentation.portraitWidthFactor,
-        animationSpec = tween(durationMillis = 360),
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
         label = "foxFlixPortraitCardWidth"
     )
     val landscapeCardWidthFactor by animateFloatAsState(
         targetValue = homeStylePresentation.landscapeWidthFactor,
-        animationSpec = tween(durationMillis = 360),
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
         label = "foxFlixLandscapeCardWidth"
     )
     val portraitCatalogCardWidth = portraitBaseWidth * portraitCardWidthFactor * portraitModernPosterScale
@@ -818,7 +818,7 @@ fun ModernHomeContent(
     }
     val portraitCardHeightFactor by animateFloatAsState(
         targetValue = homeStylePresentation.portraitHeightFactor,
-        animationSpec = tween(durationMillis = 360),
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
         label = "foxFlixPortraitCardHeight"
     )
     val portraitCatalogCardHeight = portraitBaseHeight * portraitCardHeightFactor * portraitModernPosterScale
@@ -828,12 +828,12 @@ fun ModernHomeContent(
     val continueWatchingStyle = uiState.continueWatchingCardStyle
     val continueWatchingScale by animateFloatAsState(
         targetValue = homeStylePresentation.continueWatchingScale,
-        animationSpec = tween(durationMillis = 360),
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
         label = "foxFlixContinueWatchingScale"
     )
     val continueWatchingWideWidthFactor by animateFloatAsState(
         targetValue = homeStylePresentation.continueWatchingWideWidthFactor,
-        animationSpec = tween(durationMillis = 360),
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
         label = "foxFlixContinueWatchingWidth"
     )
     val continueWatchingCardWidth = when (continueWatchingStyle) {
@@ -1196,7 +1196,7 @@ fun ModernHomeContent(
             // hero video) is playing in fullscreen — not just catalog trailers.
             val trailerContentAlphaState = animateFloatAsState(
                 targetValue = if (trailerPlaybackTarget != FocusedPosterTrailerPlaybackTarget.FEATHERED_WINDOW && fullScreenBackdropUpdated && (shouldPlayCatalogHeroTrailerUpdated || shouldPlayCollectionHeroVideoUpdated) && heroTrailerFirstFrameRenderedUpdated) 0f else 1f,
-                animationSpec = tween(durationMillis = 480),
+                animationSpec = tween(durationMillis = homeStylePresentation.heroContentFadeDurationMillis),
                 label = "trailerContentFade"
             )
 
@@ -1212,14 +1212,14 @@ fun ModernHomeContent(
             // while giving each selectable home style its own breathing room.
             val heroToRowsGap by animateFloatAsState(
                 targetValue = homeStylePresentation.heroToRowsGap.value,
-                animationSpec = tween(durationMillis = 360),
+                animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
                 label = "foxFlixHeroRowsSpacing"
             )
             // Give each home style a distinct hero-copy silhouette and animate its
             // width so the title and synopsis settle smoothly after a style change.
             val heroTextWidthFraction by animateFloatAsState(
                 targetValue = homeStylePresentation.heroTextWidthFraction,
-                animationSpec = tween(durationMillis = 360),
+                animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
                 label = "foxFlixHeroTextWidth"
             )
             val heroMetadataModifier = remember(

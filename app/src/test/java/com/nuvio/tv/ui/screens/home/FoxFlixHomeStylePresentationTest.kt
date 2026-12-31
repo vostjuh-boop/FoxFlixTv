@@ -61,6 +61,29 @@ class FoxFlixHomeStylePresentationTest {
         assertTrue(styles.all { it.landscapeRowsViewportFraction in 0.4f..0.6f })
     }
 
+    @Test fun eachStyleHasItsOwnTvMotionTiming() {
+        val original = foxFlixHomeStylePresentation(FoxFlixHomeStyle.ORIGINAL)
+        val netflix = foxFlixHomeStylePresentation(FoxFlixHomeStyle.NETFLIX)
+        val glass = foxFlixHomeStylePresentation(FoxFlixHomeStyle.CINEMATIC_GLASS)
+
+        assertEquals(3, listOf(
+            original.layoutTransitionDurationMillis,
+            netflix.layoutTransitionDurationMillis,
+            glass.layoutTransitionDurationMillis
+        ).distinct().size)
+        assertEquals(3, listOf(
+            original.heroContentFadeDurationMillis,
+            netflix.heroContentFadeDurationMillis,
+            glass.heroContentFadeDurationMillis
+        ).distinct().size)
+        listOf(original, netflix, glass).forEach {
+            assertTrue(it.layoutTransitionDurationMillis in 180..500)
+            assertTrue(it.heroContentFadeDurationMillis in 250..600)
+        }
+        assertTrue(netflix.layoutTransitionDurationMillis < original.layoutTransitionDurationMillis)
+        assertTrue(original.layoutTransitionDurationMillis < glass.layoutTransitionDurationMillis)
+    }
+
     @Test fun netflixKeepsCompactHeroAndCinematicGlassGetsMoreBreathingRoom() {
         val netflix = foxFlixHomeStylePresentation(FoxFlixHomeStyle.NETFLIX)
         val glass = foxFlixHomeStylePresentation(FoxFlixHomeStyle.CINEMATIC_GLASS)
