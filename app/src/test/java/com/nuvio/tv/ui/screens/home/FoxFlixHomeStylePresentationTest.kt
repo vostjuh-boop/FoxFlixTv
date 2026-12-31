@@ -61,6 +61,22 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixHomeRailSpacingDp(FoxFlixHomeStyle.CINEMATIC_GLASS))
     }
 
+    @Test fun heroCopyAndBackdropPresentationStayReadableAcrossStyles() {
+        val styles = FoxFlixHomeStyle.entries
+        val widths = styles.map(::foxFlixHeroCopyWidthFraction)
+        val gaps = styles.map(::foxFlixHeroToRowsGapDp)
+        val shades = styles.map(::foxFlixHeroBackdropShadeAlpha)
+
+        assertEquals(3, widths.distinct().size)
+        assertTrue(widths.all { it in 0.45f..0.65f })
+        assertEquals(3, gaps.distinct().size)
+        assertTrue(gaps.all { it in 14f..40f })
+        assertEquals(3, shades.distinct().size)
+        assertTrue(shades.all { it in 0.25f..0.55f })
+        assertTrue(foxFlixHeroCopyWidthFraction(FoxFlixHomeStyle.CINEMATIC_GLASS) >
+            foxFlixHeroCopyWidthFraction(FoxFlixHomeStyle.NETFLIX))
+    }
+
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))

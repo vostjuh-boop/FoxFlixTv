@@ -234,6 +234,30 @@ internal fun nestedPrefetchCountFor(
     return onScreen.coerceIn(minimum, maximum)
 }
 
+/** Hero copy width is tuned for legibility while preserving artwork visibility. */
+internal fun foxFlixHeroCopyWidthFraction(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.54f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.48f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.60f
+    }
+
+/** Reserve enough breathing room between the hero information and first rail. */
+internal fun foxFlixHeroToRowsGapDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 22f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 18f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 34f
+    }
+
+/** Style-specific overlay strength keeps hero text readable over varied artwork. */
+internal fun foxFlixHeroBackdropShadeAlpha(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.42f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.50f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.34f
+    }
+
 /** Vertical rhythm between home rails, tuned per selectable TV style. */
 internal fun foxFlixHomeRowBottomSpacingDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
     when (style) {

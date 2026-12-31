@@ -1204,14 +1204,14 @@ fun ModernHomeContent(
             // Keep the hero copy visually connected to the first content rail,
             // while giving each selectable home style its own breathing room.
             val heroToRowsGap by animateFloatAsState(
-                targetValue = homeStylePresentation.heroToRowsGap.value,
+                targetValue = foxFlixHeroToRowsGapDp(homeStylePresentation.style),
                 animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
                 label = "foxFlixHeroRowsSpacing"
             )
             // Give each home style a distinct hero-copy silhouette and animate its
             // width so the title and synopsis settle smoothly after a style change.
             val heroTextWidthFraction by animateFloatAsState(
-                targetValue = homeStylePresentation.heroTextWidthFraction,
+                targetValue = foxFlixHeroCopyWidthFraction(homeStylePresentation.style),
                 animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
                 label = "foxFlixHeroTextWidth"
             )
