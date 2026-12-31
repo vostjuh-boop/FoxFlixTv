@@ -31,7 +31,7 @@ fun V2Wordmark(modifier: Modifier = Modifier, size: TextUnit = 32.sp) {
         Image(
             painter = painterResource(R.drawable.foxflix_launcher_foreground),
             contentDescription = null,
-            modifier = Modifier.size(size * 0.9f)
+            modifier = Modifier.size(size.value.dp * 0.9f)
         )
         Text(
             text = appName,
