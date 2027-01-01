@@ -150,6 +150,17 @@ class FoxFlixHomeStylePresentationTest {
         assertTrue(captionGaps.all { it in 4f..12f })
     }
 
+    @Test fun landscapeCardGeometryIsConsistentAcrossHomeStyles() {
+        val ratios = FoxFlixHomeStyle.entries.map(::foxFlixLandscapeCardAspectRatio)
+
+        assertEquals(3, ratios.distinct().size)
+        assertTrue(ratios.all { it in 1.65f..1.85f })
+        assertTrue(foxFlixLandscapeCardAspectRatio(FoxFlixHomeStyle.CINEMATIC_GLASS) <
+            foxFlixLandscapeCardAspectRatio(FoxFlixHomeStyle.NETFLIX))
+        assertTrue(foxFlixLandscapeCardAspectRatio(FoxFlixHomeStyle.NETFLIX) <
+            foxFlixLandscapeCardAspectRatio(FoxFlixHomeStyle.ORIGINAL))
+    }
+
     @Test fun posterAndCollectionCornersFollowTheSelectedFoxFlixStyle() {
         val original = foxFlixPosterCornerRadiusDp(FoxFlixHomeStyle.ORIGINAL, 16f)
         val netflix = foxFlixPosterCornerRadiusDp(FoxFlixHomeStyle.NETFLIX, 16f)

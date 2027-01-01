@@ -324,6 +324,15 @@ internal fun foxFlixPosterFocusScale(style: com.nuvio.tv.domain.model.FoxFlixHom
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.075f
     }
 
+/** One aspect-ratio source keeps landscape catalog, continue-watching and expanded cards aligned. */
+internal fun foxFlixLandscapeCardAspectRatio(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle
+): Float = when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 1.78f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 1.77f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.72f
+}
+
 /** Shared poster and collection-folder corner treatment for each FoxFlix home style. */
 internal fun foxFlixPosterCornerRadiusDp(
     style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
@@ -1911,7 +1920,7 @@ private fun ModernCarouselCard(
     val expandedCardWidth = if (useLandscapeOverlayTreatment) {
         cardWidth
     } else {
-        cardHeight * (16f / 9f)
+        cardHeight * foxFlixLandscapeCardAspectRatio(foxFlixHomeStyle)
     }
     val targetCardWidth = if (focusedPosterBackdropExpandEnabled && isBackdropExpanded) {
         expandedCardWidth
