@@ -399,4 +399,28 @@ class FoxFlixHomeStylePresentationTest {
         assertEquals(3, scenes.map { it.rowsViewportFraction }.distinct().size)
     }
 
+    @Test fun heroSceneAndRailMetricsShareOneViewportScaleAndStyleTokens() {
+        val widths = listOf(960f, 1280f, 1920f)
+        FoxFlixHomeStyle.entries.forEach { style ->
+            widths.forEach { width ->
+                val expectedScale = foxFlixHomeViewportScale(width)
+                val scene = foxFlixHomeSceneMetrics(
+                    style = style,
+                    viewportWidthDp = width,
+                    useLandscapePosters = style == FoxFlixHomeStyle.CINEMATIC_GLASS
+                )
+                val rails = foxFlixHomeRailMetrics(style, width, 14f)
+
+                assertEquals(expectedScale, scene.viewportScale)
+                assertEquals(expectedScale, rails.viewportScale)
+                assertTrue(scene.heroCopyWidthFraction in 0.44f..0.64f)
+                assertTrue(scene.heroToRowsGapDp in 14f..40f)
+                assertTrue(scene.rowsViewportFraction in 0.42f..0.58f)
+            }
+            val reference = foxFlixHomeSceneMetrics(style, 1280f, useLandscapePosters = false)
+            assertEquals(foxFlixHeroCopyWidthFraction(style), reference.heroCopyWidthFraction)
+            assertEquals(foxFlixHeroToRowsGapDp(style), reference.heroToRowsGapDp)
+        }
+    }
+
 }

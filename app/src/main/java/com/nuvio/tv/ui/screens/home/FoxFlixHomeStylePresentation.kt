@@ -312,7 +312,7 @@ internal fun foxFlixHomeRailMetrics(
     viewportWidthDp: Float,
     baseTitleBottomSpacingDp: Float
 ): FoxFlixHomeRailMetrics {
-    val viewportScale = (viewportWidthDp / 1280f).coerceIn(0.86f, 1.14f)
+    val viewportScale = foxFlixHomeViewportScale(viewportWidthDp)
     val titleScale = 1f + (foxFlixHomeRowTitleScale(style) - 1f) * viewportScale
     return FoxFlixHomeRailMetrics(
         viewportScale = viewportScale,
