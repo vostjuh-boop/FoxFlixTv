@@ -251,6 +251,23 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixHeroTitleTransitionMillis(FoxFlixHomeStyle.ORIGINAL))
     }
 
+    @Test fun homeCardGeometrySharesViewportScaleAndStyleAspectRatios() {
+        val widths = listOf(960f, 1280f, 1920f)
+        FoxFlixHomeStyle.entries.forEach { style ->
+            val metrics = widths.map { width -> foxFlixHomeCardLayoutMetrics(style, width) }
+            assertEquals(foxFlixHomeViewportScale(960f), metrics[0].viewportScale)
+            assertEquals(1f, metrics[1].viewportScale)
+            assertEquals(foxFlixHomeViewportScale(1920f), metrics[2].viewportScale)
+            assertTrue(metrics.all { it.viewportScale in 0.86f..1.14f })
+            assertTrue(metrics.all { it.landscapeAspectRatio in 1.65f..1.85f })
+            assertEquals(foxFlixLandscapeCardAspectRatio(style), metrics[1].landscapeAspectRatio)
+        }
+        val ratios = FoxFlixHomeStyle.entries.map {
+            foxFlixHomeCardLayoutMetrics(it, 1280f).landscapeAspectRatio
+        }
+        assertEquals(3, ratios.distinct().size)
+    }
+
     @Test fun posterStyleMetricsKeepArtworkAndFocusTreatmentUnifiedAcrossStyles() {
         val styles = FoxFlixHomeStyle.entries
         val metrics = styles.map { foxFlixPosterStyleMetrics(it, originalCornerRadiusDp = 16f) }

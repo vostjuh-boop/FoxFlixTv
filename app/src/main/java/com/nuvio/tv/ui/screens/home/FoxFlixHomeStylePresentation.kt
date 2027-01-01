@@ -325,6 +325,23 @@ internal fun foxFlixHomeRailMetrics(
     )
 }
 
+/**
+ * Shared card geometry uses the same clamped viewport scale as the Home hero and rails.
+ * This keeps poster sizes, landscape artwork and row rhythm proportional on different TVs.
+ */
+internal data class FoxFlixHomeCardLayoutMetrics(
+    val viewportScale: Float,
+    val landscapeAspectRatio: Float
+)
+
+internal fun foxFlixHomeCardLayoutMetrics(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    viewportWidthDp: Float
+): FoxFlixHomeCardLayoutMetrics = FoxFlixHomeCardLayoutMetrics(
+    viewportScale = foxFlixHomeViewportScale(viewportWidthDp),
+    landscapeAspectRatio = foxFlixLandscapeCardAspectRatio(style)
+)
+
 /** Badge widths remain compact but readable across the three TV layouts. */
 internal fun foxFlixPosterBadgeMaxWidthDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
     when (style) {

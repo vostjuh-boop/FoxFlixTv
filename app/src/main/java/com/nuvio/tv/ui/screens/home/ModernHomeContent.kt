@@ -784,8 +784,17 @@ fun ModernHomeContent(
     }
 
     val uiScale = LocalUiScaleDecision.current
-    val portraitBaseWidth = uiScale.posterSizeDp(uiState.posterCardWidthDp).dp
-    val portraitBaseHeight = uiScale.posterSizeDp(uiState.posterCardHeightDp).dp
+    val cardViewportWidthDp = with(LocalDensity.current) {
+        LocalContext.current.resources.displayMetrics.widthPixels.toDp().value
+    }
+    val cardLayoutMetrics = foxFlixHomeCardLayoutMetrics(foxFlixHomeStyle, cardViewportWidthDp)
+    val cardViewportScale by animateFloatAsState(
+        targetValue = cardLayoutMetrics.viewportScale,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixCardViewportScale"
+    )
+    val portraitBaseWidth = uiScale.posterSizeDp(uiState.posterCardWidthDp).dp * cardViewportScale
+    val portraitBaseHeight = uiScale.posterSizeDp(uiState.posterCardHeightDp).dp * cardViewportScale
     // Give each selectable home style a visibly different card rhythm while
     // retaining the user's base poster-size setting and the shared live row pipeline.
     // Animate the measurable layout tokens so switching a FoxFlix style feels
@@ -825,7 +834,7 @@ fun ModernHomeContent(
     )
     val portraitCatalogCardHeight = portraitBaseHeight * portraitCardHeightFactor * portraitModernPosterScale
     val landscapeCatalogCardWidth = portraitBaseWidth * landscapeCardWidthFactor * landscapeModernPosterScale
-    val landscapeCatalogCardHeight = landscapeCatalogCardWidth / foxFlixLandscapeCardAspectRatio(foxFlixHomeStyle)
+    val landscapeCatalogCardHeight = landscapeCatalogCardWidth / cardLayoutMetrics.landscapeAspectRatio
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
     val continueWatchingScale by animateFloatAsState(
@@ -847,7 +856,7 @@ fun ModernHomeContent(
     val continueWatchingCardHeight = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardHeight
         ContinueWatchingCardStyle.WIDE -> continueWatchingCardWidth * WIDE_CARD_HEIGHT_RATIO
-        ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / foxFlixLandscapeCardAspectRatio(foxFlixHomeStyle)
+        ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / cardLayoutMetrics.landscapeAspectRatio
     }
 
     // Frame rule: derive the height budget from real window pixels through
@@ -1107,9 +1116,7 @@ fun ModernHomeContent(
             val localDensity = LocalDensity.current
             // Keep the hero and content rails balanced as one scene on compact and
             // wide TV panels, while preserving each FoxFlix style's visual identity.
-            val viewportWidthDp = with(localDensity) {
-                LocalContext.current.resources.displayMetrics.widthPixels.toDp().value
-            }
+            val viewportWidthDp = cardViewportWidthDp
             val sceneMetrics = foxFlixHomeSceneMetrics(
                 style = foxFlixHomeStyle,
                 viewportWidthDp = viewportWidthDp,
