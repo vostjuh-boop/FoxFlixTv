@@ -475,7 +475,8 @@ internal fun foxFlixPosterFocusScaleWithinGutters(
     trailingGutterDp: Float
 ): Float {
     val desired = foxFlixPosterFocusScaleTarget(style, focused, fastScrolling)
-    if (desired <= 1f || !cardWidthDp.isFinite() || cardWidthDp <= 0f) return desired.coerceAtLeast(1f)
+    if (desired <= 1f) return desired.coerceAtLeast(1f)
+    if (!cardWidthDp.isFinite() || cardWidthDp <= 0f) return 1f
     if (!leadingGutterDp.isFinite() || !trailingGutterDp.isFinite()) return 1f
     val safeGutter = minOf(leadingGutterDp, trailingGutterDp).coerceAtLeast(0f)
     val maximumSafeScale = 1f + (2f * safeGutter / cardWidthDp)
