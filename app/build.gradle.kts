@@ -392,6 +392,12 @@ android {
     }
 }
 
+// Keep the full unit-test suite within the GitHub runner memory budget.
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "2g"
+    maxParallelForks = 1
+}
+
 androidComponents {
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->
