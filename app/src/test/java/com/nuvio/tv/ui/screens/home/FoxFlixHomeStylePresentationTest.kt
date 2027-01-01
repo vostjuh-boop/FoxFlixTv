@@ -18,6 +18,23 @@ class FoxFlixHomeStylePresentationTest {
         assertTrue(foxFlixFocusGlideDurationMillis(FoxFlixHomeStyle.ORIGINAL) < foxFlixFocusGlideDurationMillis(FoxFlixHomeStyle.CINEMATIC_GLASS))
     }
 
+    @Test fun posterFocusMotionUsesOneStyleSpecificSpringAndSuppressesLiftDuringFastScroll() {
+        val styles = FoxFlixHomeStyle.entries
+        val motions = styles.map(::foxFlixPosterFocusMotion)
+
+        assertEquals(3, motions.distinct().size)
+        assertTrue(motions.all { it.dampingRatio in 0.7f..1.0f && it.stiffness in 300f..900f })
+        styles.forEach { style ->
+            assertEquals(1f, foxFlixPosterFocusScaleTarget(style, focused = false, fastScrolling = false))
+            assertEquals(1f, foxFlixPosterFocusScaleTarget(style, focused = true, fastScrolling = true))
+            assertEquals(0f, foxFlixPosterFocusLiftTarget(style, focused = true, fastScrolling = true))
+            assertEquals(foxFlixPosterFocusScale(style),
+                foxFlixPosterFocusScaleTarget(style, focused = true, fastScrolling = false))
+            assertEquals(foxFlixPosterFocusLiftDp(style),
+                foxFlixPosterFocusLiftTarget(style, focused = true, fastScrolling = false))
+        }
+    }
+
     @Test fun posterFocusScaleAndLiftStayWithinTvSafeBoundsForEveryStyle() {
         val styles = FoxFlixHomeStyle.entries
         val scales = styles.map(::foxFlixPosterFocusScale)

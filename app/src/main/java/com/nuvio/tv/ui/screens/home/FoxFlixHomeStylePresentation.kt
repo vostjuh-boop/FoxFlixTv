@@ -384,6 +384,33 @@ internal fun foxFlixPosterFocusLiftDp(style: com.nuvio.tv.domain.model.FoxFlixHo
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> -3f
     }
 
+/** Shared spring tuning keeps poster focus motion consistent across the three TV styles. */
+internal data class FoxFlixPosterFocusMotion(
+    val dampingRatio: Float,
+    val stiffness: Float
+)
+
+internal fun foxFlixPosterFocusMotion(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle
+): FoxFlixPosterFocusMotion = when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> FoxFlixPosterFocusMotion(0.88f, 520f)
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> FoxFlixPosterFocusMotion(0.95f, 780f)
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> FoxFlixPosterFocusMotion(0.78f, 360f)
+}
+
+/** Fast scrolling temporarily removes focus lift so the visible rail stays visually stable. */
+internal fun foxFlixPosterFocusScaleTarget(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    focused: Boolean,
+    fastScrolling: Boolean
+): Float = if (focused && !fastScrolling) foxFlixPosterFocusScale(style) else 1f
+
+internal fun foxFlixPosterFocusLiftTarget(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    focused: Boolean,
+    fastScrolling: Boolean
+): Float = if (focused && !fastScrolling) foxFlixPosterFocusLiftDp(style) else 0f
+
 /** Focused-card depth is subtle and style-specific; zero while idle to avoid extra TV overdraw. */
 internal fun foxFlixPosterFocusShadowElevationDp(
     style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
@@ -2314,39 +2341,29 @@ private fun ModernCarouselCard(
     // Netflix stays crisp and compact; Cinematic Glass gets a slower, more pronounced lift.
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
     // Keep fast DPAD scrolling visually steady: focus scaling resumes as soon as the key is released.
-    val focusScaleTarget = if (focusedState.value && !isFastScrollingState.value) {
-        foxFlixPosterFocusScale(foxFlixHomeStyle)
-    } else 1f
-    // Match focus motion to each TV style: Original stays restrained, Netflix reacts crisply,
-    // and Cinematic Glass eases into a more pronounced, floating focus state.
-    val focusSpringStiffness = when (foxFlixHomeStyle) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 520f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 780f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 360f
-    }
-    val focusSpringDamping = when (foxFlixHomeStyle) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.88f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.95f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.78f
-    }
+    val focusMotion = remember(foxFlixHomeStyle) { foxFlixPosterFocusMotion(foxFlixHomeStyle) }
+    val focusScaleTarget = foxFlixPosterFocusScaleTarget(
+        foxFlixHomeStyle, focusedState.value, isFastScrollingState.value
+    )
     val foxFlixFocusScale by animateFloatAsState(
         targetValue = focusScaleTarget,
-        animationSpec = spring(dampingRatio = focusSpringDamping, stiffness = focusSpringStiffness),
+        animationSpec = spring(dampingRatio = focusMotion.dampingRatio, stiffness = focusMotion.stiffness),
         label = "foxflixHomeStyleFocusScale"
     )
-    // A restrained animated lift makes the focused poster easier to track from the sofa.
-    // The three styles keep distinct movement without changing the card's measured layout.
-    val focusLiftTarget = if (focusedState.value && !isFastScrollingState.value) {
-        foxFlixPosterFocusLiftDp(foxFlixHomeStyle)
-    } else 0f
+    // Lift and shadow follow the same focus/scroll gate and spring as the scale.
+    val focusLiftTarget = foxFlixPosterFocusLiftTarget(
+        foxFlixHomeStyle, focusedState.value, isFastScrollingState.value
+    )
     val foxFlixFocusLift by animateFloatAsState(
         targetValue = focusLiftTarget,
-        animationSpec = spring(dampingRatio = focusSpringDamping, stiffness = focusSpringStiffness),
+        animationSpec = spring(dampingRatio = focusMotion.dampingRatio, stiffness = focusMotion.stiffness),
         label = "foxflixHomeStyleFocusLift"
     )
     val foxFlixFocusShadow by animateFloatAsState(
-        targetValue = foxFlixPosterFocusShadowElevationDp(foxFlixHomeStyle, focusedState.value && !isFastScrollingState.value),
-        animationSpec = spring(dampingRatio = focusSpringDamping, stiffness = focusSpringStiffness),
+        targetValue = foxFlixPosterFocusShadowElevationDp(
+            foxFlixHomeStyle, focusedState.value && !isFastScrollingState.value
+        ),
+        animationSpec = spring(dampingRatio = focusMotion.dampingRatio, stiffness = focusMotion.stiffness),
         label = "foxflixHomeStyleFocusShadow"
     )
     // Keep poster captions visually tied to their artwork in every selectable home style.
