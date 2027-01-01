@@ -1,7 +1,6 @@
 package com.nuvio.tv.data.repository
 
 import android.content.Context
-import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.di.NetworkModule
 import com.nuvio.tv.core.tracking.PendingTrackerMark
 import com.nuvio.tv.core.tracking.PendingTrackerMarkStore
@@ -52,7 +51,7 @@ class TraktAppChangeTest {
     private val store = TraktAuthDataStore(inMemoryStoreFactory(), profileManagerMock(activeProfile))
     private val api = mockk<TraktApi>()
     private val notices = mockk<AuthSessionNoticeDataStore>(relaxed = true)
-    private val newApp = BuildConfig.TRAKT_CLIENT_ID
+    private val newApp = "foxflix-test-client-id"
 
     private fun service() = TraktAuthService(mockk<Context>(relaxed = true), api, store, notices).apply {
         apps = TraktApps(TraktApp(newApp, null), TraktApp("old-app", "old-secret"))
