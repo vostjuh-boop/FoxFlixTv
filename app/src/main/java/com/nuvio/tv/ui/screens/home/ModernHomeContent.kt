@@ -825,7 +825,7 @@ fun ModernHomeContent(
     )
     val portraitCatalogCardHeight = portraitBaseHeight * portraitCardHeightFactor * portraitModernPosterScale
     val landscapeCatalogCardWidth = portraitBaseWidth * landscapeCardWidthFactor * landscapeModernPosterScale
-    val landscapeCatalogCardHeight = landscapeCatalogCardWidth / foxFlixLandscapeCardAspectRatio(homeStyle)
+    val landscapeCatalogCardHeight = landscapeCatalogCardWidth / foxFlixLandscapeCardAspectRatio(foxFlixHomeStyle)
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
     val continueWatchingScale by animateFloatAsState(
@@ -847,7 +847,7 @@ fun ModernHomeContent(
     val continueWatchingCardHeight = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardHeight
         ContinueWatchingCardStyle.WIDE -> continueWatchingCardWidth * WIDE_CARD_HEIGHT_RATIO
-        ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / foxFlixLandscapeCardAspectRatio(homeStyle)
+        ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / foxFlixLandscapeCardAspectRatio(foxFlixHomeStyle)
     }
 
     // Frame rule: derive the height budget from real window pixels through
