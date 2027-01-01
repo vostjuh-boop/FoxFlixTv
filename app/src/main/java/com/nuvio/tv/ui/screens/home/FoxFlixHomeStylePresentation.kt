@@ -394,6 +394,22 @@ internal fun foxFlixPosterFocusShadowElevationDp(
     com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 5f
 }
 
+/** Action spacing keeps the hero controls balanced at TV distance in each visual style. */
+internal fun foxFlixHeroActionSpacingDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 12f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 10f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 16f
+    }
+
+/** Style-aware hero title motion avoids abrupt layout changes while keeping TV response snappy. */
+internal fun foxFlixHeroTitleTransitionMillis(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Int =
+    when (style) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 280
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 220
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 360
+    }
+
 /** Hero actions use a restrained style-specific focus treatment that stays legible from a TV viewing distance. */
 internal fun foxFlixHeroActionFocusScale(
     style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,

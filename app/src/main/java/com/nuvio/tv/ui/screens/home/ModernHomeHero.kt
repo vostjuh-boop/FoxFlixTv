@@ -607,7 +607,7 @@ private fun HeroTitleContent(
     }
     val titleScale by animateFloatAsState(
         targetValue = titleScaleTarget,
-        animationSpec = tween(durationMillis = 280),
+        animationSpec = tween(durationMillis = foxFlixHeroTitleTransitionMillis(homeStyle)),
         label = "foxFlixHeroTitleScale"
     )
     val metaScale = 1f
@@ -938,7 +938,7 @@ private fun HeroTitleContent(
         }
 
         Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(foxFlixHeroActionSpacingDp(homeStyle).dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             HeroActionButton(label = "Afspelen", primary = true, onClick = onHeroPlay)
