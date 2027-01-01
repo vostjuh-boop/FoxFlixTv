@@ -57,3 +57,13 @@ jobs:
       - name: Run fullDebug unit tests (no APK)
         run: ./gradlew :app:compileFullDebugKotlin :app:testFullDebugUnitTest --stacktrace
 
+      - name: Preserve fullDebug test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fullDebug-unit-test-reports
+          path: |
+            app/build/test-results/testFullDebugUnitTest/
+            app/build/reports/tests/testFullDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 7
