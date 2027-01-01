@@ -224,6 +224,32 @@ class FoxFlixHomeStylePresentationTest {
         assertTrue(listOf(original, netflix, glass).all { it in 8f..24f })
     }
 
+    @Test fun posterFocusScaleNeverExceedsAvailableTvEdgeGutters() {
+        val style = FoxFlixHomeStyle.CINEMATIC_GLASS
+        val desired = foxFlixPosterFocusScale(style)
+        val safe = foxFlixPosterFocusScaleWithinGutters(
+            style, focused = true, fastScrolling = false,
+            cardWidthDp = 200f, leadingGutterDp = 6f, trailingGutterDp = 10f
+        )
+        assertEquals(1.06f, safe, 0.0001f)
+        assertTrue(safe <= desired)
+        assertEquals(1f, foxFlixPosterFocusScaleWithinGutters(
+            style, true, false, 200f, 0f, 12f
+        ))
+        assertEquals(1f, foxFlixPosterFocusScaleWithinGutters(
+            style, true, false, 200f, 12f, 0f
+        ))
+        assertEquals(1f, foxFlixPosterFocusScaleWithinGutters(
+            style, true, false, 200f, 12f, 12f
+        ).coerceAtMost(1.12f), 0.0001f)
+        assertEquals(1f, foxFlixPosterFocusScaleWithinGutters(
+            style, true, true, 200f, 0f, 0f
+        ))
+        assertEquals(1f, foxFlixPosterFocusScaleWithinGutters(
+            style, true, false, 0f, 12f, 12f
+        ))
+    }
+
     @Test fun focusedPosterDepthIsStyleSpecificAndDisabledWhenIdle() {
         val styles = FoxFlixHomeStyle.entries
         val focused = styles.map { foxFlixPosterFocusShadowElevationDp(it, true) }

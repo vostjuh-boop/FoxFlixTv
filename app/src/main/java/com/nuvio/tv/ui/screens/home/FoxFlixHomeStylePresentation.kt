@@ -461,6 +461,27 @@ internal fun foxFlixPosterFocusLiftTarget(
     fastScrolling: Boolean
 ): Float = if (focused && !fastScrolling) foxFlixPosterFocusLiftDp(style) else 0f
 
+/**
+ * Limit focus enlargement to the horizontal space actually available at both row edges.
+ * A centred card grows by half its extra width on each side, so the smaller gutter
+ * determines the safe scale. Invalid measurements conservatively disable enlargement.
+ */
+internal fun foxFlixPosterFocusScaleWithinGutters(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    focused: Boolean,
+    fastScrolling: Boolean,
+    cardWidthDp: Float,
+    leadingGutterDp: Float,
+    trailingGutterDp: Float
+): Float {
+    val desired = foxFlixPosterFocusScaleTarget(style, focused, fastScrolling)
+    if (desired <= 1f || !cardWidthDp.isFinite() || cardWidthDp <= 0f) return desired.coerceAtLeast(1f)
+    if (!leadingGutterDp.isFinite() || !trailingGutterDp.isFinite()) return 1f
+    val safeGutter = minOf(leadingGutterDp, trailingGutterDp).coerceAtLeast(0f)
+    val maximumSafeScale = 1f + (2f * safeGutter / cardWidthDp)
+    return minOf(desired, maximumSafeScale)
+}
+
 /** Focused-card depth is subtle and style-specific; zero while idle to avoid extra TV overdraw. */
 internal fun foxFlixPosterFocusShadowElevationDp(
     style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
