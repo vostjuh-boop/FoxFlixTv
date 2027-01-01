@@ -16,6 +16,15 @@ class ModernHomeInitialFocusTest {
         }.asStable()
     )
 
+    @Test fun savedItemIdentityWinsAndMissingItemsUseBoundedPositionFallback() {
+        val keys = listOf("first", "second", "third")
+        assertEquals(2, resolveSavedHomeItemIndex(keys, "third", 0))
+        assertEquals(1, resolveSavedHomeItemIndex(keys, "removed", 1))
+        assertEquals(0, resolveSavedHomeItemIndex(keys, "removed", -20))
+        assertEquals(2, resolveSavedHomeItemIndex(keys, null, 20))
+        assertEquals(0, resolveSavedHomeItemIndex(emptyList(), "missing", 8))
+    }
+
     @Test fun savedIdentityRestoresTheCorrectHeroEvenAfterRowAndItemReordering() {
         val rows = listOf(row("first", 0, "a"), row("saved", 1, "new", "b", "c"))
         val result = resolveModernHomeInitialFocus(rows, HomeScreenFocusState(

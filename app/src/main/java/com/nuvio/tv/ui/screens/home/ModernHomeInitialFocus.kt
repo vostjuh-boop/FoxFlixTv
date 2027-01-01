@@ -25,6 +25,17 @@ internal fun resolveSavedHomeRow(
         )?.value
 }
 
+/** Resolve a saved card by stable identity, then use a bounded positional fallback. */
+internal fun resolveSavedHomeItemIndex(
+    itemKeys: List<String>,
+    savedItemKey: String?,
+    savedIndex: Int
+): Int {
+    if (itemKeys.isEmpty()) return 0
+    val keyedIndex = savedItemKey?.let(itemKeys::indexOf)?.takeIf { it >= 0 }
+    return keyedIndex ?: savedIndex.coerceIn(0, itemKeys.lastIndex)
+}
+
 /** Resolve before composing the hero and rows, including the first frame after Back. */
 internal fun resolveModernHomeInitialFocus(
     rows: List<HeroCarouselRow>,
@@ -34,14 +45,10 @@ internal fun resolveModernHomeInitialFocus(
     if (!saved.hasSavedFocus) return rows.first() to 0
     val row = resolveSavedHomeRow(rows, saved) ?: return null
     val itemKey = saved.focusedItemKeyByRow[row.key]
-    val keyedIndex = itemKey?.let { key -> row.items.list.indexOfFirst { it.key == key } }
-    val savedIndex = saved.focusedItemIndex.coerceIn(0, (row.items.size - 1).coerceAtLeast(0))
-    val index = when {
-        keyedIndex == null -> savedIndex
-        keyedIndex >= 0 -> keyedIndex
-        // The focused title left its row while Home was away: the one that moved into its place takes focus.
-        row.key == saved.focusedRowKey -> savedIndex
-        else -> 0
-    }
+    val index = resolveSavedHomeItemIndex(
+        itemKeys = row.items.list.map { it.key },
+        savedItemKey = itemKey,
+        savedIndex = saved.focusedItemIndex
+    )
     return row to index
 }
