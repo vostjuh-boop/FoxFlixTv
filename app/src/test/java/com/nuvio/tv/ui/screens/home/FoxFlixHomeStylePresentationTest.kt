@@ -86,6 +86,40 @@ class FoxFlixHomeStylePresentationTest {
         assertEquals(24f, foxFlixHomeRowTitleBottomSpacingDp(FoxFlixHomeStyle.CINEMATIC_GLASS, 40f))
     }
 
+
+    @Test fun homeRailGeometryScalesAsOneSystemAcrossTvViewports() {
+        val style = FoxFlixHomeStyle.CINEMATIC_GLASS
+        val compact = foxFlixHomeRailMetrics(style, 960f, 14f)
+        val reference = foxFlixHomeRailMetrics(style, 1280f, 14f)
+        val large = foxFlixHomeRailMetrics(style, 1920f, 14f)
+
+        assertEquals(0.86f, compact.viewportScale)
+        assertEquals(1f, reference.viewportScale)
+        assertEquals(1.14f, large.viewportScale)
+        assertTrue(compact.rowBottomSpacingDp < reference.rowBottomSpacingDp)
+        assertTrue(reference.rowBottomSpacingDp < large.rowBottomSpacingDp)
+        assertTrue(compact.cardSpacingDp < reference.cardSpacingDp)
+        assertTrue(reference.cardSpacingDp < large.cardSpacingDp)
+        assertTrue(compact.titleScale in 1f..1.13f)
+        assertTrue(large.titleScale in 1f..1.13f)
+        assertTrue(listOf(compact, reference, large).all {
+            it.rowBottomSpacingDp in 8f..28f &&
+                it.cardSpacingDp in 8f..30f &&
+                it.titleBottomSpacingDp in 6f..24f
+        })
+    }
+
+    @Test fun homeRailGeometryPreservesDistinctStyleIdentityAtReferenceViewport() {
+        val metrics = FoxFlixHomeStyle.entries.map {
+            foxFlixHomeRailMetrics(it, 1280f, 14f)
+        }
+
+        assertEquals(3, metrics.map { it.rowBottomSpacingDp }.distinct().size)
+        assertEquals(3, metrics.map { it.cardSpacingDp }.distinct().size)
+        assertEquals(3, metrics.map { it.titleScale }.distinct().size)
+        assertEquals(3, metrics.map { it.titleBottomSpacingDp }.distinct().size)
+    }
+
     @Test fun heroCopyAndBackdropPresentationStayReadableAcrossStyles() {
         val styles = FoxFlixHomeStyle.entries
         val widths = styles.map(::foxFlixHeroCopyWidthFraction)

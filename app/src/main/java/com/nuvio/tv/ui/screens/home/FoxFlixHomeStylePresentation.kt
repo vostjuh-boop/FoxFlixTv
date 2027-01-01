@@ -292,6 +292,39 @@ internal fun foxFlixHomeRowTitleBottomSpacingDp(
     com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> baseSpacingDp * 1.18f
 }.coerceIn(6f, 24f)
 
+
+/** Shared, viewport-aware geometry for every Home rail. */
+internal data class FoxFlixHomeRailMetrics(
+    val viewportScale: Float,
+    val rowBottomSpacingDp: Float,
+    val cardSpacingDp: Float,
+    val titleScale: Float,
+    val titleBottomSpacingDp: Float
+)
+
+/**
+ * Scale the complete rail rhythm as one system instead of letting headings,
+ * card gaps and row spacing drift independently on different TV resolutions.
+ * The clamp protects compact displays and very large panels from extreme layouts.
+ */
+internal fun foxFlixHomeRailMetrics(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    viewportWidthDp: Float,
+    baseTitleBottomSpacingDp: Float
+): FoxFlixHomeRailMetrics {
+    val viewportScale = (viewportWidthDp / 1280f).coerceIn(0.86f, 1.14f)
+    val titleScale = 1f + (foxFlixHomeRowTitleScale(style) - 1f) * viewportScale
+    return FoxFlixHomeRailMetrics(
+        viewportScale = viewportScale,
+        rowBottomSpacingDp = (foxFlixHomeRowBottomSpacingDp(style) * viewportScale).coerceIn(8f, 28f),
+        cardSpacingDp = (foxFlixHomeRailSpacingDp(style) * viewportScale).coerceIn(8f, 30f),
+        titleScale = titleScale.coerceIn(1f, 1.13f),
+        titleBottomSpacingDp = (
+            foxFlixHomeRowTitleBottomSpacingDp(style, baseTitleBottomSpacingDp) * viewportScale
+        ).coerceIn(6f, 24f)
+    )
+}
+
 /** Badge widths remain compact but readable across the three TV layouts. */
 internal fun foxFlixPosterBadgeMaxWidthDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
     when (style) {
@@ -1166,7 +1199,11 @@ internal fun ModernRowSection(
         }
     }
     val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
-    val rowBottomSpacing = foxFlixHomeRowBottomSpacingDp(homeStyle).dp
+    val railViewportWidthDp = with(LocalDensity.current) {
+        LocalContext.current.resources.displayMetrics.widthPixels.toDp().value
+    }
+    val railMetrics = foxFlixHomeRailMetrics(homeStyle, railViewportWidthDp, rowTitleBottom.value)
+    val rowBottomSpacing = railMetrics.rowBottomSpacingDp.dp
     Column(
         modifier = Modifier
             .padding(bottom = rowBottomSpacing)
@@ -1194,15 +1231,15 @@ internal fun ModernRowSection(
                 letterSpacing = 0.22.sp
             )
         }.copy(
-            fontSize = baseRowTitleStyle.fontSize * foxFlixHomeRowTitleScale(homeStyle),
+            fontSize = baseRowTitleStyle.fontSize * railMetrics.titleScale,
             shadow = Shadow(color = Color.Black.copy(alpha = 0.28f), blurRadius = 2f)
         )
         // Card rail spacing is a deliberate part of each selectable home style:
         // Netflix is denser, Original keeps the familiar rhythm, and Glass breathes more.
-        val cardRailSpacing = foxFlixHomeRailSpacingDp(homeStyle).dp
+        val cardRailSpacing = railMetrics.cardSpacingDp.dp
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         // Keep the title-to-poster gap in rhythm with each style's overall density.
-        val styledRowTitleBottom = foxFlixHomeRowTitleBottomSpacingDp(homeStyle, rowTitleBottom.value).dp
+        val styledRowTitleBottom = railMetrics.titleBottomSpacingDp.dp
         val railHeaderModifier = remember(styledRowTitleBottom, rowLeadingInset) {
             Modifier
                 .padding(start = rowLeadingInset, end = MODERN_ROW_TITLE_END, bottom = styledRowTitleBottom)
