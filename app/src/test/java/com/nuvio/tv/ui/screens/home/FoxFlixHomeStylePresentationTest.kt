@@ -137,6 +137,18 @@ class FoxFlixHomeStylePresentationTest {
         assertTrue(listOf(original, netflix, glass).all { it in 8f..24f })
     }
 
+    @Test fun focusedPosterDepthIsStyleSpecificAndDisabledWhenIdle() {
+        val styles = FoxFlixHomeStyle.entries
+        val focused = styles.map { foxFlixPosterFocusShadowElevationDp(it, true) }
+        val idle = styles.map { foxFlixPosterFocusShadowElevationDp(it, false) }
+
+        assertEquals(3, focused.distinct().size)
+        assertTrue(focused.all { it in 1f..6f })
+        assertTrue(idle.all { it == 0f })
+        assertTrue(foxFlixPosterFocusShadowElevationDp(FoxFlixHomeStyle.CINEMATIC_GLASS, true) >
+            foxFlixPosterFocusShadowElevationDp(FoxFlixHomeStyle.NETFLIX, true))
+    }
+
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))

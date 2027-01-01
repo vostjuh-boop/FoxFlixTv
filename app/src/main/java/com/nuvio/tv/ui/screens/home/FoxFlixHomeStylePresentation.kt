@@ -332,6 +332,16 @@ internal fun foxFlixPosterFocusLiftDp(style: com.nuvio.tv.domain.model.FoxFlixHo
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> -3f
     }
 
+/** Focused-card depth is subtle and style-specific; zero while idle to avoid extra TV overdraw. */
+internal fun foxFlixPosterFocusShadowElevationDp(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    focused: Boolean
+): Float = if (!focused) 0f else when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 3f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 5f
+}
+
 /** Hero actions use a restrained style-specific focus treatment that stays legible from a TV viewing distance. */
 internal fun foxFlixHeroActionFocusScale(
     style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
@@ -2266,6 +2276,11 @@ private fun ModernCarouselCard(
         animationSpec = spring(dampingRatio = focusSpringDamping, stiffness = focusSpringStiffness),
         label = "foxflixHomeStyleFocusLift"
     )
+    val foxFlixFocusShadow by animateFloatAsState(
+        targetValue = foxFlixPosterFocusShadowElevationDp(foxFlixHomeStyle, focusedState.value && !isFastScrollingState.value),
+        animationSpec = spring(dampingRatio = focusSpringDamping, stiffness = focusSpringStiffness),
+        label = "foxflixHomeStyleFocusShadow"
+    )
     // Keep poster captions visually tied to their artwork in every selectable home style.
     // Netflix uses a tighter editorial label; Cinematic Glass gets a little more breathing room.
     val cardLabelGap = foxFlixPosterCaptionGapDp(foxFlixHomeStyle).dp
@@ -2303,6 +2318,9 @@ private fun ModernCarouselCard(
                     scaleX = foxFlixFocusScale
                     scaleY = foxFlixFocusScale
                     translationY = foxFlixFocusLift.dp.toPx()
+                    shadowElevation = foxFlixFocusShadow.dp.toPx()
+                    shape = cardShape
+                    clip = false
                 }
                 // One description per card: the artwork, badges and overlays inside are not read one by one.
                 .semantics {
