@@ -239,9 +239,9 @@ class FoxFlixHomeStylePresentationTest {
         assertEquals(1f, foxFlixPosterFocusScaleWithinGutters(
             style, true, false, 200f, 12f, 0f
         ))
-        assertEquals(1f, foxFlixPosterFocusScaleWithinGutters(
+        assertEquals(desired, foxFlixPosterFocusScaleWithinGutters(
             style, true, false, 200f, 12f, 12f
-        ).coerceAtMost(1.12f), 0.0001f)
+        ), 0.0001f)
         assertEquals(1f, foxFlixPosterFocusScaleWithinGutters(
             style, true, true, 200f, 0f, 0f
         ))
