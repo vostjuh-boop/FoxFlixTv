@@ -51,4 +51,50 @@ class ModernHomeInitialFocusTest {
         assertEquals(rows[1] to 1, resolveModernHomeInitialFocus(rows, saved))
         assertEquals(rows[1] to 2, resolveModernHomeInitialFocus(rows, saved.copy(focusedItemIndex = 7)))
     }
+    @Test fun missingSavedRowRestoresToNearestSurvivingPosition() {
+        val rows = listOf(
+            row("opening", 0, "a"),
+            row("nearby", 2, "b", "c"),
+            row("later", 4, "d")
+        )
+        val saved = HomeScreenFocusState(
+            focusedRowKey = "removed-row",
+            focusedRowIndex = 3,
+            focusedItemIndex = 1,
+            hasSavedFocus = true
+        )
+
+        val result = resolveModernHomeInitialFocus(rows, saved)!!
+        assertEquals("nearby", result.first.key)
+        assertEquals(1, result.second)
+    }
+
+    @Test fun stableRowIdentityWinsOverAnOutdatedSavedPosition() {
+        val rows = listOf(
+            row("moved", 4, "a", "b"),
+            row("other", 1, "c")
+        )
+        val saved = HomeScreenFocusState(
+            focusedRowKey = "moved",
+            focusedRowIndex = 1,
+            focusedItemIndex = 1,
+            hasSavedFocus = true
+        )
+
+        val result = resolveModernHomeInitialFocus(rows, saved)!!
+        assertEquals("moved", result.first.key)
+        assertEquals(1, result.second)
+    }
+
+    @Test fun legacyContinueWatchingFallsBackSafelyWhenItsRowNoLongerExists() {
+        val rows = listOf(row("first", 0, "a"), row("next", 1, "b"))
+        val saved = HomeScreenFocusState(
+            focusedRowIndex = -1,
+            focusedItemIndex = 0,
+            hasSavedFocus = true
+        )
+
+        assertEquals("first", resolveModernHomeInitialFocus(rows, saved)!!.first.key)
+    }
+
 }
