@@ -5,6 +5,20 @@ import androidx.compose.ui.unit.dp
 import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 
 /** Shared TV layout tokens keep the three selectable FoxFlix home styles visually distinct. */
+/** TV-safe focus-ring thickness keeps selection clear without crowding adjacent cards. */
+internal fun foxFlixCardFocusBorderWidthDp(style: FoxFlixHomeStyle): Float = when (style) {
+    FoxFlixHomeStyle.ORIGINAL -> 2f
+    FoxFlixHomeStyle.NETFLIX -> 2.25f
+    FoxFlixHomeStyle.CINEMATIC_GLASS -> 2.5f
+}
+
+/** Caption spacing follows each style's visual density and remains stable during DPAD navigation. */
+internal fun foxFlixPosterCaptionGapDp(style: FoxFlixHomeStyle): Float = when (style) {
+    FoxFlixHomeStyle.ORIGINAL -> 8f
+    FoxFlixHomeStyle.NETFLIX -> 6f
+    FoxFlixHomeStyle.CINEMATIC_GLASS -> 10f
+}
+
 internal fun foxFlixFocusGlideDurationMillis(style: FoxFlixHomeStyle): Int = when (style) {
     FoxFlixHomeStyle.ORIGINAL -> 180
     FoxFlixHomeStyle.NETFLIX -> 150

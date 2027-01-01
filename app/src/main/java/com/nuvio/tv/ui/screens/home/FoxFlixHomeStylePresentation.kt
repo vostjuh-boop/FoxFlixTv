@@ -2104,7 +2104,9 @@ private fun ModernCarouselCard(
     val focusedBorder = if (isV2 || cutRing) {
         Border.None
     } else {
-        val focusRingBorder = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs)
+        val focusRingBorder = NuvioTheme.focusRing.border(
+            foxFlixCardFocusBorderWidthDp(foxFlixHomeStyle).dp
+        )
         remember(cardShape, focusRingBorder) {
             Border(
                 border = focusRingBorder,
@@ -2266,11 +2268,7 @@ private fun ModernCarouselCard(
     )
     // Keep poster captions visually tied to their artwork in every selectable home style.
     // Netflix uses a tighter editorial label; Cinematic Glass gets a little more breathing room.
-    val cardLabelGap = when (foxFlixHomeStyle) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.sm
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xs
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.md
-    }
+    val cardLabelGap = foxFlixPosterCaptionGapDp(foxFlixHomeStyle).dp
 
     Column(
         modifier = modifier

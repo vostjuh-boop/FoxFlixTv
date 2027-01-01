@@ -110,6 +110,21 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixHeroGlassHorizontalPaddingDp(FoxFlixHomeStyle.NETFLIX))
     }
 
+    @Test fun cardFocusAndCaptionSpacingStayDistinctAndTvSafeAcrossStyles() {
+        val styles = listOf(
+            FoxFlixHomeStyle.ORIGINAL,
+            FoxFlixHomeStyle.NETFLIX,
+            FoxFlixHomeStyle.CINEMATIC_GLASS
+        )
+        val borderWidths = styles.map(::foxFlixCardFocusBorderWidthDp)
+        val captionGaps = styles.map(::foxFlixPosterCaptionGapDp)
+
+        assertEquals(3, borderWidths.distinct().size)
+        assertEquals(3, captionGaps.distinct().size)
+        assertTrue(borderWidths.all { it in 1.5f..3f })
+        assertTrue(captionGaps.all { it in 4f..12f })
+    }
+
     @Test fun posterAndCollectionCornersFollowTheSelectedFoxFlixStyle() {
         val original = foxFlixPosterCornerRadiusDp(FoxFlixHomeStyle.ORIGINAL, 16f)
         val netflix = foxFlixPosterCornerRadiusDp(FoxFlixHomeStyle.NETFLIX, 16f)
