@@ -157,3 +157,23 @@ internal fun rowRestOffsetPx(insetPx: Int, titleHeightPx: Int, titleBottomPx: In
 /** The card focus was sent to in a row, once a card of [focusedRowKey] has taken focus: done with as soon as any card in its row has it. */
 internal fun pendingAfterFocus(pendingRowKey: String?, pendingIndex: Int?, focusedRowKey: String): Int? =
     if (pendingRowKey == focusedRowKey) null else pendingIndex
+
+
+/**
+ * Keep vertical D-pad focus inside the Home content only where there is no valid
+ * destination. The top edge normally hands Up to the hero/top navigation; the
+ * bottom edge has no next rail, and expanded catalog mode owns its own boundaries.
+ */
+internal fun shouldConsumeHomeVerticalBoundaryKey(
+    currentRowIndex: Int,
+    rowCount: Int,
+    down: Boolean,
+    isV2: Boolean,
+    expandedCatalogFocusActive: Boolean
+): Boolean {
+    if (rowCount <= 0 || currentRowIndex !in 0 until rowCount) return false
+    val atTop = currentRowIndex == 0
+    val atBottom = currentRowIndex == rowCount - 1
+    return (expandedCatalogFocusActive && ((atTop && !down) || (atBottom && down))) ||
+        (isV2 && atBottom && down)
+}

@@ -601,23 +601,23 @@ internal fun ModernHomeRowsList(
                             }
                             return@onPreviewKeyEvent true
                         }
-                        // Let Up at the first row reach top navigation; Down at the end stays put.
-                        if (isV2 && event.key == Key.DirectionDown) return@onPreviewKeyEvent true
+                        // At the top, Up can reach the hero/top navigation. At the bottom,
+                        // there is no next rail; expanded catalog mode owns both of its edges.
                     }
-                    val firstRowKey = carouselRows.list.firstOrNull()?.key
-                    val lastRowKey = carouselRows.list.lastOrNull()?.key
                     if (event.type == KeyEventType.KeyDown &&
-                        event.key == Key.DirectionUp &&
-                        effectiveExpandEnabled &&
-                        expandedCatalogFocusKey.value != null &&
-                        activeRowKey.value == firstRowKey
-                    ) return@onPreviewKeyEvent true
-                    if (event.type == KeyEventType.KeyDown &&
-                        event.key == Key.DirectionDown &&
-                        effectiveExpandEnabled &&
-                        expandedCatalogFocusKey.value != null &&
-                        activeRowKey.value == lastRowKey
-                    ) return@onPreviewKeyEvent true
+                        (event.key == Key.DirectionUp || event.key == Key.DirectionDown)
+                    ) {
+                        val currentRowIndex = carouselRows.list.indexOfFirst { it.key == activeRowKey.value }
+                        if (shouldConsumeHomeVerticalBoundaryKey(
+                                currentRowIndex = currentRowIndex,
+                                rowCount = carouselRows.list.size,
+                                down = event.key == Key.DirectionDown,
+                                isV2 = isV2,
+                                expandedCatalogFocusActive = effectiveExpandEnabled &&
+                                    expandedCatalogFocusKey.value != null
+                            )
+                        ) return@onPreviewKeyEvent true
+                    }
                     val blockKey = if (layoutDirection == LayoutDirection.Rtl)
                         Key.DirectionRight else Key.DirectionLeft
                     if (blockLeftOnFirstExpandedItem &&
