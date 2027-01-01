@@ -1105,10 +1105,17 @@ fun ModernHomeContent(
                 }
             }
             val localDensity = LocalDensity.current
-            // The three home styles reserve a different share of the TV screen for
-            // the content rails: Netflix keeps its hero compact, while Glass gives
-            // the cinematic artwork more breathing room.
-            val rowsViewportHeightFraction = if (useLandscapePosters) homeStylePresentation.landscapeRowsViewportFraction else homeStylePresentation.portraitRowsViewportFraction
+            // Keep the hero and content rails balanced as one scene on compact and
+            // wide TV panels, while preserving each FoxFlix style's visual identity.
+            val viewportWidthDp = with(localDensity) {
+                LocalContext.current.resources.displayMetrics.widthPixels.toDp().value
+            }
+            val sceneMetrics = foxFlixHomeSceneMetrics(
+                style = foxFlixHomeStyle,
+                viewportWidthDp = viewportWidthDp,
+                useLandscapePosters = useLandscapePosters
+            )
+            val rowsViewportHeightFraction = sceneMetrics.rowsViewportFraction
             val tallestRowCardHeight = maxOf(
                 if (useLandscapePosters) landscapeCatalogCardHeight else portraitCatalogCardHeight,
                 continueWatchingCardHeight
@@ -1204,14 +1211,14 @@ fun ModernHomeContent(
             // Keep the hero copy visually connected to the first content rail,
             // while giving each selectable home style its own breathing room.
             val heroToRowsGap by animateFloatAsState(
-                targetValue = foxFlixHeroToRowsGapDp(foxFlixHomeStyle),
+                targetValue = sceneMetrics.heroToRowsGapDp,
                 animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
                 label = "foxFlixHeroRowsSpacing"
             )
             // Give each home style a distinct hero-copy silhouette and animate its
             // width so the title and synopsis settle smoothly after a style change.
             val heroTextWidthFraction by animateFloatAsState(
-                targetValue = foxFlixHeroCopyWidthFraction(foxFlixHomeStyle),
+                targetValue = sceneMetrics.heroCopyWidthFraction,
                 animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
                 label = "foxFlixHeroTextWidth"
             )

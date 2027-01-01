@@ -353,4 +353,33 @@ class FoxFlixHomeStylePresentationTest {
         assertEquals(0.58f, glass.heroTextWidthFraction)
         assertEquals(32, glass.heroToRowsGap.value.toInt())
     }
+    @Test fun homeSceneGeometryAdaptsTogetherAcrossTvViewportSizes() {
+        val style = FoxFlixHomeStyle.CINEMATIC_GLASS
+        val compact = foxFlixHomeSceneMetrics(style, 960f, useLandscapePosters = true)
+        val reference = foxFlixHomeSceneMetrics(style, 1280f, useLandscapePosters = true)
+        val wide = foxFlixHomeSceneMetrics(style, 1920f, useLandscapePosters = true)
+
+        assertTrue(compact.heroCopyWidthFraction < reference.heroCopyWidthFraction)
+        assertTrue(reference.heroCopyWidthFraction < wide.heroCopyWidthFraction)
+        assertTrue(compact.heroToRowsGapDp < reference.heroToRowsGapDp)
+        assertTrue(reference.heroToRowsGapDp < wide.heroToRowsGapDp)
+        assertTrue(compact.rowsViewportFraction < reference.rowsViewportFraction)
+        assertTrue(reference.rowsViewportFraction < wide.rowsViewportFraction)
+        assertTrue(listOf(compact, reference, wide).all {
+            it.heroCopyWidthFraction in 0.44f..0.64f &&
+                it.heroToRowsGapDp in 14f..40f &&
+                it.rowsViewportFraction in 0.42f..0.58f
+        })
+    }
+
+    @Test fun homeSceneGeometryKeepsAllThreeStylesDistinctAtReferenceTvWidth() {
+        val scenes = FoxFlixHomeStyle.entries.map {
+            foxFlixHomeSceneMetrics(it, 1280f, useLandscapePosters = it == FoxFlixHomeStyle.CINEMATIC_GLASS)
+        }
+
+        assertEquals(3, scenes.map { it.heroCopyWidthFraction }.distinct().size)
+        assertEquals(3, scenes.map { it.heroToRowsGapDp }.distinct().size)
+        assertEquals(3, scenes.map { it.rowsViewportFraction }.distinct().size)
+    }
+
 }
