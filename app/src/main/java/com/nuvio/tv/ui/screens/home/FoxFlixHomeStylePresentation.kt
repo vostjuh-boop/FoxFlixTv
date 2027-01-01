@@ -384,6 +384,39 @@ internal fun foxFlixPosterFocusLiftDp(style: com.nuvio.tv.domain.model.FoxFlixHo
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> -3f
     }
 
+/**
+ * Complete poster presentation tokens are resolved once per card so artwork shape,
+ * title treatment and focus chrome cannot drift apart between the selectable styles.
+ */
+internal data class FoxFlixPosterStyleMetrics(
+    val cornerRadiusDp: Float,
+    val landscapeAspectRatio: Float,
+    val titleWidthFraction: Float,
+    val focusScale: Float,
+    val focusLiftDp: Float,
+    val focusShadowElevationDp: Float,
+    val focusBorderWidthDp: Float,
+    val captionGapDp: Float,
+    val progressHeightDp: Float,
+    val badgeMaxWidthDp: Float
+)
+
+internal fun foxFlixPosterStyleMetrics(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    originalCornerRadiusDp: Float
+): FoxFlixPosterStyleMetrics = FoxFlixPosterStyleMetrics(
+    cornerRadiusDp = foxFlixPosterCornerRadiusDp(style, originalCornerRadiusDp),
+    landscapeAspectRatio = foxFlixLandscapeCardAspectRatio(style),
+    titleWidthFraction = foxFlixPosterTitleWidthFraction(style),
+    focusScale = foxFlixPosterFocusScale(style),
+    focusLiftDp = foxFlixPosterFocusLiftDp(style),
+    focusShadowElevationDp = foxFlixPosterFocusShadowElevationDp(style, focused = true),
+    focusBorderWidthDp = foxFlixCardFocusBorderWidthDp(style),
+    captionGapDp = foxFlixPosterCaptionGapDp(style),
+    progressHeightDp = foxFlixPosterProgressHeightDp(style),
+    badgeMaxWidthDp = foxFlixPosterBadgeMaxWidthDp(style)
+)
+
 /** Shared spring tuning keeps poster focus motion consistent across the three TV styles. */
 internal data class FoxFlixPosterFocusMotion(
     val dampingRatio: Float,
@@ -1989,10 +2022,10 @@ private fun ModernCarouselCard(
     // Netflix keeps a tighter poster silhouette; Cinematic Glass gets softer, wider-feeling
     // corners. Original leaves the existing user-selected radius untouched.
     // Poster cards and collection-folder cards share one style-specific corner system.
-    val effectiveCardCornerRadius = foxFlixPosterCornerRadiusDp(
-        style = foxFlixHomeStyle,
-        originalRadiusDp = cardCornerRadius.value
-    ).dp
+    val posterStyleMetrics = remember(foxFlixHomeStyle, cardCornerRadius) {
+        foxFlixPosterStyleMetrics(foxFlixHomeStyle, cardCornerRadius.value)
+    }
+    val effectiveCardCornerRadius = posterStyleMetrics.cornerRadiusDp.dp
     val cardShape = remember(effectiveCardCornerRadius) { RoundedCornerShape(effectiveCardCornerRadius) }
     val cardDepthStyle = LocalCardDepthStyle.current
     val context = LocalContext.current
@@ -2000,7 +2033,7 @@ private fun ModernCarouselCard(
     val expandedCardWidth = if (useLandscapeOverlayTreatment) {
         cardWidth
     } else {
-        cardHeight * foxFlixLandscapeCardAspectRatio(foxFlixHomeStyle)
+        cardHeight * posterStyleMetrics.landscapeAspectRatio
     }
     val targetCardWidth = if (focusedPosterBackdropExpandEnabled && isBackdropExpanded) {
         expandedCardWidth
@@ -2210,7 +2243,7 @@ private fun ModernCarouselCard(
         Border.None
     } else {
         val focusRingBorder = NuvioTheme.focusRing.border(
-            foxFlixCardFocusBorderWidthDp(foxFlixHomeStyle).dp
+            posterStyleMetrics.focusBorderWidthDp.dp
         )
         remember(cardShape, focusRingBorder) {
             Border(
@@ -2342,33 +2375,27 @@ private fun ModernCarouselCard(
     // The focused card remains above neighbouring cards through the row's existing z-index handling.
     // Keep fast DPAD scrolling visually steady: focus scaling resumes as soon as the key is released.
     val focusMotion = remember(foxFlixHomeStyle) { foxFlixPosterFocusMotion(foxFlixHomeStyle) }
-    val focusScaleTarget = foxFlixPosterFocusScaleTarget(
-        foxFlixHomeStyle, focusedState.value, isFastScrollingState.value
-    )
+    val focusScaleTarget = if (focusedState.value && !isFastScrollingState.value) posterStyleMetrics.focusScale else 1f
     val foxFlixFocusScale by animateFloatAsState(
         targetValue = focusScaleTarget,
         animationSpec = spring(dampingRatio = focusMotion.dampingRatio, stiffness = focusMotion.stiffness),
         label = "foxflixHomeStyleFocusScale"
     )
     // Lift and shadow follow the same focus/scroll gate and spring as the scale.
-    val focusLiftTarget = foxFlixPosterFocusLiftTarget(
-        foxFlixHomeStyle, focusedState.value, isFastScrollingState.value
-    )
+    val focusLiftTarget = if (focusedState.value && !isFastScrollingState.value) posterStyleMetrics.focusLiftDp else 0f
     val foxFlixFocusLift by animateFloatAsState(
         targetValue = focusLiftTarget,
         animationSpec = spring(dampingRatio = focusMotion.dampingRatio, stiffness = focusMotion.stiffness),
         label = "foxflixHomeStyleFocusLift"
     )
     val foxFlixFocusShadow by animateFloatAsState(
-        targetValue = foxFlixPosterFocusShadowElevationDp(
-            foxFlixHomeStyle, focusedState.value && !isFastScrollingState.value
-        ),
+        targetValue = if (focusedState.value && !isFastScrollingState.value) posterStyleMetrics.focusShadowElevationDp else 0f,
         animationSpec = spring(dampingRatio = focusMotion.dampingRatio, stiffness = focusMotion.stiffness),
         label = "foxflixHomeStyleFocusShadow"
     )
     // Keep poster captions visually tied to their artwork in every selectable home style.
     // Netflix uses a tighter editorial label; Cinematic Glass gets a little more breathing room.
-    val cardLabelGap = foxFlixPosterCaptionGapDp(foxFlixHomeStyle).dp
+    val cardLabelGap = posterStyleMetrics.captionGapDp.dp
 
     Column(
         modifier = modifier
@@ -2629,7 +2656,7 @@ private fun ModernCarouselCard(
                         onError = { landscapeLogoLoadFailed = true },
                         modifier = Modifier
                             .align(Alignment.BottomStart)
-                            .fillMaxWidth(foxFlixPosterTitleWidthFraction(foxFlixHomeStyle))
+                            .fillMaxWidth(posterStyleMetrics.titleWidthFraction)
                             .height(cardHeight * 0.34f)
                             .padding(start = 10.dp, end = 10.dp, bottom = NuvioTheme.spacing.sm),
                         contentScale = ContentScale.Fit,

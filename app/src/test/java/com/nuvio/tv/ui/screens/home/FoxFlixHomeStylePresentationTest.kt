@@ -251,6 +251,26 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixHeroTitleTransitionMillis(FoxFlixHomeStyle.ORIGINAL))
     }
 
+    @Test fun posterStyleMetricsKeepArtworkAndFocusTreatmentUnifiedAcrossStyles() {
+        val styles = FoxFlixHomeStyle.entries
+        val metrics = styles.map { foxFlixPosterStyleMetrics(it, originalCornerRadiusDp = 16f) }
+
+        assertEquals(3, metrics.map { it.cornerRadiusDp }.distinct().size)
+        assertEquals(3, metrics.map { it.landscapeAspectRatio }.distinct().size)
+        assertEquals(3, metrics.map { it.focusScale }.distinct().size)
+        assertEquals(3, metrics.map { it.focusLiftDp }.distinct().size)
+        assertEquals(3, metrics.map { it.focusShadowElevationDp }.distinct().size)
+        assertEquals(3, metrics.map { it.focusBorderWidthDp }.distinct().size)
+        assertTrue(metrics.all { it.titleWidthFraction in 0.60f..0.72f })
+        assertTrue(metrics.all { it.captionGapDp in 4f..12f })
+        assertTrue(metrics.all { it.progressHeightDp in 3f..4.5f })
+        assertTrue(metrics.all { it.badgeMaxWidthDp in 120f..180f })
+        assertTrue(metrics.all { it.landscapeAspectRatio in 1.65f..1.85f })
+        assertEquals(16f, metrics.first().cornerRadiusDp)
+        assertEquals(9f, metrics[1].cornerRadiusDp)
+        assertEquals(22f, metrics[2].cornerRadiusDp)
+    }
+
     @Test fun focusedPosterExpansionOnlyRunsForTheConfiguredExpandedTrailerMode() {
         assertFalse(focusedPosterGrows(false, false, FocusedPosterTrailerPlaybackTarget.EXPANDED_CARD))
         assertFalse(focusedPosterGrows(true, true, FocusedPosterTrailerPlaybackTarget.HERO_MEDIA))
