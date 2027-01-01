@@ -308,12 +308,12 @@ internal fun foxFlixPosterProgressHeightDp(style: com.nuvio.tv.domain.model.FoxF
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 4f
     }
 
-/** Give the title overlay enough width to avoid unnecessary truncation on poster cards. */
+/** Give title artwork and text a consistent, style-aware readable width on TV cards. */
 internal fun foxFlixPosterTitleWidthFraction(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
     when (style) {
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.66f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.64f
-        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.68f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.68f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.66f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.70f
     }
 
 /** Style-specific focus scale, kept deliberately below 1.08 to protect TV row edges. */
@@ -2567,7 +2567,7 @@ private fun ModernCarouselCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .align(Alignment.BottomStart)
-                            .fillMaxWidth(0.62f)
+                            .fillMaxWidth(foxFlixPosterTitleWidthFraction(foxFlixHomeStyle))
                             .padding(start = 10.dp, end = 10.dp, bottom = NuvioTheme.spacing.md)
                     )
                 }

@@ -45,6 +45,17 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixPosterProgressHeightDp(FoxFlixHomeStyle.ORIGINAL))
     }
 
+    @Test fun posterTitleArtworkAndTextShareReadableStyleSpecificWidth() {
+        val widths = FoxFlixHomeStyle.entries.map(::foxFlixPosterTitleWidthFraction)
+
+        assertEquals(3, widths.distinct().size)
+        assertTrue(widths.all { it in 0.64f..0.72f })
+        assertTrue(foxFlixPosterTitleWidthFraction(FoxFlixHomeStyle.NETFLIX) <
+            foxFlixPosterTitleWidthFraction(FoxFlixHomeStyle.ORIGINAL))
+        assertTrue(foxFlixPosterTitleWidthFraction(FoxFlixHomeStyle.CINEMATIC_GLASS) >
+            foxFlixPosterTitleWidthFraction(FoxFlixHomeStyle.ORIGINAL))
+    }
+
     @Test fun homeRailSpacingAndHeadingScaleStayTvFriendlyAcrossStyles() {
         val styles = FoxFlixHomeStyle.entries
         val rowSpacing = styles.map(::foxFlixHomeRowBottomSpacingDp)
