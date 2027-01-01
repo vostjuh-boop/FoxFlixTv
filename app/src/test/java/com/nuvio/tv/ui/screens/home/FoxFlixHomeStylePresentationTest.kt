@@ -61,6 +61,20 @@ class FoxFlixHomeStylePresentationTest {
             foxFlixHomeRailSpacingDp(FoxFlixHomeStyle.CINEMATIC_GLASS))
     }
 
+    @Test fun rowHeadingSpacingStaysDistinctAndWithinTvSafeBounds() {
+        val styles = FoxFlixHomeStyle.entries
+        val gaps = styles.map { foxFlixHomeRowTitleBottomSpacingDp(it, 14f) }
+
+        assertEquals(3, gaps.distinct().size)
+        assertTrue(gaps.all { it in 6f..24f })
+        assertTrue(foxFlixHomeRowTitleBottomSpacingDp(FoxFlixHomeStyle.NETFLIX, 14f) <
+            foxFlixHomeRowTitleBottomSpacingDp(FoxFlixHomeStyle.ORIGINAL, 14f))
+        assertTrue(foxFlixHomeRowTitleBottomSpacingDp(FoxFlixHomeStyle.CINEMATIC_GLASS, 14f) >
+            foxFlixHomeRowTitleBottomSpacingDp(FoxFlixHomeStyle.ORIGINAL, 14f))
+        assertEquals(6f, foxFlixHomeRowTitleBottomSpacingDp(FoxFlixHomeStyle.NETFLIX, 0f))
+        assertEquals(24f, foxFlixHomeRowTitleBottomSpacingDp(FoxFlixHomeStyle.CINEMATIC_GLASS, 40f))
+    }
+
     @Test fun heroCopyAndBackdropPresentationStayReadableAcrossStyles() {
         val styles = FoxFlixHomeStyle.entries
         val widths = styles.map(::foxFlixHeroCopyWidthFraction)

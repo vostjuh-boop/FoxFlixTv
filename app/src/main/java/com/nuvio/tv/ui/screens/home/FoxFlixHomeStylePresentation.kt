@@ -282,6 +282,16 @@ internal fun foxFlixHomeRowTitleScale(style: com.nuvio.tv.domain.model.FoxFlixHo
         com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 1.10f
     }
 
+/** Style-aware breathing room between a rail heading and its cards. */
+internal fun foxFlixHomeRowTitleBottomSpacingDp(
+    style: com.nuvio.tv.domain.model.FoxFlixHomeStyle,
+    baseSpacingDp: Float
+): Float = when (style) {
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> baseSpacingDp
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> baseSpacingDp * 0.88f
+    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> baseSpacingDp * 1.18f
+}.coerceIn(6f, 24f)
+
 /** Badge widths remain compact but readable across the three TV layouts. */
 internal fun foxFlixPosterBadgeMaxWidthDp(style: com.nuvio.tv.domain.model.FoxFlixHomeStyle): Float =
     when (style) {
@@ -1183,11 +1193,7 @@ internal fun ModernRowSection(
         val cardRailSpacing = foxFlixHomeRailSpacingDp(homeStyle).dp
         val rowLeadingInset = modernRowTitleStart(LocalV2Appearance.current != null)
         // Keep the title-to-poster gap in rhythm with each style's overall density.
-        val styledRowTitleBottom = when (homeStyle) {
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> rowTitleBottom
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> rowTitleBottom * 0.82f
-            com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> rowTitleBottom * 1.22f
-        }
+        val styledRowTitleBottom = foxFlixHomeRowTitleBottomSpacingDp(homeStyle, rowTitleBottom.value).dp
         val railHeaderModifier = remember(styledRowTitleBottom, rowLeadingInset) {
             Modifier
                 .padding(start = rowLeadingInset, end = MODERN_ROW_TITLE_END, bottom = styledRowTitleBottom)
