@@ -48,7 +48,8 @@ internal fun resolveModernHomeInitialFocus(
     val index = resolveSavedHomeItemIndex(
         itemKeys = row.items.list.map { it.key },
         savedItemKey = itemKey,
-        savedIndex = saved.focusedItemIndex
+        // If the original row disappeared, don't transfer its card index to an unrelated rail.
+        savedIndex = if (itemKey != null && row.key != saved.focusedRowKey) 0 else saved.focusedItemIndex
     )
     return row to index
 }
