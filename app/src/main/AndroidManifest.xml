@@ -104,7 +104,7 @@
 
         <activity
             android:name=".launcher.AppIconDefault"
-            android:banner="@drawable/foxflix_banner"
+            android:banner="@mipmap/banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="true"
             android:exported="true"
