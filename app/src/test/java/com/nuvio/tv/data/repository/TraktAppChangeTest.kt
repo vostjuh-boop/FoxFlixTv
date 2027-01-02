@@ -1,7 +1,6 @@
 package com.nuvio.tv.data.repository
 
 import android.content.Context
-import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.di.NetworkModule
 import com.nuvio.tv.core.tracking.PendingTrackerMark
 import com.nuvio.tv.core.tracking.PendingTrackerMarkStore
@@ -19,6 +18,7 @@ import com.nuvio.tv.core.tracking.markAccount
 import com.nuvio.tv.core.tracking.takesMarks
 import com.nuvio.tv.core.trakt.TraktApp
 import com.nuvio.tv.core.trakt.TraktApps
+import com.nuvio.tv.core.trakt.TraktTokenApps
 import com.nuvio.tv.data.local.AuthSessionNoticeDataStore
 import com.nuvio.tv.data.local.TraktAuthDataStore
 import com.nuvio.tv.data.remote.api.TraktApi
@@ -52,7 +52,7 @@ class TraktAppChangeTest {
     private val store = TraktAuthDataStore(inMemoryStoreFactory(), profileManagerMock(activeProfile))
     private val api = mockk<TraktApi>()
     private val notices = mockk<AuthSessionNoticeDataStore>(relaxed = true)
-    private val newApp = BuildConfig.TRAKT_CLIENT_ID
+    private val newApp = "foxflix-test-client-id"
 
     private fun service() = TraktAuthService(mockk<Context>(relaxed = true), api, store, notices).apply {
         apps = TraktApps(TraktApp(newApp, null), TraktApp("old-app", "old-secret"))
@@ -172,6 +172,10 @@ class TraktAppChangeTest {
     fun `two profiles on two apps each name their own app`() = runTest {
         olderSignIn(profileId = 1)
         store.startSignIn(token("new-token"), 2, newApp)
+        // The interceptor resolves the app from the bearer token; these fixtures bypass the auth service
+        // that normally registers the mapping after a token is saved.
+        TraktTokenApps.note("old-token", "old-app")
+        TraktTokenApps.note("new-token", newApp)
         val headers = mutableListOf<String?>()
         val http = NetworkModule.provideTraktOkHttpClient(OkHttpClient()).newBuilder().addInterceptor { chain ->
             headers += chain.request().header("trakt-api-key")

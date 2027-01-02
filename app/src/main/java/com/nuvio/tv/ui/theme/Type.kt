@@ -162,9 +162,9 @@ fun buildNuvioTypography(fontFamily: FontFamily): Typography = Typography(
     bodySmall = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.4.sp
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.25.sp
     ),
     labelLarge = TextStyle(
         fontFamily = fontFamily,
@@ -183,9 +183,9 @@ fun buildNuvioTypography(fontFamily: FontFamily): Typography = Typography(
     labelSmall = TextStyle(
         fontFamily = fontFamily,
         fontWeight = FontWeight.Medium,
-        fontSize = 10.sp,
-        lineHeight = 14.sp,
-        letterSpacing = 0.5.sp
+        fontSize = 11.sp,
+        lineHeight = 15.sp,
+        letterSpacing = 0.35.sp
     )
 )
 

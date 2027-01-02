@@ -54,7 +54,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.structuralEqualityPolicy
@@ -62,6 +64,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Button
+import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.compose.foundation.Image
@@ -86,6 +90,7 @@ import com.nuvio.tv.ui.components.TrailerPlayer
 import com.nuvio.tv.ui.components.LocalNoirPosters
 import com.nuvio.tv.ui.components.noirHeroFilter
 import com.nuvio.tv.core.player.TrailerVideoPlane
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.layout.onPlaced
@@ -365,6 +370,7 @@ internal fun ModernHeroGradientLayer(
     modifier: Modifier
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
     val cinematic = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle?.blursPage == true
     val style = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle
     // Pure Black's menu sits on the page like the glass looks'; Obsidian keeps its panel.
@@ -379,7 +385,14 @@ internal fun ModernHeroGradientLayer(
             }
             .drawWithCache {
                 val fullScreen = isFullScreen()
-                val horizontalFadeEndX = size.width * if (fullScreen) 0.65f else 0.45f
+                // Give each FoxFlix home style a distinct backdrop composition without
+                // changing artwork loading, trailer playback, or menu scrim behaviour.
+                val horizontalFadeFactor = when (homeStyle) {
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> if (fullScreen) 0.65f else 0.45f
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> if (fullScreen) 0.76f else 0.52f
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> if (fullScreen) 0.58f else 0.40f
+                }
+                val horizontalFadeEndX = size.width * horizontalFadeFactor
                 val menuProgress = if (fullScreen) menuLayout?.let { it.expansion() } ?: 0f else 0f
                 val colorStops = if (fullScreen && menuProgress > 0f) {
                     com.nuvio.tv.ui.v2.components.openMenuScrimStops(
@@ -412,10 +425,22 @@ internal fun ModernHeroGradientLayer(
                 }
 
                 val bottomStripStartY = size.height * if (fullScreen) {
-                    if (cinematic) 0.32f else 0.64f
-                } else 0.82f
-                val verticalGradient = Brush.verticalGradient(
-                    colorStops = if (fullScreen) {
+                    when (homeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> if (cinematic) 0.32f else 0.64f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.72f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.28f
+                    }
+                } else {
+                    when (homeStyle) {
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 0.82f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 0.86f
+                        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 0.76f
+                    }
+                }
+                // The lower edge must protect row readability, but the transition differs
+                // by home style: Netflix is more decisive, while Glass keeps the artwork airy.
+                val verticalStops = when (homeStyle) {
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> if (fullScreen) {
                         arrayOf(
                             0.0f to Color.Transparent,
                             0.30f to bgColor.copy(alpha = 0.35f),
@@ -429,7 +454,40 @@ internal fun ModernHeroGradientLayer(
                             0.75f to bgColor.copy(alpha = 0.65f),
                             1.0f to bgColor
                         )
-                    },
+                    }
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> if (fullScreen) {
+                        arrayOf(
+                            0.0f to Color.Transparent,
+                            0.24f to bgColor.copy(alpha = 0.42f),
+                            0.54f to bgColor.copy(alpha = 0.82f),
+                            1.0f to bgColor
+                        )
+                    } else {
+                        arrayOf(
+                            0.0f to Color.Transparent,
+                            0.34f to bgColor.copy(alpha = 0.32f),
+                            0.70f to bgColor.copy(alpha = 0.76f),
+                            1.0f to bgColor
+                        )
+                    }
+                    com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> if (fullScreen) {
+                        arrayOf(
+                            0.0f to Color.Transparent,
+                            0.36f to bgColor.copy(alpha = 0.28f),
+                            0.68f to bgColor.copy(alpha = 0.68f),
+                            1.0f to bgColor
+                        )
+                    } else {
+                        arrayOf(
+                            0.0f to Color.Transparent,
+                            0.46f to bgColor.copy(alpha = 0.20f),
+                            0.80f to bgColor.copy(alpha = 0.58f),
+                            1.0f to bgColor
+                        )
+                    }
+                }
+                val verticalGradient = Brush.verticalGradient(
+                    colorStops = verticalStops,
                     startY = bottomStripStartY,
                     endY = size.height
                 )
@@ -467,6 +525,8 @@ internal fun HeroTitleBlock(
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     trailerPlaying: () -> Boolean = { false },
     descriptionAutoScrollEnabled: Boolean = false,
+    onHeroPlay: () -> Unit = {},
+    onHeroDetails: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     // The providers read hero state that is rewritten on every focus move, often with an equal
@@ -515,7 +575,9 @@ internal fun HeroTitleBlock(
             mdbListShowOnHero = mdbListShowOnHero,
             mdbListRatingOrder = mdbListRatingOrder,
             trailerPlaying = trailerPlaying,
-            descriptionAutoScrollEnabled = descriptionAutoScrollEnabled
+            descriptionAutoScrollEnabled = descriptionAutoScrollEnabled,
+            onHeroPlay = onHeroPlay,
+            onHeroDetails = onHeroDetails
         )
     }
 }
@@ -531,14 +593,32 @@ private fun HeroTitleContent(
     mdbListShowOnHero: Boolean = false,
     mdbListRatingOrder: List<String> = com.nuvio.tv.domain.model.MDBListSettings.DEFAULT_RATING_ORDER,
     trailerPlaying: () -> Boolean = { false },
-    descriptionAutoScrollEnabled: Boolean = false
+    descriptionAutoScrollEnabled: Boolean = false,
+    onHeroPlay: () -> Unit = {},
+    onHeroDetails: () -> Unit = {}
 ) {
     val highlighterEnabled = LocalRecompositionHighlighterEnabled.current
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
     val descriptionScale = if (portraitMode) 0.90f else 1f
-    val titleScale = if (portraitMode) 0.92f else 1f
+    val titleScaleTarget = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> if (portraitMode) 0.92f else 1f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> if (portraitMode) 0.92f else 1.04f
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> if (portraitMode) 1f else 1.12f
+    }
+    val titleScale by animateFloatAsState(
+        targetValue = titleScaleTarget,
+        animationSpec = tween(durationMillis = foxFlixHeroTitleTransitionMillis(homeStyle)),
+        label = "foxFlixHeroTitleScale"
+    )
     val metaScale = 1f
     val titleSpacing = NuvioTheme.spacing.sm * titleScale
-    val metaSpacing = NuvioTheme.spacing.sm * metaScale
+    // Keep hero metadata density aligned with the selected home style.
+    // Netflix is compact; Original stays balanced; Glass gives details more room.
+    val metaSpacing = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.sm * metaScale
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xs * metaScale
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.md * metaScale
+    }
     val imdbMetaSpacing = NuvioTheme.spacing.xs * metaScale
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -555,10 +635,16 @@ private fun HeroTitleContent(
         animationSpec = tween(durationMillis = 480),
         label = "heroMetaFade"
     )
-    val scaledTitleStyle = remember(headlineLarge, titleScale) {
+    val heroTitleWeight = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> FontWeight.SemiBold
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> FontWeight.Bold
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> FontWeight.Medium
+    }
+    val scaledTitleStyle = remember(headlineLarge, titleScale, heroTitleWeight) {
         headlineLarge.copy(
             fontSize = headlineLarge.fontSize * titleScale,
-            lineHeight = headlineLarge.lineHeight * titleScale
+            lineHeight = headlineLarge.lineHeight * titleScale,
+            fontWeight = heroTitleWeight
         )
     }
     val scaledDescriptionStyle = remember(bodyMedium, descriptionScale) {
@@ -571,7 +657,14 @@ private fun HeroTitleContent(
     val scoutReason = preview.secondaryHighlightText?.trim()?.takeIf { it.isNotBlank() }
     val hasScoutLine = scoutReason != null
     // One description for the whole block: its many small texts change with every focused title.
+    // Keep the synopsis concise so screen readers reach the next Home control without reading a full plot.
     val heroDescription = remember(preview, context) {
+        val accessibleSynopsis = preview.description
+            ?.trim()
+            ?.takeIf { it.isNotBlank() }
+            ?.let { synopsis ->
+                if (synopsis.length > 240) "${synopsis.take(237).trimEnd()}…" else synopsis
+            }
         listOfNotNull(
             preview.title,
             preview.contentTypeText,
@@ -582,12 +675,15 @@ private fun HeroTitleContent(
             preview.ageRatingText,
             preview.statusText,
             preview.imdbText,
-            preview.description
+            accessibleSynopsis
         ).filter { it.isNotBlank() }.joinToString(", ")
     }
     Column(
         modifier = (if (highlighterEnabled) Modifier.recompositionHighlighter() else Modifier)
-            .clearAndSetSemantics { contentDescription = heroDescription },
+            .semantics {
+                contentDescription = heroDescription
+                heading()
+            },
         verticalArrangement = Arrangement.spacedBy(titleSpacing)
     ) {
         com.nuvio.tv.ui.v2.atmosphere.AtmosphereGreeting(Modifier.graphicsLayer { alpha = metaAlpha })
@@ -840,6 +936,14 @@ private fun HeroTitleContent(
                 modifier = Modifier.weight(1f, fill = false).graphicsLayer { alpha = metaAlpha }
             )
         }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(foxFlixHeroActionSpacingDp(homeStyle).dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HeroActionButton(label = "Afspelen", primary = true, onClick = onHeroPlay)
+            HeroActionButton(label = "Meer info", primary = false, onClick = onHeroDetails)
+        }
     }
 }
 
@@ -924,12 +1028,29 @@ private fun HeroCombinedMetaBadge(
     textStyle: androidx.compose.ui.text.TextStyle,
     contentColor: Color
 ) {
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val badgeRadius = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 6.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 4.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 10.dp
+    }
+    val badgeShape = RoundedCornerShape(badgeRadius)
+    val badgeHorizontalPadding = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.sm
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.md
+    }
+    val badgeVerticalPadding = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.xs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.sm
+    }
     val dividerColor = contentColor.copy(alpha = 0.55f)
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .arcInset(RoundedCornerShape(6.dp), Color.White.copy(alpha = 0.08f))
-            .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
+            .clip(badgeShape)
+            .arcInset(badgeShape, Color.White.copy(alpha = if (homeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS) 0.13f else 0.08f))
+            .padding(horizontal = badgeHorizontalPadding, vertical = badgeVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
     ) {
@@ -963,11 +1084,28 @@ private fun HeroMetaBadge(
     textStyle: androidx.compose.ui.text.TextStyle,
     contentColor: Color
 ) {
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val badgeRadius = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 6.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 4.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 10.dp
+    }
+    val badgeShape = RoundedCornerShape(badgeRadius)
+    val badgeHorizontalPadding = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.sm
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> NuvioTheme.spacing.xs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.md
+    }
+    val badgeVerticalPadding = when (homeStyle) {
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> NuvioTheme.spacing.xs
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 2.dp
+        com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> NuvioTheme.spacing.sm
+    }
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .arcInset(RoundedCornerShape(6.dp), Color.White.copy(alpha = 0.08f))
-            .padding(horizontal = NuvioTheme.spacing.sm, vertical = NuvioTheme.spacing.xs),
+            .clip(badgeShape)
+            .arcInset(badgeShape, Color.White.copy(alpha = if (homeStyle == com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS) 0.13f else 0.08f))
+            .padding(horizontal = badgeHorizontalPadding, vertical = badgeVerticalPadding),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -1029,5 +1167,50 @@ private fun HeroBackdropImages(image: coil3.Image?, keepPrevious: Boolean, modif
             Image(it, null, Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value },
                 contentScale = ContentScale.Crop, alignment = Alignment.TopEnd, colorFilter = grade)
         }
+    }
+}
+
+
+@Composable
+private fun HeroActionButton(
+    label: String,
+    primary: Boolean,
+    onClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val shape = RoundedCornerShape(foxFlixHeroActionCornerRadiusDp(homeStyle).dp)
+    val focusScale by animateFloatAsState(
+        targetValue = foxFlixHeroActionFocusScale(homeStyle, focused),
+        animationSpec = tween(
+            durationMillis = when (homeStyle) {
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.ORIGINAL -> 150
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.NETFLIX -> 120
+                com.nuvio.tv.domain.model.FoxFlixHomeStyle.CINEMATIC_GLASS -> 190
+            }
+        ),
+        label = "hero-action-focus-scale"
+    )
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .onFocusChanged { focused = it.isFocused }
+            .graphicsLayer {
+                scaleX = focusScale
+                scaleY = focusScale
+            }
+            .border(
+                width = foxFlixHeroActionFocusBorderWidthDp(homeStyle, focused).dp,
+                color = if (focused) com.nuvio.tv.ui.v2.components.arcControlLine(com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary) else com.nuvio.tv.ui.v2.components.arcControlLine(com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary.copy(alpha = 0.42f)),
+                shape = shape
+            ),
+        colors = ButtonDefaults.colors(
+            containerColor = if (primary) com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary.copy(alpha = 0.8f) else com.nuvio.tv.ui.theme.NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.8f),
+            contentColor = Color.White,
+            focusedContainerColor = if (primary) com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary else com.nuvio.tv.ui.theme.NuvioTheme.colors.SurfaceVariant.copy(alpha = 0.4f),
+            focusedContentColor = Color.White
+        )
+    ) {
+        Text(text = label, maxLines = 1)
     }
 }

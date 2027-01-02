@@ -2145,6 +2145,7 @@
     <string name="stream_retry">Retry</string>
     <string name="stream_no_streams">No streams found</string>
     <string name="stream_no_streams_hint">Try installing more addons to find streams</string>
+    <string name="stream_autoplay_fallback_message">Automatic playback could not find a usable source. Choose a stream or retry.</string>
     <string name="stream_finding_source">Finding stream source</string>
     <string name="debrid_resolving_stream">Resolving debrid stream</string>
     <string name="debrid_stale_stream">This Debrid result expired. Refreshing streams.</string>
@@ -3237,6 +3238,8 @@
     <string name="collections_import_no_data">No data to import</string>
     <string name="collections_import_invalid_or_empty">Invalid format or empty collections</string>
     <string name="collections_import_file_not_found_downloads">File not found in Downloads.\nExport collections first to create it.</string>
+    <string name="collections_import_file_too_large">This JSON file is too large. Choose a file smaller than 2 MB.</string>
+    <string name="collections_import_failed_save">Could not save the imported collections: %1$s</string>
     <string name="collections_import_failed_read_file">Failed to read file: %1$s</string>
     <string name="collections_cancel">Cancel</string>
     <string name="collections_mode_paste">Paste JSON</string>
@@ -3259,6 +3262,11 @@
     <!-- Collection Editor -->
     <string name="collections_editor_row_title">Row Title</string>
     <string name="collections_editor_save">Save</string>
+    <string name="collections_editor_save_failed">Could not save this collection. Your changes are still here; please try again.</string>
+    <string name="collections_editor_empty_folders">This collection has no folders yet. Add a folder to choose the films or series it should contain.</string>
+    <string name="collections_editor_media_movies">Movies</string>
+    <string name="collections_editor_media_series">Series</string>
+    <string name="collections_editor_media_mixed">Movies &amp; Series</string>
     <string name="collections_editor_unsaved_title">Save changes?</string>
     <string name="collections_editor_unsaved_subtitle">You have unsaved changes to this collection.</string>
     <string name="collections_editor_unsaved_incomplete_title">Unsaved changes</string>
@@ -4873,4 +4881,12 @@
     <string name="player_error_card_proxy_rejected">Your proxy (%1$s) turned down the username or password. Check them in Settings, Advanced, Stream proxy.</string>
     <string name="player_error_card_proxy_mpv_title">MPV can\'t use a SOCKS5 proxy</string>
     <string name="player_error_card_proxy_mpv">Stream proxy is set to SOCKS5, which the MPV player can\'t use, so this source wasn\'t opened. Play it with ExoPlayer, or use an HTTP proxy.</string>
+    <string name="foxflix_home_style_title">Home screen style</string>
+    <string name="foxflix_home_style_subtitle">Choose the look of the FoxFlix home screen.</string>
+    <string name="foxflix_home_style_original">FoxFlix Original</string>
+    <string name="foxflix_home_style_netflix">Netflix Style</string>
+    <string name="foxflix_home_style_cinematic">Pure Cinematic Home Glass</string>
+    <string name="collections_import_file_empty">The selected file is empty. Choose a JSON file containing collections.</string>
+    <string name="collections_import_file_read_failed">The selected file could not be read. Please choose another JSON file.</string>
+    <string name="collections_import_result">Added %1$d collections and %2$d folders. Skipped %3$d duplicate collections and %4$d duplicate folders.</string>
 </resources>

@@ -3742,8 +3742,11 @@ internal fun resolvePreferredAudioLanguages(
             AudioLanguageOption.DEFAULT,
             AudioLanguageOption.DEVICE,
             SUBTITLE_LANGUAGE_FORCED -> null
-            AudioLanguageOption.ORIGINAL -> contentOriginalLanguage?.trim()?.lowercase()?.takeIf { it.isNotBlank() }
-            else -> normalized
+            AudioLanguageOption.ORIGINAL -> contentOriginalLanguage
+                ?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?.let(PlayerSubtitleUtils::normalizeLanguageCode)
+            else -> PlayerSubtitleUtils.normalizeLanguageCode(normalized)
         }
     }
 

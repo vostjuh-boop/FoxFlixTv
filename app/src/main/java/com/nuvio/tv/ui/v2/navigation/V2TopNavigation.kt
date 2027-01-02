@@ -142,18 +142,18 @@ fun V2TopNavigation(
                                 .semantics { selected = isSelected },
                                 shape = ButtonDefaults.shape(TopItemShape),
                                 scale = ButtonDefaults.scale(focusedScale = 1f),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 7.dp),
                                 colors = ButtonDefaults.colors(
                                     containerColor = if (isSelected && artwork == null) accent.copy(alpha = .20f) else Color.Transparent,
                                     focusedContainerColor = if (artwork == null) accent.copy(alpha = .38f) else Color.Transparent,
                                     contentColor = if (isSelected) Color.White else NuvioTheme.colors.TextSecondary,
                                     focusedContentColor = Color.White)) {
                                 when {
-                                    item.icon != null -> androidx.tv.material3.Icon(item.icon, null, Modifier.size(14.dp))
-                                    item.iconRes != null -> androidx.tv.material3.Icon(com.nuvio.tv.ui.util.rememberRawSvgPainter(item.iconRes, 14.dp), null, Modifier.size(14.dp))
+                                    item.icon != null -> androidx.tv.material3.Icon(item.icon, null, Modifier.size(16.dp))
+                                    item.iconRes != null -> androidx.tv.material3.Icon(com.nuvio.tv.ui.util.rememberRawSvgPainter(item.iconRes, 14.dp), null, Modifier.size(16.dp))
                                 }
                                 Spacer(Modifier.width(7.dp))
-                                Text(item.label, style = androidx.tv.material3.MaterialTheme.typography.labelMedium)
+                                Text(item.label, style = androidx.tv.material3.MaterialTheme.typography.titleSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold))
                             }
                         }
                     }

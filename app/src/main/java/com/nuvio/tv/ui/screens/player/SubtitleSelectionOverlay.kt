@@ -94,6 +94,7 @@ import com.nuvio.tv.domain.model.Subtitle
 import com.nuvio.tv.ui.components.LoadingIndicator
 import com.nuvio.tv.ui.screens.detail.requestFocusAfterFrames
 
+// Build 127: source headings keep embedded and add-on subtitle groups visually distinct.
 private const val SubtitleOffLanguageKey = "__off__"
 private const val SubtitleUnknownLanguageKey = "__unknown__"
 private const val SubtitleFocusTag = "SubtitleFocus"
@@ -243,6 +244,12 @@ internal fun SubtitleSelectionOverlay(
     BackHandler(enabled = visible && secondPickerOpen) { if (secondFiles != null) secondFilesOf = null else secondPickerOpen = false }
     BackHandler(enabled = visible && sourcePickerOpen) { closeSourcePicker() }
     var currentSelectedOptionId by remember(visible) { mutableStateOf(sessionSelectedOptionId) }
+    var lastFocusedSubtitleOptionIds by remember(visible) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    // Preserve the order of options already shown while add-on results arrive progressively.
+    var optionOrderByLanguage by remember(visible) { mutableStateOf<Map<String, List<String>>>(emptyMap()) }
+    // Once the user has focused a subtitle in this language, asynchronous add-on updates must not steal focus.
+    var userFocusedSubtitleLanguageKey by remember(visible) { mutableStateOf<String?>(null) }
+    var lastUsedSubtitleSourceKey by remember(visible) { mutableStateOf<String?>(null) }
     // null = the language list is showing; otherwise the subtitles of that language.
     var shownLanguageKey by remember(visible) {
         mutableStateOf(openLanguageKey.takeUnless { it == SubtitleOffLanguageKey })
@@ -250,19 +257,50 @@ internal fun SubtitleSelectionOverlay(
     // The language row that takes focus when the language list comes up.
     var languageFocusKey by remember(visible) { mutableStateOf(shownLanguageKey) }
     val shownLanguage = languageItems.firstOrNull { it.key == shownLanguageKey }
-    val shownOptions = shownLanguage?.let { optionsByLanguage[it.key] }.orEmpty()
+    val rawShownOptions = shownLanguage?.let { optionsByLanguage[it.key] }.orEmpty()
+    // Keep options from the last-used source together at the top without changing
+    // the relative order within either source group.
+    LaunchedEffect(shownLanguage?.key, rawShownOptions.map { it.id }) {
+        val languageKey = shownLanguage?.key ?: return@LaunchedEffect
+        val incomingIds = rawShownOptions.map { it.id }
+        optionOrderByLanguage = optionOrderByLanguage + (
+            languageKey to stableSubtitleOptionIds(optionOrderByLanguage[languageKey].orEmpty(), incomingIds)
+        )
+    }
+    val shownOptions = remember(rawShownOptions, lastUsedSubtitleSourceKey, optionOrderByLanguage) {
+        val stableOrder = optionOrderByLanguage[shownLanguage?.key].orEmpty()
+        val stableRank = stableOrder.withIndex().associate { it.value to it.index }
+        rawShownOptions.sortedWith(
+            compareBy<SubtitleOptionRailItem> {
+                if (lastUsedSubtitleSourceKey != null &&
+                    subtitleSourceGroupKey(it.kind.name, it.sourceLabel, builtInLabel) == lastUsedSubtitleSourceKey
+                ) 0 else 1
+            }.thenBy { stableRank[it.id] ?: Int.MAX_VALUE }
+        )
+    }
     BackHandler(enabled = visible && !editorOpen && !syncPageOpen && shownLanguage != null && languageItems.size > 1) {
-        languageFocusKey = shownLanguageKey
+        languageFocusKey = preferredSubtitleFocusLanguageKey(
+            languageKeys = languageItems.map { it.key },
+            lastFocusedKey = shownLanguageKey,
+            selectedKey = selectedSubtitleLanguageKey(
+                internalTracks = sessionInternalTracks,
+                selectedInternalIndex = selectedInternalIndex,
+                selectedAddonSubtitle = selectedAddonSubtitle
+            ).takeUnless { it == SubtitleOffLanguageKey }
+        )
+        userFocusedSubtitleLanguageKey = null
         shownLanguageKey = null
     }
     fun select(item: SubtitleOptionRailItem) {
         when (item.kind) {
             SubtitleOptionKind.INTERNAL -> item.internalTrackIndex?.let { trackIndex ->
                 currentSelectedOptionId = item.id
+                lastUsedSubtitleSourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel, builtInLabel)
                 onInternalTrackSelected(trackIndex)
             }
             SubtitleOptionKind.ADDON -> item.addonSubtitle?.let { subtitle ->
                 currentSelectedOptionId = item.id
+                lastUsedSubtitleSourceKey = subtitleSourceGroupKey(item.kind.name, item.sourceLabel, builtInLabel)
                 onAddonSubtitleSelected(subtitle)
             }
         }
@@ -327,15 +365,31 @@ internal fun SubtitleSelectionOverlay(
     }
     val listFocusRequester = remember { FocusRequester() }
     // Row 0 is "None" on the language list and "Languages" on a language's list.
-    val focusOptionId = shownOptions.firstOrNull { it.id == currentSelectedOptionId }?.id
-        ?: shownOptions.firstOrNull()?.id
+    val rememberedOptionId = rememberedSubtitleFocusOptionId(shownLanguageKey, lastFocusedSubtitleOptionIds)
+    val focusOptionId = preferredSubtitleFocusOptionId(
+        optionIds = shownOptions.map { it.id },
+        lastFocusedId = rememberedOptionId,
+        selectedId = currentSelectedOptionId
+    )
     val listState = remember(visible, shownLanguage?.key) {
-        val index = if (shownLanguage == null) {
-            languageItems.indexOfFirst { it.key == languageFocusKey } + 1
+        val initialIndex = if (shownLanguage == null) {
+            languageItems.indexOfFirst { it.key == preferredSubtitleFocusLanguageKey(
+                languageKeys = languageItems.map { language -> language.key },
+                lastFocusedKey = languageFocusKey,
+                selectedKey = openLanguageKey.takeUnless { it == SubtitleOffLanguageKey }
+            ) } + 1
         } else {
-            shownOptions.indexOfFirst { it.id == focusOptionId } + 1
+            val sourceGroupKeys = shownOptions.map { option ->
+                subtitleSourceGroupKey(option.kind.name, option.sourceLabel, builtInLabel)
+            }
+            subtitleOptionListIndex(
+                optionIds = shownOptions.map { it.id },
+                sourceGroupKeys = sourceGroupKeys,
+                targetId = focusOptionId,
+                syncRowAfterId = currentSelectedOptionId.takeIf { showSyncRow }
+            ) ?: 1
         }
-        LazyListState(firstVisibleItemIndex = (index - 1).coerceAtLeast(0))
+        LazyListState(firstVisibleItemIndex = (initialIndex - 1).coerceAtLeast(0))
     }
     val styleListState = remember(visible) { LazyListState() }
     val styleRequesters = rememberStyleFocusRequesters()
@@ -362,11 +416,42 @@ internal fun SubtitleSelectionOverlay(
         if (!back || runCatching { sourceRowFocus.requestFocus() }.isFailure) runCatching { listFocusRequester.requestFocus() }
     }
 
-    LaunchedEffect(visible, editorOpen) {
+    LaunchedEffect(
+        visible,
+        editorOpen,
+        shownLanguage?.key,
+        focusOptionId,
+        shownOptions,
+        currentSelectedOptionId,
+        showSyncRow
+    ) {
         if (!visible) return@LaunchedEffect
         kotlinx.coroutines.delay(120)
         if (!editorOpen) {
-            runCatching { listFocusRequester.requestFocus() }
+            if (shownLanguage != null && focusOptionId != null) {
+                val optionIds = shownOptions.map { it.id }
+                val sourceGroupKeys = shownOptions.map { option ->
+                    subtitleSourceGroupKey(option.kind.name, option.sourceLabel, builtInLabel)
+                }
+                val targetIndex = subtitleOptionListIndex(
+                    optionIds = optionIds,
+                    sourceGroupKeys = sourceGroupKeys,
+                    targetId = focusOptionId,
+                    syncRowAfterId = currentSelectedOptionId.takeIf { showSyncRow }
+                )
+                val visibleItems = listState.layoutInfo.visibleItemsInfo
+                val firstVisibleIndex = visibleItems.firstOrNull()?.index ?: -1
+                val lastVisibleIndex = visibleItems.lastOrNull()?.index ?: -1
+                if (
+                    targetIndex != null &&
+                    (firstVisibleIndex < 0 || subtitleListNeedsScroll(targetIndex, firstVisibleIndex, lastVisibleIndex))
+                ) {
+                    runCatching { listState.animateScrollToItem(targetIndex) }
+                }
+            }
+            if (shouldRequestSubtitleListFocus(shownLanguage?.key, userFocusedSubtitleLanguageKey)) {
+                runCatching { listFocusRequester.requestFocus() }
+            }
         } else {
             runCatching { styleRequesters[StyleFocusKey.FontSizeDecrease]?.requestFocus() }
         }
@@ -634,6 +719,11 @@ internal fun SubtitleSelectionOverlay(
                             }
                             if (showTranslateRow && language.key == translateUnder) translateRow()
                         }
+                        if (sessionIsLoadingAddons && languageItems.isNotEmpty()) {
+                            item(key = "subtitle_loading_more_languages") {
+                                OverlayLoadingCard(text = stringResource(R.string.subtitle_loading_addon))
+                            }
+                        }
                         if (languageItems.isEmpty() && !sessionIsLoadingAddons) {
                             item(key = "subtitle_none_found") {
                                 OverlayEmptyCard(text = stringResource(R.string.subtitle_no_subtitles_found))
@@ -652,37 +742,61 @@ internal fun SubtitleSelectionOverlay(
                                 focusRequester = if (focusOptionId == null) listFocusRequester else null
                             )
                         }
-                        shownOptions.forEach { option ->
-                            item(key = option.id) {
-                                val item = option
-                                // The language is the heading; keep the track's own name only when it adds something.
-                                val variant = item.title.takeIf { title ->
+                        shownOptions.forEachIndexed { index, option ->
+                            val optionItem = option
+                            val sourceKey = subtitleSourceGroupKey(optionItem.kind.name, optionItem.sourceLabel, builtInLabel)
+                            val previousSourceKey = shownOptions.getOrNull(index - 1)?.let { previous ->
+                                subtitleSourceGroupKey(previous.kind.name, previous.sourceLabel, builtInLabel)
+                            }
+                            if (subtitleSourceHeaderVisible(previousSourceKey, sourceKey)) {
+                                val sourceIsActive = !mainTranslating && shownOptions.any { candidate ->
+                                    candidate.id == currentSelectedOptionId &&
+                                        subtitleSourceGroupKey(candidate.kind.name, candidate.sourceLabel, builtInLabel) == sourceKey
+                                }
+                                item(key = "subtitle_source_header:$sourceKey") {
+                                    PanelEyebrow(text = subtitleSourceHeaderLabel(optionItem.sourceLabel, sourceIsActive))
+                                }
+                            }
+                            item(key = optionItem.id) {
+                                // The language heading already identifies the language; the source is shown once per group.
+                                val variant = optionItem.title.takeIf { title ->
                                     title.isNotBlank() &&
                                         !title.equals(shownLanguage.label, ignoreCase = true) &&
                                         !title.equals(shownLanguage.key, ignoreCase = true)
                                 }
-                                val title = if (variant != null) "$variant - ${item.sourceLabel}" else item.sourceLabel
+                                val title = variant ?: shownLanguage.label
                                 val meta = subtitleRowSecondLine(
-                                    exactLabel = exactMatchLabel.takeIf { item.fileMatch },
-                                    meta = subtitleRowMeta(item.meta, title)
+                                    exactLabel = exactMatchLabel.takeIf { optionItem.fileMatch },
+                                    meta = subtitleRowMeta(optionItem.meta, title)
                                 )
                                 PlayerPanelRow(
                                     title = title,
                                     subtitle = meta,
-                                    titleMaxLines = if (meta == null) 3 else 2,
-                                    selected = !mainTranslating && item.id == currentSelectedOptionId,
-                                    onClick = { select(item) },
+                                    titleMaxLines = 2,
+                                    subtitleMaxLines = 2,
+                                    selected = !mainTranslating && optionItem.id == currentSelectedOptionId,
+                                    titleEnd = activeTrackStatusLabel(!mainTranslating && optionItem.id == currentSelectedOptionId),
+                                    onClick = { select(optionItem) },
+                                    onFocused = {
+                                        lastFocusedSubtitleOptionIds = lastFocusedSubtitleOptionIds + (shownLanguage.key to optionItem.id)
+                                        userFocusedSubtitleLanguageKey = shownLanguage.key
+                                    },
                                     onLongClick = {
-                                        if (item.id == currentSelectedOptionId) {
+                                        if (optionItem.id == currentSelectedOptionId) {
                                             currentSelectedOptionId = null
                                             onDisableSubtitles()
                                         }
                                     },
-                                    focusRequester = if (item.id == focusOptionId) listFocusRequester else null,
-                                    modifier = Modifier.panelRadioSemantics(item.id == currentSelectedOptionId)
+                                    focusRequester = if (optionItem.id == focusOptionId) listFocusRequester else null,
+                                    modifier = Modifier.panelRadioSemantics(optionItem.id == currentSelectedOptionId)
                                 )
                             }
                             if (showSyncRow && option.id == currentSelectedOptionId) syncRow("subtitle_sync")
+                        }
+                        if (sessionIsLoadingAddons && shownOptions.isNotEmpty()) {
+                            item(key = "subtitle_loading_more_options") {
+                                OverlayLoadingCard(text = stringResource(R.string.subtitle_loading_addon))
+                            }
                         }
                     }
                 }
@@ -1619,6 +1733,35 @@ private fun preferredOverlayLanguageOrder(
     ).distinct()
 }
 
+/** Stable grouping key used to bring the last-used subtitle source to the top. */
+// Build 126 compile-fix: pass the localized built-in source label to grouping.
+internal fun subtitleSourceGroupKey(kind: String, sourceLabel: String, builtInLabel: String): String =
+    if (kind == "INTERNAL" || sourceLabel == builtInLabel) "embedded" else sourceLabel
+
+/** Show a source heading only when a new contiguous source group begins. */
+internal fun subtitleSourceHeaderVisible(previousSourceKey: String?, currentSourceKey: String): Boolean =
+    previousSourceKey != currentSourceKey
+
+/** Mark the source group that currently contains the active subtitle track. */
+internal fun subtitleSourceHeaderLabel(sourceLabel: String, hasActiveOption: Boolean): String =
+    if (hasActiveOption) "$sourceLabel · ACTIEF" else sourceLabel
+
+/** Keep stream-provided tracks distinct from subtitles fetched from an add-on. */
+// Build 125: source labels are explicit for Android TV readability.
+internal fun subtitleSourceLabel(
+    isStreamProvided: Boolean,
+    addonName: String,
+    builtInLabel: String
+): String {
+    if (isStreamProvided) return builtInLabel
+    val name = addonName.trim()
+    return if (name.isBlank() || name.equals("Plugin", ignoreCase = true)) {
+        "Add-on"
+    } else {
+        "Add-on · $name"
+    }
+}
+
 /** The second line of a subtitle row, left out when it only repeats what the title already says. */
 internal fun subtitleRowMeta(meta: String?, title: String): String? {
     fun squash(text: String) = text.trim().replace(Regex("\\s+"), " ").lowercase()
@@ -1627,7 +1770,12 @@ internal fun subtitleRowMeta(meta: String?, title: String): String? {
 }
 
 internal fun subtitleRowSecondLine(exactLabel: String?, meta: String?): String? =
-    listOfNotNull(exactLabel, meta).joinToString(" \u00b7 ").ifBlank { null }
+    listOfNotNull(exactLabel, meta)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .joinToString(" \u00b7 ")
+        .ifBlank { null }
 
 /** Subtitles made for this exact file first, then the installed add-on order, then the order the add-ons sent. */
 internal fun subtitleOptionOrder(addonOrder: Map<String, Int>): Comparator<IndexedValue<Subtitle>> =
@@ -1659,7 +1807,11 @@ private fun buildSubtitleOptionRailItems(
             } else {
                 Subtitle.languageCodeToName(PlayerSubtitleUtils.normalizeLanguageCode(subtitle.lang))
             },
-            sourceLabel = if (subtitle.isStreamProvided) builtInLabel else subtitle.addonName,
+            sourceLabel = subtitleSourceLabel(
+                isStreamProvided = subtitle.isStreamProvided,
+                addonName = subtitle.addonName,
+                builtInLabel = builtInLabel
+            ),
             meta = subtitle.id.takeIf { it.isNotBlank() && it != subtitle.lang && it != subtitle.url },
             isSelected = optionId == selectedOptionId,
             addonSubtitle = subtitle,

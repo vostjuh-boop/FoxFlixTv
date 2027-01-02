@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.screens.collection
 
 import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.components.foxFlixScreenHorizontalInset
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -262,10 +263,11 @@ fun FolderDetailScreen(
 
 @Composable
 private fun FolderHeader(folder: com.nuvio.tv.domain.model.CollectionFolder) {
+    val horizontalInset = foxFlixScreenHorizontalInset()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.sm),
+            .padding(horizontal = horizontalInset, vertical = NuvioTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
     ) {
@@ -318,6 +320,7 @@ private fun TabbedGridContent(
     onItemLongPress: (MetaPreview, String) -> Unit = { _, _ -> },
     scoutAction: (@Composable () -> Unit)? = null
 ) {
+    val horizontalInset = foxFlixScreenHorizontalInset()
     val tabFocusRequesters = remember(uiState.tabs.size) { uiState.tabs.indices.map { FocusRequester() } }
     var gridHasFocus by remember { mutableStateOf(false) }
     var gridScrollToTopTrigger by remember { mutableIntStateOf(0) }
@@ -330,7 +333,7 @@ private fun TabbedGridContent(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.sm),
+            .padding(start = horizontalInset, end = horizontalInset, top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
     ) {
@@ -538,8 +541,8 @@ private fun TabbedGridContent(
                     }
                     .dpadRepeatThrottle(),
                 contentPadding = PaddingValues(
-                    start = NuvioTheme.spacing.xxxl,
-                    end = NuvioTheme.spacing.xxxl,
+                    start = horizontalInset,
+                    end = horizontalInset,
                     top = NuvioTheme.spacing.lg,
                     bottom = NuvioTheme.spacing.xxxl
                 ),

@@ -282,6 +282,13 @@ fun CollectionEditorScreen(
                         Text(stringResource(R.string.collections_editor_save))
                     }
                 }
+                if (uiState.saveFailed) {
+                    Text(
+                        text = stringResource(R.string.collections_editor_save_failed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NuvioTheme.colors.Error
+                    )
+                }
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.lg))
 
                 Text(
@@ -555,6 +562,14 @@ fun CollectionEditorScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
+                if (uiState.folders.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.collections_editor_empty_folders),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = NuvioTheme.colors.TextSecondary
+                    )
+                    Spacer(modifier = Modifier.height(NuvioTheme.spacing.sm))
+                }
             }
         },
         footer = {
@@ -782,8 +797,18 @@ private fun FolderListItem(
                         com.nuvio.tv.domain.model.PosterShape.SQUARE -> R.string.collections_editor_shape_square
                     }
                 )
+                val mediaKindLabel = when (collectionFolderMediaKind(folder.sources)) {
+                    CollectionFolderMediaKind.MOVIES -> stringResource(R.string.collections_editor_media_movies)
+                    CollectionFolderMediaKind.SERIES -> stringResource(R.string.collections_editor_media_series)
+                    CollectionFolderMediaKind.MIXED -> stringResource(R.string.collections_editor_media_mixed)
+                    CollectionFolderMediaKind.UNKNOWN -> null
+                }
                 Text(
-                    text = "$shapeLabel - ${stringResource(R.string.collections_editor_source_count, folder.sources.size)}",
+                    text = listOfNotNull(
+                        shapeLabel,
+                        stringResource(R.string.collections_editor_source_count, folder.sources.size),
+                        mediaKindLabel
+                    ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = NuvioTheme.colors.TextTertiary
                 )

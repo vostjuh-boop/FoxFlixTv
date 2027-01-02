@@ -18,6 +18,8 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Box
@@ -54,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -85,6 +88,7 @@ import coil3.imageLoader
 import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import androidx.compose.ui.platform.LocalContext
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import com.nuvio.tv.domain.model.ContinueWatchingCardStyle
 import com.nuvio.tv.domain.model.FocusedPosterTrailerPlaybackTarget
 import com.nuvio.tv.domain.model.MetaPreview
@@ -166,6 +170,9 @@ fun ModernHomeContent(
     trailerPreviewUrls: Map<String, String> = emptyMap(),
     trailerPreviewAudioUrls: Map<String, String> = emptyMap(),
     onNavigateToDetail: (String, String, String) -> Unit,
+    onPlayCatalogItem: (String, String, String) -> Unit = { itemId, itemType, addonBaseUrl ->
+        onNavigateToDetail(itemId, itemType, addonBaseUrl)
+    },
     onContinueWatchingClick: (ContinueWatchingItem) -> Unit,
     onContinueWatchingDetails: (ContinueWatchingItem) -> Unit = { item ->
         onNavigateToDetail(item.contentId(), item.contentType(), "")
@@ -202,12 +209,23 @@ fun ModernHomeContent(
     val isSidebarExpanded = remember(sidebarExpanded) { derivedStateOf { sidebarExpanded } }
     val latestSidebarExpanded = rememberUpdatedState(sidebarExpanded)
     val lifecycleOwner by rememberUpdatedState(LocalLifecycleOwner.current)
-    val useLandscapePosters = uiState.modernLandscapePostersEnabled
     val v2Appearance = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current
+    val foxFlixHomeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
+    val homeStylePresentation = foxFlixHomeStylePresentation(foxFlixHomeStyle)
+    // Each FoxFlix style uses the same live catalog/focus pipeline, with a deliberate
+    // presentation: Original respects the existing card preference, Netflix uses portrait
+    // posters, and Cinematic Glass uses landscape artwork with a full-screen hero.
+    val useLandscapePosters = foxFlixHomeStyleUsesLandscapePosters(
+        style = foxFlixHomeStyle,
+        originalLandscapePostersEnabled = uiState.modernLandscapePostersEnabled
+    )
     val isV2 = v2Appearance != null
     val alwaysShowLandscapeClearlogo = uiState.alwaysShowLandscapeClearlogo
     val addonLandscapeBackdropLogo = uiState.addonLandscapeBackdropLogo
-    val fullScreenBackdrop = uiState.modernHeroFullScreenBackdropEnabled
+    val fullScreenBackdrop = foxFlixHomeStyleUsesFullScreenBackdrop(
+        style = foxFlixHomeStyle,
+        originalFullScreenBackdropEnabled = uiState.modernHeroFullScreenBackdropEnabled
+    )
     val artworkAccent = com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent.current
     val trailerPlaybackTarget = uiState.focusedPosterBackdropTrailerPlaybackTarget
     val effectiveAutoplayEnabled =
@@ -275,10 +293,17 @@ fun ModernHomeContent(
     // DPAD_DOWN/UP press never composes the incoming row's cards on the press
     // frame (that first composition costs a ~150 ms vertical hitch).
     // Symmetric to match the symmetric poster prewarm in ModernHomeRowsList.
+    val initialVerticalScroll = remember(focusState.verticalScrollIndex, focusState.verticalScrollOffset, carouselRows.list.size) {
+        homeInitialScrollPosition(
+            savedIndex = focusState.verticalScrollIndex,
+            savedOffset = focusState.verticalScrollOffset,
+            rowCount = carouselRows.list.size
+        )
+    }
     val verticalRowListState = rememberLazyListState(
         cacheWindow = MODERN_HOME_ROWS_CACHE_WINDOW,
-        initialFirstVisibleItemIndex = focusState.verticalScrollIndex,
-        initialFirstVisibleItemScrollOffset = focusState.verticalScrollOffset
+        initialFirstVisibleItemIndex = initialVerticalScroll.index,
+        initialFirstVisibleItemScrollOffset = initialVerticalScroll.offset
     )
     val isVerticalRowsScrollingState = remember(verticalRowListState) {
         derivedStateOf { verticalRowListState.isScrollInProgress }
@@ -759,11 +784,42 @@ fun ModernHomeContent(
     }
 
     val uiScale = LocalUiScaleDecision.current
-    val portraitBaseWidth = uiScale.posterSizeDp(uiState.posterCardWidthDp).dp
-    val portraitBaseHeight = uiScale.posterSizeDp(uiState.posterCardHeightDp).dp
-    val portraitModernPosterScale = 1.08f
-    val landscapeModernPosterScale = 1.34f
-    val portraitCatalogCardWidth = portraitBaseWidth * 0.84f * portraitModernPosterScale
+    val cardViewportWidthDp = with(LocalDensity.current) {
+        LocalContext.current.resources.displayMetrics.widthPixels.toDp().value
+    }
+    val cardLayoutMetrics = foxFlixHomeCardLayoutMetrics(foxFlixHomeStyle, cardViewportWidthDp)
+    val cardViewportScale by animateFloatAsState(
+        targetValue = cardLayoutMetrics.viewportScale,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixCardViewportScale"
+    )
+    val portraitBaseWidth = uiScale.posterSizeDp(uiState.posterCardWidthDp).dp * cardViewportScale
+    val portraitBaseHeight = uiScale.posterSizeDp(uiState.posterCardHeightDp).dp * cardViewportScale
+    // Give each selectable home style a visibly different card rhythm while
+    // retaining the user's base poster-size setting and the shared live row pipeline.
+    // Animate the measurable layout tokens so switching a FoxFlix style feels
+    // deliberate on TV instead of snapping poster sizes and spacing mid-navigation.
+    val portraitModernPosterScale by animateFloatAsState(
+        targetValue = homeStylePresentation.portraitPosterScale,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixPortraitPosterScale"
+    )
+    val landscapeModernPosterScale by animateFloatAsState(
+        targetValue = homeStylePresentation.landscapePosterScale,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixLandscapePosterScale"
+    )
+    val portraitCardWidthFactor by animateFloatAsState(
+        targetValue = homeStylePresentation.portraitWidthFactor,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixPortraitCardWidth"
+    )
+    val landscapeCardWidthFactor by animateFloatAsState(
+        targetValue = homeStylePresentation.landscapeWidthFactor,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixLandscapeCardWidth"
+    )
+    val portraitCatalogCardWidth = portraitBaseWidth * portraitCardWidthFactor * portraitModernPosterScale
     val drawnDensity = LocalDensity.current
     val drawnPosterPx = with(drawnDensity) { portraitCatalogCardWidth.roundToPx() }
     val drawnLogoPx = with(drawnDensity) { 220.dp.roundToPx() }
@@ -771,22 +827,36 @@ fun ModernHomeContent(
     LaunchedEffect(drawnPosterPx, drawnLogoPx, drawnScreenPx) {
         DrawnArtworkWidths.report(drawnPosterPx, drawnLogoPx, drawnScreenPx)
     }
-    val portraitCatalogCardHeight = portraitBaseHeight * 0.84f * portraitModernPosterScale
-    val landscapeCatalogCardWidth = portraitBaseWidth * 1.24f * landscapeModernPosterScale
-    val landscapeCatalogCardHeight = landscapeCatalogCardWidth / 1.77f
+    val portraitCardHeightFactor by animateFloatAsState(
+        targetValue = homeStylePresentation.portraitHeightFactor,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixPortraitCardHeight"
+    )
+    val portraitCatalogCardHeight = portraitBaseHeight * portraitCardHeightFactor * portraitModernPosterScale
+    val landscapeCatalogCardWidth = portraitBaseWidth * landscapeCardWidthFactor * landscapeModernPosterScale
+    val landscapeCatalogCardHeight = landscapeCatalogCardWidth / cardLayoutMetrics.landscapeAspectRatio
     // Poster style reuses the portrait catalog dimensions so its artwork matches the catalogs below it.
     val continueWatchingStyle = uiState.continueWatchingCardStyle
-    val continueWatchingScale = 1.34f
+    val continueWatchingScale by animateFloatAsState(
+        targetValue = homeStylePresentation.continueWatchingScale,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixContinueWatchingScale"
+    )
+    val continueWatchingWideWidthFactor by animateFloatAsState(
+        targetValue = homeStylePresentation.continueWatchingWideWidthFactor,
+        animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+        label = "foxFlixContinueWatchingWidth"
+    )
     val continueWatchingCardWidth = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardWidth
         // Wide still scales with the poster width setting so it matches the rest of the row.
-        ContinueWatchingCardStyle.WIDE -> portraitBaseWidth * 2.1f
+        ContinueWatchingCardStyle.WIDE -> portraitBaseWidth * continueWatchingWideWidthFactor
         ContinueWatchingCardStyle.CARD -> portraitBaseWidth * 1.24f * continueWatchingScale
     }
     val continueWatchingCardHeight = when (continueWatchingStyle) {
         ContinueWatchingCardStyle.POSTER -> portraitCatalogCardHeight
         ContinueWatchingCardStyle.WIDE -> continueWatchingCardWidth * WIDE_CARD_HEIGHT_RATIO
-        ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / 1.77f
+        ContinueWatchingCardStyle.CARD -> continueWatchingCardWidth / cardLayoutMetrics.landscapeAspectRatio
     }
 
     // Frame rule: derive the height budget from real window pixels through
@@ -797,7 +867,22 @@ fun ModernHomeContent(
         LocalContext.current.resources.displayMetrics.heightPixels.toDp()
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(NuvioTheme.colors.Background)) {
+    val backdropStyle = homeStylePresentation
+    val foxFlixBackdropOverlay = Brush.linearGradient(
+        colors = listOf(
+            backdropStyle.backdropStartTint.copy(alpha = backdropStyle.backdropTintAlpha),
+            Color.Transparent,
+            backdropStyle.backdropEndTint.copy(alpha = backdropStyle.backdropTintAlpha * 0.72f)
+        )
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(NuvioTheme.colors.Background)
+            .then(
+                foxFlixBackdropOverlay?.let { Modifier.background(it) } ?: Modifier
+            )
+    ) {
             val posterCardCornerRadius = remember(uiState.posterCardCornerRadiusDp) { uiState.posterCardCornerRadiusDp.dp }
             val rowHorizontalPadding = if (isV2) 24.dp else 52.dp
 
@@ -1029,7 +1114,15 @@ fun ModernHomeContent(
                 }
             }
             val localDensity = LocalDensity.current
-            val rowsViewportHeightFraction = if (useLandscapePosters) 0.49f else 0.52f
+            // Keep the hero and content rails balanced as one scene on compact and
+            // wide TV panels, while preserving each FoxFlix style's visual identity.
+            val viewportWidthDp = cardViewportWidthDp
+            val sceneMetrics = foxFlixHomeSceneMetrics(
+                style = foxFlixHomeStyle,
+                viewportWidthDp = viewportWidthDp,
+                useLandscapePosters = useLandscapePosters
+            )
+            val rowsViewportHeightFraction = sceneMetrics.rowsViewportFraction
             val tallestRowCardHeight = maxOf(
                 if (useLandscapePosters) landscapeCatalogCardHeight else portraitCatalogCardHeight,
                 continueWatchingCardHeight
@@ -1110,7 +1203,7 @@ fun ModernHomeContent(
             // hero video) is playing in fullscreen — not just catalog trailers.
             val trailerContentAlphaState = animateFloatAsState(
                 targetValue = if (trailerPlaybackTarget != FocusedPosterTrailerPlaybackTarget.FEATHERED_WINDOW && fullScreenBackdropUpdated && (shouldPlayCatalogHeroTrailerUpdated || shouldPlayCollectionHeroVideoUpdated) && heroTrailerFirstFrameRenderedUpdated) 0f else 1f,
-                animationSpec = tween(durationMillis = 480),
+                animationSpec = tween(durationMillis = homeStylePresentation.heroContentFadeDurationMillis),
                 label = "trailerContentFade"
             )
 
@@ -1122,16 +1215,53 @@ fun ModernHomeContent(
             val foregroundModifier = remember(sidebarPageLayout, heroLayoutDirection) {
                 Modifier.sidebarPageContent(sidebarPageLayout, heroLayoutDirection)
             }
-            val heroMetadataModifier = remember(rowHorizontalPadding, rowsViewportHeight, screenHeight, foregroundModifier) {
+            // Keep the hero copy visually connected to the first content rail,
+            // while giving each selectable home style its own breathing room.
+            val heroToRowsGap by animateFloatAsState(
+                targetValue = sceneMetrics.heroToRowsGapDp,
+                animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+                label = "foxFlixHeroRowsSpacing"
+            )
+            // Give each home style a distinct hero-copy silhouette and animate its
+            // width so the title and synopsis settle smoothly after a style change.
+            val heroTextWidthFraction by animateFloatAsState(
+                targetValue = sceneMetrics.heroCopyWidthFraction,
+                animationSpec = tween(durationMillis = homeStylePresentation.layoutTransitionDurationMillis),
+                label = "foxFlixHeroTextWidth"
+            )
+            val heroMetadataModifier = remember(
+                rowHorizontalPadding,
+                rowsViewportHeight,
+                screenHeight,
+                foregroundModifier,
+                heroToRowsGap.dp,
+                heroTextWidthFraction
+            ) {
                 foregroundModifier
                     .align(Alignment.BottomStart)
                     .padding(
                         start = rowHorizontalPadding,
                         end = NuvioTheme.spacing.xxxl,
-                        bottom = NuvioTheme.spacing.none + rowsViewportHeight + NuvioTheme.spacing.lg
+                        bottom = rowsViewportHeight + heroToRowsGap.dp
                     )
                     .heightIn(max = modernHeroTextMaxHeight(screenHeight, rowsViewportHeight))
-                    .fillMaxWidth(MODERN_HERO_TEXT_WIDTH_FRACTION)
+                    .fillMaxWidth(heroTextWidthFraction)
+                    .then(
+                        if (homeStylePresentation.heroGlassPanel) {
+                            Modifier
+                                .clip(RoundedCornerShape(foxFlixHeroGlassCornerRadiusDp(foxFlixHomeStyle).dp))
+                                .background(homeStylePresentation.heroGlassPanelColor)
+                                .border(
+                                    1.dp,
+                                    homeStylePresentation.heroGlassBorderColor,
+                                    RoundedCornerShape(foxFlixHeroGlassCornerRadiusDp(foxFlixHomeStyle).dp)
+                                )
+                                .padding(
+                                    horizontal = foxFlixHeroGlassHorizontalPaddingDp(foxFlixHomeStyle).dp,
+                                    vertical = foxFlixHeroGlassVerticalPaddingDp(foxFlixHomeStyle).dp
+                                )
+                        } else Modifier
+                    )
             }
 
             val appContext = LocalContext.current.applicationContext
@@ -1169,6 +1299,26 @@ fun ModernHomeContent(
                 trailerShowing = heroTrailerShowing,
                 descriptionMaxLines = heroDescriptionMaxLines,
                 descriptionAutoScrollEnabled = uiState.heroDescriptionAutoScrollEnabled,
+                onHeroPlay = {
+                    when (val payload = settledCarouselItemState.value?.payload) {
+                        is ModernPayload.Catalog -> if (!payload.itemId.startsWith("__placeholder_")) {
+                            onPlayCatalogItem(payload.itemId, payload.itemType, payload.addonBaseUrl)
+                        }
+                        is ModernPayload.ContinueWatching -> onContinueWatchingClick(payload.item)
+                        is ModernPayload.CollectionFolder -> onNavigateToFolderDetail(payload.collectionId, payload.folderId)
+                        null -> Unit
+                    }
+                },
+                onHeroDetails = {
+                    when (val payload = settledCarouselItemState.value?.payload) {
+                        is ModernPayload.Catalog -> if (!payload.itemId.startsWith("__placeholder_")) {
+                            onNavigateToDetail(payload.itemId, payload.itemType, payload.addonBaseUrl)
+                        }
+                        is ModernPayload.ContinueWatching -> onContinueWatchingDetails(payload.item)
+                        is ModernPayload.CollectionFolder -> onNavigateToFolderDetail(payload.collectionId, payload.folderId)
+                        null -> Unit
+                    }
+                },
                 titleModifier = heroMetadataModifier
             )
 
@@ -1408,6 +1558,8 @@ private fun ModernHomeHero(
     mediaModifier: Modifier,
     onTrailerEnded: () -> Unit,
     onFirstFrameRendered: () -> Unit,
+    onHeroPlay: () -> Unit,
+    onHeroDetails: () -> Unit,
     portraitMode: Boolean,
     showImdbRatings: Boolean,
     mdbListShowOnHero: Boolean,
@@ -1458,6 +1610,8 @@ private fun ModernHomeHero(
         },
         descriptionMaxLines = descriptionMaxLines,
         descriptionAutoScrollEnabled = descriptionAutoScrollEnabled,
+        onHeroPlay = onHeroPlay,
+        onHeroDetails = onHeroDetails,
         modifier = titleModifier
     )
 }

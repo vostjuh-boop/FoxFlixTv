@@ -198,4 +198,22 @@ class HomeRowNavigationTest {
         // Without the check every late report flips the active row back and the two rows claim focus every frame.
         assertEquals(200, claimsAfterBurst(frames = 200) { true })
     }
+    @Test fun verticalBoundaryKeysHandOffOrStayInsideHomeAsAppropriate() {
+        // Up from the first row can move to the hero/top navigation.
+        assertFalse(shouldConsumeHomeVerticalBoundaryKey(0, 5, down = false, isV2 = true, expandedCatalogFocusActive = false))
+        // Down from the final row has no destination and stays in the Home content.
+        assertTrue(shouldConsumeHomeVerticalBoundaryKey(4, 5, down = true, isV2 = true, expandedCatalogFocusActive = false))
+        // Expanded catalog mode owns both of its vertical edges.
+        assertTrue(shouldConsumeHomeVerticalBoundaryKey(0, 5, down = false, isV2 = false, expandedCatalogFocusActive = true))
+        assertTrue(shouldConsumeHomeVerticalBoundaryKey(4, 5, down = true, isV2 = false, expandedCatalogFocusActive = true))
+        // Middle rows always retain their normal adjacent-row navigation.
+        assertFalse(shouldConsumeHomeVerticalBoundaryKey(2, 5, down = true, isV2 = true, expandedCatalogFocusActive = true))
+    }
+
+    @Test fun invalidOrEmptyHomeRowPositionsDoNotConsumeBoundaryKeys() {
+        assertFalse(shouldConsumeHomeVerticalBoundaryKey(-1, 5, down = true, isV2 = true, expandedCatalogFocusActive = false))
+        assertFalse(shouldConsumeHomeVerticalBoundaryKey(5, 5, down = true, isV2 = true, expandedCatalogFocusActive = false))
+        assertFalse(shouldConsumeHomeVerticalBoundaryKey(0, 0, down = false, isV2 = true, expandedCatalogFocusActive = true))
+    }
+
 }

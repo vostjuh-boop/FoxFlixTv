@@ -113,7 +113,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
-import android.util.Log
 import com.nuvio.tv.R
 import com.nuvio.tv.core.tracking.TrackingRatingState
 import com.nuvio.tv.domain.model.ContentType
@@ -651,7 +650,7 @@ internal fun HeroContentSection(
                 ) {
                     // A remote logo must never leave the title blank while it loads.
                     if (!logoLoaded && cachedLogo == null && !isTrailerPlaying) {
-                        Text(meta.name, style = MaterialTheme.typography.displayMedium,
+                        Text(meta.name, style = MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, lineHeight = 46.sp),
                             color = NuvioTheme.colors.TextPrimary, maxLines = 2,
                             overflow = TextOverflow.Ellipsis)
                     }
@@ -685,7 +684,9 @@ internal fun HeroContentSection(
                 ) {
                     Text(
                         text = meta.name,
-                        style = com.nuvio.tv.ui.components.titleStyle(MaterialTheme.typography.displayMedium),
+                        style = com.nuvio.tv.ui.components.titleStyle(
+                            MaterialTheme.typography.displayMedium.copy(fontSize = 40.sp, lineHeight = 46.sp)
+                        ),
                         color = NuvioTheme.colors.TextPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -1566,10 +1567,11 @@ private fun MetaInfoRow(
     tmdbRating: Float? = null
 ) {
     val context = LocalContext.current
-    val genresText = remember(meta.genres) {
-        meta.genres
-            .take(MAX_VISIBLE_HERO_GENRES)
-            .joinToString(" • ") { localizedGenreLabel(context, it) }
+    val visibleGenres = remember(meta.genres) {
+        visibleDetailGenres(meta.genres, MAX_VISIBLE_HERO_GENRES)
+    }
+    val genresText = remember(context, visibleGenres) {
+        visibleGenres.joinToString(" • ") { localizedGenreLabel(context, it) }
     }
     val runtimeText = remember(meta.runtime) { meta.runtime?.let { formatRuntime(it) } }
     val yearText = remember(meta.releaseInfo, meta.released, meta.type, showFullReleaseDate) {
@@ -1617,13 +1619,8 @@ private fun MetaInfoRow(
             else -> meta.status?.trim()?.takeIf { it.isNotBlank() }?.uppercase()
         }
     }
-    Log.d("HeroBadge", "name=${meta.name} ageRating=${meta.ageRating} status=${meta.status} ageRatingBadge=$ageRatingBadge statusBadge=$statusBadge")
     val secondaryItems = remember(runtimeText, meta.country, meta.language) {
-        buildList<String> {
-            runtimeText?.takeIf { it.isNotBlank() }?.let { add(it) }
-            meta.country?.trim()?.takeIf { it.isNotBlank() }?.let { add(normalizeCountryLabel(it)) }
-            meta.language?.trim()?.takeIf { it.isNotBlank() }?.let { add(it.uppercase()) }
-        }
+        detailSecondaryMetadata(runtimeText, meta.country, meta.language)
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)) {
@@ -1805,7 +1802,7 @@ private fun CombinedMetaBadge(
     }
 }
 
-private fun normalizeCountryLabel(raw: String): String {
+internal fun normalizeCountryLabel(raw: String): String {
     val displayLocale = Locale.getDefault()
     return raw
         .split(",")

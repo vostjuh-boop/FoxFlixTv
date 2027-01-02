@@ -319,7 +319,7 @@ android {
             isEnable = !buildingAppBundle
             reset()
             include("armeabi-v7a", "arm64-v8a")
-            isUniversalApk = false
+            isUniversalApk = true
         }
     }
 
@@ -390,6 +390,12 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+}
+
+// Keep the full unit-test suite within the GitHub runner memory budget.
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "2g"
+    maxParallelForks = 1
 }
 
 androidComponents {

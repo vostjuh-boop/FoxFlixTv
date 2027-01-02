@@ -2,6 +2,7 @@ package com.nuvio.tv.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,6 +49,12 @@ import com.nuvio.tv.ui.theme.NuvioTheme
 
 private val NavItemShape = RoundedCornerShape(NuvioComponents.tokens.sidebar.panelRadius / 2)
 private val NavItemIconShape = RoundedCornerShape(NuvioComponents.tokens.sidebar.panelRadius / 3)
+
+/** A restrained enlargement keeps the active destination clear on a TV from normal viewing distance. */
+internal fun sidebarFocusScaleTarget(focused: Boolean): Float = if (focused) 1.025f else 1f
+
+/** A visible orange-theme outline makes DPAD focus unambiguous against both glass and dark surfaces. */
+internal fun sidebarFocusBorderWidthDp(focused: Boolean): Float = if (focused) 2.5f else 0f
 
 data class SidebarItem(
     val route: String,
@@ -113,6 +120,14 @@ private fun SidebarNavItem(
     onNavigate: (String) -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
+    val focusScale by animateFloatAsState(
+        targetValue = sidebarFocusScaleTarget(isFocused),
+        label = "sidebarFocusScale"
+    )
+    val focusBorderWidth by animateDpAsState(
+        targetValue = sidebarFocusBorderWidthDp(isFocused).dp,
+        label = "sidebarFocusBorderWidth"
+    )
     val backgroundColor by animateColorAsState(
         targetValue = when {
             isFocused -> NuvioTheme.colors.Secondary
@@ -127,6 +142,8 @@ private fun SidebarNavItem(
         modifier = Modifier
             .fillMaxWidth()
             .height(NuvioTheme.sizes.settings.railItemHeight)
+            .graphicsLayer { scaleX = focusScale; scaleY = focusScale }
+            .border(focusBorderWidth, NuvioTheme.colors.Secondary, NavItemShape)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { state ->
                 isFocused = state.hasFocus

@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import android.content.Context
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.MutablePreferences
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import com.nuvio.tv.domain.model.GlassPreset
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -31,6 +32,7 @@ private val Context.v2AppearanceDataStore by preferencesDataStore(
 
 object V2AppearancePreferenceStore {
     private val style = stringPreferencesKey("visual_style")
+    private val foxFlixHomeStyle = stringPreferencesKey("foxflix_home_style")
     private val navigation = stringPreferencesKey("navigation_style")
     private val focus = stringPreferencesKey("focus_style")
     private val glint = stringPreferencesKey("glint_ring")
@@ -94,6 +96,7 @@ object V2AppearancePreferenceStore {
         val liquidDark = p[style] == VisualStyle.RETIRED_LIQUID_DARK
         return V2AppearancePreferences(
             visualStyle = VisualStyle.decode(p[style]) ?: VisualStyle.LIQUID_GLASS,
+            foxFlixHomeStyle = FoxFlixHomeStyle.entries.firstOrNull { it.name == p[foxFlixHomeStyle] } ?: FoxFlixHomeStyle.ORIGINAL,
             navigationStyle = NavigationStyle.entries.firstOrNull { it.name == p[navigation] } ?: NavigationStyle.FLOATING_SIDEBAR,
             focusStyle = FocusStyle.decode(p[focus]) ?: FocusStyle.GLINT,
             glintRing = if (p[glint] == GLINT_FOLLOWS_LOOK) null
@@ -129,6 +132,7 @@ object V2AppearancePreferenceStore {
 
     internal fun encode(p: MutablePreferences, next: V2AppearancePreferences) {
         p[style] = next.visualStyle.name
+        p[foxFlixHomeStyle] = next.foxFlixHomeStyle.name
         p[navigation] = next.navigationStyle.name
         p[focus] = next.focusStyle.name
         p[glint] = next.glintRing?.name ?: GLINT_FOLLOWS_LOOK

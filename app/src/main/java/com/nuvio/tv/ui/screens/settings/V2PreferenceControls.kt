@@ -24,6 +24,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.data.local.DeviceUiPreferenceStore
 import com.nuvio.tv.data.local.V2AppearancePreferenceStore
 import com.nuvio.tv.domain.model.InterfaceExperience
+import com.nuvio.tv.domain.model.FoxFlixHomeStyle
 import com.nuvio.tv.domain.model.GlassPreset
 import com.nuvio.tv.domain.model.GlassTintMode
 import com.nuvio.tv.domain.model.NavigationStyle
@@ -45,6 +46,33 @@ import com.nuvio.tv.ui.v2.components.arcLook
 import kotlinx.coroutines.launch
 
 internal enum class V2PreferencePart { EXPERIENCE, QUALITY, SCALE }
+
+/** FoxFlix home style is shared by both interface modes, unlike the V2-only visual controls. */
+@Composable
+internal fun FoxFlixHomeStyleControl() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val stored by remember(context) { V2AppearancePreferenceStore.flow(context) }.collectAsState(initial = null)
+    stored?.let { appearance ->
+        SettingsGroupCard(title = stringResource(R.string.foxflix_home_style_title)) {
+            V2ChoiceRow(
+                title = stringResource(R.string.foxflix_home_style_title),
+                subtitle = stringResource(R.string.foxflix_home_style_subtitle),
+                selected = appearance.foxFlixHomeStyle,
+                options = listOf(
+                    FoxFlixHomeStyle.ORIGINAL to stringResource(R.string.foxflix_home_style_original),
+                    FoxFlixHomeStyle.NETFLIX to stringResource(R.string.foxflix_home_style_netflix),
+                    FoxFlixHomeStyle.CINEMATIC_GLASS to stringResource(R.string.foxflix_home_style_cinematic)
+                ),
+                onSelect = { value ->
+                    scope.launch {
+                        V2AppearancePreferenceStore.update(context) { it.copy(foxFlixHomeStyle = value) }
+                    }
+                }
+            )
+        }
+    }
+}
 
 /** The Glint ring row's first choice: the look's own ring. */
 private object GlintFollowsLook

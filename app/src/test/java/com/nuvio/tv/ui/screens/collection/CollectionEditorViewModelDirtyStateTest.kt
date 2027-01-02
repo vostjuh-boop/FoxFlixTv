@@ -339,8 +339,13 @@ class CollectionEditorViewModelDirtyStateTest {
 
         assertFalse(completed)
         assertFalse(harness.vm.uiState.value.isSaving)
+        assertTrue(harness.vm.uiState.value.saveFailed)
         assertTrue(harness.vm.uiState.value.hasUnsavedCollectionChanges)
         verify(exactly = 0) { harness.sync.triggerPush() }
+
+        // Editing the draft clears the stale failure message so a retry starts clean.
+        harness.vm.setTitle("Marvel films")
+        assertFalse(harness.vm.uiState.value.saveFailed)
     }
 
     @Test

@@ -113,9 +113,51 @@ internal fun StreamSourcesSidePanel(
         }
     }
 
-    val streamKeys = remember(uiState.sourceFilteredStreams) {
+    // Keep the currently playing (last successful) source first when it is still
+    // healthy, then other usable sources, and put sources known to have failed last.
+    // The current source identity is derived from player state, so it survives source
+    // list refreshes during this playback session without storing credentials or URLs.
+    val lastSuccessfulSourceIndex = remember(
+        uiState.sourceFilteredStreams,
+        uiState.currentStreamInfoHash,
+        uiState.currentStreamFileIdx,
+        uiState.currentStreamAddonName,
+        uiState.currentStreamUrl,
+        uiState.currentStreamName,
+        uiState.currentStreamDescription,
+        currentFilename
+    ) {
+        findCurrentStreamIndex(
+            streams = uiState.sourceFilteredStreams,
+            currentStreamInfoHash = uiState.currentStreamInfoHash,
+            currentStreamFileIdx = uiState.currentStreamFileIdx,
+            currentStreamAddonName = uiState.currentStreamAddonName,
+            currentStreamUrl = uiState.currentStreamUrl,
+            currentStreamName = uiState.currentStreamName,
+            currentStreamDescription = uiState.currentStreamDescription,
+            currentFilename = currentFilename
+        )
+    }
+    val displayedStreams = remember(
+        uiState.sourceFilteredStreams,
+        uiState.deadSourceStreamUrls,
+        lastSuccessfulSourceIndex
+    ) {
+        uiState.sourceFilteredStreams.withIndex().sortedWith(
+            compareBy<IndexedValue<Stream>> { indexed ->
+                val failed = indexed.value.deadSourceKey()
+                    ?.let(uiState.deadSourceStreamUrls::contains) == true
+                when {
+                    failed -> 2
+                    indexed.index == lastSuccessfulSourceIndex -> 0
+                    else -> 1
+                }
+            }.thenBy { it.index }
+        ).map { it.value }
+    }
+    val streamKeys = remember(displayedStreams) {
         val seen = mutableMapOf<String, Int>()
-        uiState.sourceFilteredStreams.map { stream ->
+        displayedStreams.map { stream ->
             val base = stream.stableKey(0)
             val count = seen.getOrDefault(base, 0)
             seen[base] = count + 1
@@ -134,7 +176,7 @@ internal fun StreamSourcesSidePanel(
         currentFilename
     ) {
         findCurrentStreamIndex(
-            streams = uiState.sourceFilteredStreams,
+            streams = displayedStreams,
             currentStreamInfoHash = uiState.currentStreamInfoHash,
             currentStreamFileIdx = uiState.currentStreamFileIdx,
             currentStreamAddonName = uiState.currentStreamAddonName,
@@ -421,8 +463,8 @@ internal fun StreamSourcesSidePanel(
                             streamListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
                         }
                     }
-                    LaunchedEffect(lastVisibleIndex.value, uiState.sourceFilteredStreams.size) {
-                        if (lastVisibleIndex.value >= uiState.sourceFilteredStreams.size - 20) {
+                    LaunchedEffect(lastVisibleIndex.value, displayedStreams.size) {
+                        if (lastVisibleIndex.value >= displayedStreams.size - 20) {
                             onExpandStreams()
                         }
                     }
@@ -497,7 +539,7 @@ internal fun StreamSourcesSidePanel(
                                 }
                             }
                     ) {
-                        itemsIndexed(uiState.sourceFilteredStreams, key = { index, _ ->
+                        itemsIndexed(displayedStreams, key = { index, _ ->
                             streamKeys[index]
                         }) { index, stream ->
                             androidx.compose.foundation.layout.Column {

@@ -1768,12 +1768,7 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
             PlayerSubtitleUtils.matchesLanguageCode(currentSelectedLang, primaryTarget)
         val hasBetterAddonMatch = !isPrimarySatisfied && primaryTarget != null &&
             state.addonSubtitles.any { PlayerSubtitleUtils.matchesLanguageCode(it.lang, primaryTarget) }
-        val addonFirstSwitch = state.subtitleStyle.preferAddonSubtitles &&
-            state.selectedAddonSubtitle == null && state.selectedSubtitleTrackIndex >= 0 &&
-            AddonSubtitlesFirst.pick(state.addonSubtitles.filterNot(::addonSubtitleIsForced), preferredTargets,
-                preferredTargets.indexOfFirst { PlayerSubtitleUtils.matchesLanguageCode(currentSelectedLang, it) }) { it.lang } != null
-
-        if (!hasBetterAddonMatch && !addonFirstSwitch) return
+        if (!hasBetterAddonMatch) return
     }
     val selectedAudioTrack = selectedAudioTrackForSubtitleMatching(state)
     val useForcedSubtitles = state.subtitleStyle.useForcedSubtitles
@@ -1843,36 +1838,28 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
             )
             return
         }
-        // If an addon matches a language ranked above the internal match, prefer the addon.
+        // A higher-priority add-on language must beat an embedded track that only
+        // matches a secondary preference. Keep SDH ordering and forced-subtitle rules.
         if (matchedTargetPosition > 0 && addonSubtitlesLoaded) {
-            val primaryAddonMatch = targets.take(matchedTargetPosition).firstNotNullOfOrNull { higherTarget ->
+            val higherPriorityAddon = targets.take(matchedTargetPosition).firstNotNullOfOrNull { target ->
                 orderedAddonSubtitles.firstOrNull { subtitle ->
-                    PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, higherTarget)
+                    (!useForcedSubtitles || !addonSubtitleIsForced(subtitle)) &&
+                        PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, target)
                 }
             }
-            if (primaryAddonMatch != null) {
+            if (higherPriorityAddon != null) {
                 autoSubtitleSelected = true
                 Log.d(
                     PlayerRuntimeController.TAG,
-                    "AUTO_SUB pick addon (primary) over internal (secondary): addon lang=${primaryAddonMatch.lang} vs internal variant=$trackVariant"
+                    "AUTO_SUB pick higher-priority addon lang=${higherPriorityAddon.lang} over internal secondary pos=$matchedTargetPosition"
                 )
-                selectAddonSubtitle(primaryAddonMatch)
-                maybeRunAutomaticSubtitleSync(primaryAddonMatch) // AutoSync hook
+                selectAddonSubtitle(higherPriorityAddon)
+                maybeRunAutomaticSubtitleSync(higherPriorityAddon)
                 return
             }
         }
-        if (state.subtitleStyle.preferAddonSubtitles && addonSubtitlesLoaded) {
-            val addonFirst = AddonSubtitlesFirst.pick(
-                orderedAddonSubtitles.filterNot(::addonSubtitleIsForced), targets, matchedTargetPosition
-            ) { it.lang }
-            if (addonFirst != null) {
-                autoSubtitleSelected = true
-                Log.d(PlayerRuntimeController.TAG, "AUTO_SUB pick addon first: lang=${addonFirst.lang} over internal variant=$trackVariant")
-                selectAddonSubtitle(addonFirst)
-                maybeRunAutomaticSubtitleSync(addonFirst) // AutoSync hook
-                return
-            }
-        }
+        // A matching embedded track wins over an external add-on track. Add-ons remain
+        // available below as a fallback when no preferred embedded track is present.
         autoSubtitleSelected = true
         val currentInternal = state.selectedSubtitleTrackIndex
         val currentAddon = state.selectedAddonSubtitle

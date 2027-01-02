@@ -1,6 +1,7 @@
 package com.nuvio.tv.ui.screens.home
 
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.MainDispatcherRule
 import com.nuvio.tv.domain.model.TmdbSettings
 import com.nuvio.tv.data.trailer.TrailerPlaybackSource
 import io.mockk.*
@@ -22,10 +23,11 @@ class HomeContinueWatchingOwnershipTest {
     private val subscriptions=mutableListOf<Int>()
     private val stopped=mutableListOf<Int>()
     private val progressSourceFlow=MutableStateFlow(com.nuvio.tv.data.local.WatchProgressSource.TRAKT)
-    @Before fun setup() = Dispatchers.setMain(StandardTestDispatcher())
-    @After fun cleanup() {
-        created.forEach { it.viewModelScope.cancel() }
-        Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule()
+
+    @After fun cleanup() = runBlocking {
+        created.forEach { it.viewModelScope.coroutineContext[Job]?.cancelAndJoin() }
     }
     private suspend fun TestScope.waitFor(condition: () -> Boolean) {
         repeat(200) {

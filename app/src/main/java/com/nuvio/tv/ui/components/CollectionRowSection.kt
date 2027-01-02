@@ -91,6 +91,7 @@ fun CollectionRowSection(
     entryFocusRequester: FocusRequester? = null,
     rowFocusRequester: FocusRequester = remember { FocusRequester() }
 ) {
+    val horizontalInset = foxFlixScreenHorizontalInset()
     val currentOnFolderClick by rememberUpdatedState(onFolderClick)
     val currentOnItemFocused by rememberUpdatedState(onItemFocused)
     val currentOnFolderFocused by rememberUpdatedState(onFolderFocused)
@@ -134,7 +135,7 @@ fun CollectionRowSection(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = NuvioTheme.spacing.xxxl, end = NuvioTheme.spacing.xxxl, bottom = NuvioTheme.spacing.md),
+                .padding(start = horizontalInset, end = horizontalInset, bottom = NuvioTheme.spacing.md),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -203,7 +204,7 @@ fun CollectionRowSection(
                     .focusRequester(rowFocusRequester)
                     .focusRestorer(restorerTarget)
                     .focusGroup(),
-                contentPadding = PaddingValues(start = NuvioTheme.spacing.xxxl, end = 200.dp),
+                contentPadding = PaddingValues(start = horizontalInset, end = 200.dp),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.lg)
             ) {
                 itemsIndexed(

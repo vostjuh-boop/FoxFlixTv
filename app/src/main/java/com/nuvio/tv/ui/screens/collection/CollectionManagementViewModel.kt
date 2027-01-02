@@ -23,6 +23,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
+private const val MAX_COLLECTION_IMPORT_BYTES = 2 * 1024 * 1024
+
 enum class ImportMode { PASTE, FILE, URL }
 
 data class CollectionManagementUiState(
@@ -37,6 +39,7 @@ data class CollectionManagementUiState(
     val validationResult: ValidationResult? = null,
     val validatedJson: String? = null,
     val isLoadingImport: Boolean = false,
+    val importSummary: CollectionImportSummary? = null,
     val error: String? = null,
     val movingCollectionKey: String? = null
 )
@@ -209,7 +212,8 @@ class CollectionManagementViewModel @Inject constructor(
             it.copy(
                 showImportDialog = true, importText = "", importError = null,
                 importMode = ImportMode.FILE, importUrl = "",
-                validationResult = null, validatedJson = null, isLoadingImport = false
+                validationResult = null, validatedJson = null, isLoadingImport = false,
+                importSummary = null
             )
         }
     }
@@ -234,25 +238,59 @@ class CollectionManagementViewModel @Inject constructor(
             _uiState.update { it.copy(importError = context.getString(R.string.collections_import_paste_json_required)) }
             return
         }
+        persistImportedCollections(json)
+    }
+
+    private fun persistImportedCollections(json: String) {
+        val validation = collectionsDataStore.validateCollectionsJson(json)
+        if (!validation.valid) {
+            _uiState.update { it.copy(importError = validation.error ?: context.getString(R.string.collections_import_invalid_or_empty)) }
+            return
+        }
         val imported = collectionsDataStore.importFromJson(json)
         if (imported.isEmpty()) {
             _uiState.update { it.copy(importError = context.getString(R.string.collections_import_invalid_or_empty)) }
             return
         }
+        val current = _uiState.value.collections
+        val mergeResult = mergeImportedCollections(current, imported)
         viewModelScope.launch {
-            val current = _uiState.value.collections.toMutableList()
-            val existingIds = current.map { it.id }.toSet()
-            for (collection in imported) {
-                if (collection.id in existingIds) {
-                    val index = current.indexOfFirst { it.id == collection.id }
-                    if (index >= 0) current[index] = collection
-                } else {
-                    current.add(collection)
+            try {
+                if (mergeResult.collections != current) {
+                    collectionsDataStore.setCollections(mergeResult.collections)
+                    try {
+                        collectionSyncService.triggerPush()
+                    } catch (_: Exception) {
+                        // The local import is already committed; a sync failure must not roll it back.
+                    }
                 }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoadingImport = false,
+                        importError = context.getString(
+                            R.string.collections_import_failed_save,
+                            e.message ?: context.getString(R.string.error_unknown)
+                        )
+                    )
+                }
+                return@launch
             }
-            collectionsDataStore.setCollections(current)
-            collectionSyncService.triggerPush()
-            _uiState.update { it.copy(showImportDialog = false, importText = "", importError = null) }
+            _uiState.update {
+                it.copy(
+                    showImportDialog = false,
+                    importText = "",
+                    importError = null,
+                    validationResult = null,
+                    validatedJson = null,
+                    importUrl = "",
+                    importMode = ImportMode.FILE,
+                    isLoadingImport = false,
+                    importSummary = mergeResult.summary
+                )
+            }
         }
     }
 
@@ -284,8 +322,33 @@ class CollectionManagementViewModel @Inject constructor(
     }
 
     fun handleFileContent(content: String) {
+        if (content.isBlank()) {
+            _uiState.update {
+                it.copy(importText = "", validationResult = null, validatedJson = null,
+                    importError = context.getString(R.string.collections_import_file_empty))
+            }
+            return
+        }
+        if (content.toByteArray(Charsets.UTF_8).size > MAX_COLLECTION_IMPORT_BYTES) {
+            handleFileReadError(tooLarge = true)
+            return
+        }
         _uiState.update { it.copy(importText = content) }
         validateJson(content)
+    }
+
+    fun handleFileReadError(tooLarge: Boolean = false) {
+        _uiState.update {
+            it.copy(
+                importText = "",
+                validationResult = null,
+                validatedJson = null,
+                importError = context.getString(
+                    if (tooLarge) R.string.collections_import_file_too_large
+                    else R.string.collections_import_file_read_failed
+                )
+            )
+        }
     }
 
     fun fetchUrl() {
@@ -303,10 +366,34 @@ class CollectionManagementViewModel @Inject constructor(
                     .build()
                 val request = okhttp3.Request.Builder().url(url).build()
                 // Read the body on IO too: execute() only returns the headers.
-                val (code, body) = withContext(Dispatchers.IO) {
+                val (code, body, tooLarge) = withContext(Dispatchers.IO) {
                     client.newCall(request).execute().use { response ->
-                        response.code to if (response.isSuccessful) response.body?.string().orEmpty() else null
+                        val responseBody = response.body
+                        val exceedsLimit = (responseBody?.contentLength() ?: -1L) > MAX_COLLECTION_IMPORT_BYTES
+                        val content = if (response.isSuccessful && !exceedsLimit) {
+                            responseBody?.byteStream()?.use { stream ->
+                                val output = java.io.ByteArrayOutputStream()
+                                val buffer = ByteArray(8 * 1024)
+                                var total = 0
+                                while (true) {
+                                    val count = stream.read(buffer)
+                                    if (count < 0) break
+                                    total += count
+                                    if (total > MAX_COLLECTION_IMPORT_BYTES) break
+                                    output.write(buffer, 0, count)
+                                }
+                                if (total > MAX_COLLECTION_IMPORT_BYTES) null
+                                else output.toString(Charsets.UTF_8.name())
+                            }.orEmpty()
+                        } else null
+                        Triple(response.code, content, exceedsLimit)
                     }
+                }
+                if (tooLarge) {
+                    _uiState.update {
+                        it.copy(isLoadingImport = false, importError = context.getString(R.string.collections_import_file_too_large))
+                    }
+                    return@launch
                 }
                 if (body == null) {
                     _uiState.update {
@@ -342,95 +429,8 @@ class CollectionManagementViewModel @Inject constructor(
             _uiState.update { it.copy(importError = context.getString(R.string.collections_import_no_data)) }
             return
         }
-        val imported = collectionsDataStore.importFromJson(json)
-        if (imported.isEmpty()) {
-            _uiState.update { it.copy(importError = context.getString(R.string.collections_import_invalid_or_empty)) }
-            return
-        }
-        viewModelScope.launch {
-            val current = _uiState.value.collections.toMutableList()
-            val existingIds = current.map { it.id }.toSet()
-            for (collection in imported) {
-                if (collection.id in existingIds) {
-                    val index = current.indexOfFirst { it.id == collection.id }
-                    if (index >= 0) current[index] = collection
-                } else {
-                    current.add(collection)
-                }
-            }
-            collectionsDataStore.setCollections(current)
-            collectionSyncService.triggerPush()
-            _uiState.update {
-                it.copy(
-                    showImportDialog = false, importText = "", importError = null,
-                    validationResult = null, validatedJson = null, importUrl = "",
-                    importMode = ImportMode.FILE
-                )
-            }
-        }
+        persistImportedCollections(json)
     }
 
-    fun loadFromFile(context: android.content.Context) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingImport = true, importError = null) }
-            try {
-                val content = withContext(Dispatchers.IO) {
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                        loadFromMediaStoreDownloads(context)
-                    } else {
-                        loadFromDownloadsDirectory()
-                    }
-                }
-                if (content == null) {
-                    _uiState.update {
-                        it.copy(
-                            isLoadingImport = false,
-                            importError = context.getString(R.string.collections_import_file_not_found_downloads)
-                        )
-                    }
-                    return@launch
-                }
-                _uiState.update { it.copy(importText = content, isLoadingImport = false) }
-                validateJson(content)
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoadingImport = false,
-                        importError = context.getString(
-                            R.string.collections_import_failed_read_file,
-                            e.message ?: context.getString(R.string.error_unknown)
-                        )
-                    )
-                }
-            }
-        }
-    }
 
-    fun getExportJson(): String {
-        return collectionsDataStore.exportToJson(_uiState.value.collections)
-    }
-
-    @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.Q)
-    private fun loadFromMediaStoreDownloads(context: android.content.Context): String? {
-        val resolver = context.contentResolver
-        val uri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
-        val projection = arrayOf(android.provider.MediaStore.Downloads._ID)
-        val selection = "${android.provider.MediaStore.Downloads.DISPLAY_NAME} = ?"
-        val selectionArgs = arrayOf("nuvio-collections.json")
-        return resolver.query(uri, projection, selection, selectionArgs, null)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                val id = cursor.getLong(cursor.getColumnIndexOrThrow(android.provider.MediaStore.Downloads._ID))
-                val fileUri = android.content.ContentUris.withAppendedId(uri, id)
-                resolver.openInputStream(fileUri)?.bufferedReader()?.readText()
-            } else null
-        }
-    }
-
-    private fun loadFromDownloadsDirectory(): String? {
-        val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(
-            android.os.Environment.DIRECTORY_DOWNLOADS
-        )
-        val file = java.io.File(downloadsDir, "nuvio-collections.json")
-        return if (file.exists()) file.readText() else null
-    }
 }

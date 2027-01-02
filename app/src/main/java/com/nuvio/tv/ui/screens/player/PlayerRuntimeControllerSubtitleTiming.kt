@@ -93,9 +93,11 @@ internal fun PlayerRuntimeController.captureSubtitleAutoSyncTime() {
 internal fun PlayerRuntimeController.applySubtitleAutoSyncCue(cueStartTimeMs: Long) {
     val capturePositionMs =
         _uiState.value.subtitleAutoSyncCapturedVideoMs ?: currentPlaybackPositionMs() ?: return
-    val newDelayMs = (capturePositionMs - cueStartTimeMs - AUTO_SYNC_REACTION_COMPENSATION_MS)
-        .toInt()
-        .coerceIn(SUBTITLE_DELAY_MIN_MS, SUBTITLE_DELAY_MAX_MS)
+    val newDelayMs = subtitleDelayFromSyncCapture(
+        capturePositionMs = capturePositionMs,
+        cueStartTimeMs = cueStartTimeMs,
+        reactionCompensationMs = AUTO_SYNC_REACTION_COMPENSATION_MS,
+    )
 
     subtitleDelayUs.set(newDelayMs.toLong() * 1000L)
     _exoPlayer?.getAssHandlerCompat()?.let {

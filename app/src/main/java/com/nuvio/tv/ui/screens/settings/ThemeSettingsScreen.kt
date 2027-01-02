@@ -112,7 +112,7 @@ fun ThemeSettingsScreen(
 // The Nuvio V2 page's lazy items in the order they are listed below. Keep it in step with the list:
 // Back from Atmosphere's own page scrolls to the index taken from here.
 internal val AppearanceV2ItemOrder = listOf(
-    "header", "v2_experience", "v2_scale", "color_theme", "atmosphere",
+    "header", "v2_experience", "foxflix_home_style", "v2_scale", "color_theme", "atmosphere",
     "screensaver", "launcher_artwork", "font_language", "v2_quality"
 )
 internal val APPEARANCE_ATMOSPHERE_ITEM = AppearanceV2ItemOrder.indexOf("atmosphere")
@@ -268,6 +268,7 @@ fun ThemeSettingsContent(
                     initialFocusRequester.takeIf { experienceRowTakesEntryFocus(isV2, returnToAtmosphere) }
                 )
             }
+            item(key = "foxflix_home_style") { FoxFlixHomeStyleControl() }
             if (isV2) item(key = "v2_scale") { V2PreferenceControls(V2PreferencePart.SCALE) }
             item(key = "color_theme") {
                 SettingsGroupCard(

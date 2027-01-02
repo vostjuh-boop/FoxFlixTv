@@ -67,6 +67,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
@@ -552,20 +553,8 @@ open class MainActivity : ComponentActivity() {
         val launchEpisodeTitle = intent?.getStringExtra("episodeTitle")
         pendingDeepLinkUrl.value = launchDeepLink(intent?.dataString, savedInstanceState != null, intent?.flags ?: 0)
 
-        setContent 
-    
-      {setContent { 
-    var showSplash by remember { mutableStateOf(true) }
-
-    if (showSplash) {
-        SplashScreen(onFinished = { showSplash = false })
-    } else {
-        // Hier begint de bestaande code die al in setContent staat
-        InstallGentlePrefetchScheduler(); LauncherOnlySemantics(rememberLauncherOnlyAccessibility().value) {
-            // ... de rest van de bestaande code blijft hetzelfde
-        }
-    }
-        } InstallGentlePrefetchScheduler(); LauncherOnlySemantics(rememberLauncherOnlyAccessibility().value) {
+        setContent {
+            InstallGentlePrefetchScheduler(); LauncherOnlySemantics(rememberLauncherOnlyAccessibility().value) {
             var hasSelectedProfileThisSession by rememberSaveable { mutableStateOf(false) }
             var startProfileChecked by rememberSaveable { mutableStateOf(false) }
             var v2ProfilePickerRequested by rememberSaveable { mutableStateOf(false) }
@@ -894,6 +883,7 @@ open class MainActivity : ComponentActivity() {
                 }.collectAsState(initial = com.nuvio.tv.core.tracking.LibraryMembershipLookup { _, _ -> false })
                 CompositionLocalProvider(
                     com.nuvio.tv.ui.components.LocalLibraryMembershipLookup provides libraryMembershipLookup,
+                    com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle provides appearance.foxFlixHomeStyle,
                     com.nuvio.tv.ui.v2.appearance.LocalArtworkAccent provides artworkAccent,
                     com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphere provides atmosphere,
                     com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphereSettings provides atmosphereSettings.takeIf { atmosphereSettled },
@@ -1608,6 +1598,7 @@ open class MainActivity : ComponentActivity() {
                     }
 
                     val strNavHome = stringResource(R.string.nav_home)
+                    val strNavCollections = stringResource(R.string.collections_header)
                     val strNavDiscover = stringResource(R.string.nav_discover)
                     val strNavSearch = stringResource(R.string.nav_search)
                     val strNavLibrary = stringResource(R.string.nav_library)
@@ -1616,6 +1607,7 @@ open class MainActivity : ComponentActivity() {
                     val strNavScout = stringResource(R.string.scout_title)
                     val drawerItems = remember(
                         strNavHome,
+                        strNavCollections,
                         strNavDiscover,
                         strNavSearch,
                         strNavLibrary,
@@ -1631,6 +1623,13 @@ open class MainActivity : ComponentActivity() {
                                     route = Screen.Home.route,
                                     label = strNavHome,
                                     icon = Icons.Default.Home
+                                )
+                            )
+                            add(
+                                DrawerItem(
+                                    route = Screen.Collections.route,
+                                    label = strNavCollections,
+                                    icon = Icons.Default.Folder
                                 )
                             )
                             if (discoverLocation == DiscoverLocation.IN_SIDEBAR) {
@@ -3444,6 +3443,7 @@ internal fun launchTargetsReady(storedMode: ExperienceMode?, hasChosenLayout: Bo
 /** Pages with a menu entry; a page without one, such as a hidden Calendar opened from a reminder, goes Back to Home. */
 internal fun appRootRoutes(discoverInSidebar: Boolean, calendarInMenu: Boolean, scoutInMenu: Boolean): Set<String> = buildSet {
     add(Screen.Home.route)
+    add(Screen.Collections.route)
     add(Screen.Search.route)
     if (scoutInMenu) add(Screen.Scout.route)
     add(Screen.Library.route)

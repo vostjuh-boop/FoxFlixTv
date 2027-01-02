@@ -706,9 +706,18 @@ fun MetaDetailsScreen(
     val playOnLoadHandoffDispatched = rememberSaveable { mutableStateOf(false) }
     val playOnLoadReturnObserved = rememberSaveable { mutableStateOf(false) }
     val suppressInitialPlayOnLoadContent = playOnLoad && !playOnLoadReturnObserved.value
-    val playOnLoadReturnContentReady = !uiState.isLoading && uiState.meta != null
+    val playOnLoadReturnContentReady = !uiState.isLoading && (uiState.meta != null || uiState.error != null)
     var playOnLoadReturnRevealRequested by remember(playOnLoad) { mutableStateOf(!playOnLoad) }
     var playOnLoadReturnContentRevealed by remember(playOnLoad) { mutableStateOf(!playOnLoad) }
+
+    // If metadata cannot be loaded, release the hero handoff and show the normal
+    // error/retry screen instead of leaving the automatic-play transition covering it.
+    LaunchedEffect(playOnLoad, uiState.isLoading, uiState.error) {
+        if (playOnLoad && !uiState.isLoading && uiState.error != null && !playOnLoadConsumed.value) {
+            playOnLoadConsumed.value = true
+            playOnLoadReturnObserved.value = true
+        }
+    }
 
     LaunchedEffect(playOnLoad, playOnLoadReturnObserved.value, playOnLoadReturnContentReady) {
         if (!playOnLoad || (playOnLoadReturnObserved.value && playOnLoadReturnContentReady)) {
@@ -1162,7 +1171,16 @@ fun MetaDetailsScreen(
                     playOnLoadVideo?.id,
                     playbackAvailability
                 ) {
-                    if (!playOnLoad || playOnLoadConsumed.value || (isSeries && uiState.nextToWatch == null)) {
+                    if (!playOnLoad || playOnLoadConsumed.value) {
+                        return@LaunchedEffect
+                    }
+                    if (isSeries && playOnLoadVideo == null) {
+                        // No episode is available to start. Once loading finishes,
+                        // reveal the detail page so the user can choose another episode.
+                        if (!uiState.isLoading) {
+                            playOnLoadConsumed.value = true
+                            playOnLoadReturnObserved.value = true
+                        }
                         return@LaunchedEffect
                     }
                     if (!playbackAvailability.isLoaded) return@LaunchedEffect

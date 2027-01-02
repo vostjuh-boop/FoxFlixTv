@@ -106,7 +106,7 @@ fun Modifier.nuvioV2Focus(focused: Boolean, shape: Shape, accentOverride: Color?
         }
         val focusColors = focusStops()
         val outline = shape.createOutline(size, layoutDirection, this)
-        val stroke = Stroke((if (clearGlass) 1.5.dp else 2.dp).toPx())
+        val stroke = Stroke(com.nuvio.tv.ui.theme.foxFlixTvFocusOutlineWidthDp().toPx())
         val contrastStroke = Stroke(3.dp.toPx())
         // Closely spaced, low-alpha layers avoid visible concentric bands on TV panels.
         val bloomWidths = when {

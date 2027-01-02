@@ -4,6 +4,8 @@ import com.nuvio.tv.ui.v2.components.arcSurfaceColor
 import com.nuvio.tv.ui.v2.components.ArcOwnButton
 import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -93,12 +96,36 @@ import kotlinx.coroutines.withContext
 fun CollectionManagementScreen(
     viewModel: CollectionManagementViewModel = hiltViewModel(),
     onNavigateToEditor: (String?) -> Unit,
+    onNavigateToFolder: (String, String) -> Unit,
     onBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val collectionJsonPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val content = runCatching {
+                    withContext(Dispatchers.IO) {
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            val bytes = input.readBytes()
+                            require(bytes.size <= 2 * 1024 * 1024) { "JSON file exceeds the 2 MB limit." }
+                            String(bytes, Charsets.UTF_8)
+                        } ?: error("Could not open the selected file.")
+                    }
+                }
+                content.onSuccess(viewModel::handleFileContent)
+                    .onFailure { failure ->
+                        viewModel.handleFileReadError(
+                            tooLarge = failure.message?.contains("2 MB limit", ignoreCase = true) == true
+                        )
+                    }
+            }
+        }
+    }
 
     val collectionsScrollState = rememberScrollState()
     val collectionRowHeightCache = remember { mutableMapOf<String, Float>() }
@@ -208,9 +235,9 @@ fun CollectionManagementScreen(
             isLoadingImport = uiState.isLoadingImport,
             onValidate = { viewModel.validateCurrentText() },
             onPickFile = {
-                scope.launch {
-                    viewModel.loadFromFile(context)
-                }
+                collectionJsonPicker.launch(
+                    arrayOf("application/json", "text/json", "application/octet-stream", "text/plain")
+                )
             },
             onConfirmImport = { viewModel.confirmImport() }
         )
@@ -218,91 +245,147 @@ fun CollectionManagementScreen(
     }
 
     val collectionsHeader: @Composable () -> Unit = {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(R.string.collections_header),
-                style = MaterialTheme.typography.headlineMedium.copy(textDirection = TextDirection.Content),
-                color = NuvioTheme.colors.TextPrimary,
-            )
-            val headerActionsEnabled = uiState.movingCollectionKey == null
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
-                modifier = Modifier.focusEntryTarget(newButtonFocusRequester)
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                if (uiState.collections.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                Text(
+                    text = stringResource(R.string.collections_header),
+                    style = MaterialTheme.typography.headlineMedium.copy(textDirection = TextDirection.Content),
+                    color = NuvioTheme.colors.TextPrimary,
+                )
+                val headerActionsEnabled = uiState.movingCollectionKey == null
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm),
+                    modifier = Modifier.focusEntryTarget(newButtonFocusRequester)
+                ) {
+                    if (uiState.collections.isNotEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        NuvioButton(
+                            onClick = {
+                                scope.launch {
+                                    try {
+                                        val json = viewModel.exportCollections()
+                                        withContext(Dispatchers.IO) {
+                                            val resolver = context.contentResolver
+                                            val downloadsUri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                                            val fileName = "nuvio-collections.json"
+                                            val existingUris = requireNotNull(
+                                                resolver.query(
+                                                    downloadsUri,
+                                                    arrayOf(android.provider.MediaStore.MediaColumns._ID),
+                                                    android.provider.MediaStore.MediaColumns.DISPLAY_NAME + " = ?",
+                                                    arrayOf(fileName),
+                                                    null
+                                                )
+                                            ).use { cursor ->
+                                                buildList {
+                                                    while (cursor.moveToNext()) {
+                                                        add(
+                                                            android.content.ContentUris.withAppendedId(
+                                                                downloadsUri,
+                                                                cursor.getLong(0)
+                                                            )
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            val values = android.content.ContentValues().apply {
+                                                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+                                                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                                                put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+                                            }
+                                            val uri = requireNotNull(resolver.insert(downloadsUri, values)) {
+                                                "Could not create the export file."
+                                            }
+                                            try {
+                                                val output = requireNotNull(resolver.openOutputStream(uri)) {
+                                                    "Could not write the export file."
+                                                }
+                                                output.use { stream ->
+                                                    stream.write(json.toByteArray(Charsets.UTF_8))
+                                                    stream.flush()
+                                                }
+                                                val completed = resolver.update(
+                                                    uri,
+                                                    android.content.ContentValues().apply {
+                                                        put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+                                                    },
+                                                    null,
+                                                    null
+                                                )
+                                                check(completed > 0) { "Could not finish saving the export file." }
+                                            } catch (failure: Exception) {
+                                                resolver.delete(uri, null, null)
+                                                throw failure
+                                            }
+                                            existingUris.forEach { oldUri ->
+                                                runCatching { resolver.delete(oldUri, null, null) }
+                                            }
+                                        }
+                                        exportMessage = "saved"
+                                    } catch (_: Exception) {
+                                        exportMessage = "failed"
+                                    }
+                                }
+                            },
+                            enabled = headerActionsEnabled
+                        ) {
+                            Text(exportMessage?.let {
+                                when (it) {
+                                    "saved" -> stringResource(R.string.collections_saved_downloads)
+                                    "failed" -> stringResource(R.string.collections_export_failed)
+                                    else -> it
+                                }
+                            } ?: stringResource(R.string.collections_export_file))
+                        }
+                    }
                     NuvioButton(
                         onClick = {
-                            scope.launch {
-                                try {
-                                    val json = viewModel.getExportJson()
-                                    withContext(Dispatchers.IO) {
-                                        val resolver = context.contentResolver
-                                        // Delete existing file first
-                                        val existingUri = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
-                                        resolver.delete(
-                                            existingUri,
-                                            "${android.provider.MediaStore.Downloads.DISPLAY_NAME} = ?",
-                                            arrayOf("nuvio-collections.json")
-                                        )
-                                        // Write new file
-                                        val values = android.content.ContentValues().apply {
-                                            put(android.provider.MediaStore.Downloads.DISPLAY_NAME, "nuvio-collections.json")
-                                            put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json")
-                                        }
-                                        val uri = resolver.insert(existingUri, values)
-                                        uri?.let { resolver.openOutputStream(it)?.use { os -> os.write(json.toByteArray()) } }
-                                    }
-                                    exportMessage = "saved"
-                                } catch (_: Exception) {
-                                    exportMessage = "failed"
-                                }
-                            }
+                            lastFocusedTarget = "import"
+                            pendingFocusTarget = "import"
+                            viewModel.showImportDialog()
                         },
+                        modifier = Modifier.focusRequester(importButtonFocusRequester),
                         enabled = headerActionsEnabled
                     ) {
-                        Text(exportMessage?.let {
-                            when (it) {
-                                "saved" -> stringResource(R.string.collections_saved_downloads)
-                                "failed" -> stringResource(R.string.collections_export_failed)
-                                else -> it
-                            }
-                        } ?: stringResource(R.string.collections_export_file))
+                        Text(stringResource(R.string.collections_import))
+                    }
+                    val firstCollectionEditRequester = uiState.collections.firstOrNull()?.id?.let { firstId ->
+                        itemFocusRequesters.getOrPut(firstId) { FocusRequester() }
+                    }
+                    NuvioButton(
+                        onClick = {
+                            lastFocusedTarget = "new"
+                            onNavigateToEditor(null)
+                        },
+                        modifier = Modifier
+                            .focusRequester(newButtonFocusRequester)
+                            .focusProperties {
+                                if (firstCollectionEditRequester != null) {
+                                    down = firstCollectionEditRequester
+                                }
+                            },
+                        enabled = headerActionsEnabled
+                    ) {
+                        Text(stringResource(R.string.collections_new))
                     }
                 }
-                NuvioButton(
-                    onClick = {
-                        lastFocusedTarget = "import"
-                        pendingFocusTarget = "import"
-                        viewModel.showImportDialog()
-                    },
-                    modifier = Modifier.focusRequester(importButtonFocusRequester),
-                    enabled = headerActionsEnabled
-                ) {
-                    Text(stringResource(R.string.collections_import))
-                }
-                val firstCollectionEditRequester = uiState.collections.firstOrNull()?.id?.let { firstId ->
-                    itemFocusRequesters.getOrPut(firstId) { FocusRequester() }
-                }
-                NuvioButton(
-                    onClick = {
-                        lastFocusedTarget = "new"
-                        onNavigateToEditor(null)
-                    },
-                    modifier = Modifier
-                        .focusRequester(newButtonFocusRequester)
-                        .focusProperties {
-                            if (firstCollectionEditRequester != null) {
-                                down = firstCollectionEditRequester
-                            }
-                        },
-                    enabled = headerActionsEnabled
-                ) {
-                    Text(stringResource(R.string.collections_new))
-                }
+            }
+            uiState.importSummary?.let { summary ->
+                Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
+                Text(
+                    text = stringResource(
+                        R.string.collections_import_result,
+                        summary.addedCollections,
+                        summary.addedFolders,
+                        summary.skippedCollections,
+                        summary.skippedFolders
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = NuvioTheme.colors.Primary
+                )
             }
         }
     }
@@ -371,6 +454,7 @@ fun CollectionManagementScreen(
                         onNavigateToEditor(collection.id)
                     },
                     onDelete = { collectionToDelete = collection },
+                    onOpenFolder = { folderId -> onNavigateToFolder(collection.id, folderId) },
                     onStartMove = onStartMove,
                     onConfirmMove = onConfirmMove
                 )
@@ -706,6 +790,7 @@ private fun CollectionListItem(
     deleteFocusRequester: FocusRequester? = null,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onOpenFolder: (String) -> Unit,
     onStartMove: () -> Unit,
     onConfirmMove: () -> Unit
 ) {
@@ -759,6 +844,23 @@ private fun CollectionListItem(
                     style = MaterialTheme.typography.bodySmall,
                     color = NuvioTheme.colors.TextTertiary
                 )
+                if (collection.folders.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .padding(top = NuvioTheme.spacing.sm)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.xs)
+                    ) {
+                        collection.folders.forEach { folder ->
+                            NuvioButton(
+                                onClick = { onOpenFolder(folder.id) },
+                                enabled = actionsEnabled && !isMoving
+                            ) {
+                                Text(folder.title)
+                            }
+                        }
+                    }
+                }
             }
 
             Row(

@@ -16,7 +16,7 @@ class V2SupporterAccentTest {
     @Test fun `all five supporter colorways reach V2 glass progress and focus in both styles`() {
         for (theme in supporters) for (style in VisualStyle.entries) {
             val original = ThemeColors.getColorPalette(theme)
-            val palette = v2Palette(original, V2AppearancePreferences(visualStyle = style))
+            val palette = v2Palette(original, V2AppearancePreferences(visualStyle = style, matchAccentToGlass = false))
             assertTrue(original.accentGradient.size > 1)
             assertEquals(original.accentGradient, v2AccentStops(palette, false, null))
             assertEquals(original.focusRingGradient, v2AccentStops(palette, false, null, focus = true))

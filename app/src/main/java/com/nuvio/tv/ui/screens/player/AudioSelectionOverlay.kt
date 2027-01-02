@@ -138,8 +138,12 @@ internal fun AudioSelectionOverlay(
         if (!visible) return@LaunchedEffect
 
         if (tracks.isNotEmpty()) {
-            val selectedListIndex = tracks.indexOfFirst { it.index == selectedIndex }.takeIf { it >= 0 } ?: 0
-            listState.scrollToItem(selectedListIndex)
+            val focusPosition = preferredAudioTrackFocusPosition(
+                tracks = tracks,
+                lastFocusedIndex = lastFocusedAudioIndex,
+                selectedIndex = selectedIndex
+            ) ?: 0
+            listState.scrollToItem(focusPosition)
             delay(120)
             runCatching { tracksFocusRequester.requestFocus() }
         } else {
@@ -199,7 +203,16 @@ internal fun AudioSelectionOverlay(
             if (editorOpen) {
                 runCatching { delayMinusFocusRequester.requestFocus() }
             } else {
-                runCatching { tracksFocusRequester.requestFocus() }
+                val targetListIndex = preferredAudioTrackFocusPosition(
+                    tracks = tracks,
+                    lastFocusedIndex = lastFocusedAudioIndex,
+                    selectedIndex = selectedIndex
+                ) ?: -1
+                if (targetListIndex >= 0) {
+                    listState.scrollToItem(targetListIndex)
+                    delay(80)
+                    runCatching { tracksFocusRequester.requestFocus() }
+                }
             }
         }
 
@@ -258,6 +271,11 @@ internal fun AudioSelectionOverlay(
                 AudioTracksContent(
                     tracks = tracks,
                     selectedIndex = selectedIndex,
+                    focusIndex = preferredAudioTrackFocusIndex(
+                        tracks = tracks,
+                        lastFocusedIndex = lastFocusedAudioIndex,
+                        selectedIndex = selectedIndex
+                    ),
                     listState = listState,
                     initialFocusRequester = tracksFocusRequester,
                     rightFocusRequester = FocusRequester.Default,
@@ -274,6 +292,7 @@ internal fun AudioSelectionOverlay(
 private fun AudioTracksContent(
     tracks: List<TrackInfo>,
     selectedIndex: Int,
+    focusIndex: Int?,
     listState: androidx.compose.foundation.lazy.LazyListState,
     initialFocusRequester: FocusRequester,
     rightFocusRequester: FocusRequester,
@@ -308,9 +327,7 @@ private fun AudioTracksContent(
                 onFocused = { onTrackFocused(track.index) },
                 onClick = { onTrackSelected(track.index) },
                 rightFocusRequester = rightFocusRequester,
-                focusRequester = if (
-                    track.index == selectedIndex || (selectedIndex < 0 && track == tracks.firstOrNull())
-                ) {
+                focusRequester = if (track.index == focusIndex) {
                     initialFocusRequester
                 } else {
                     null
@@ -344,6 +361,7 @@ private fun AudioTrackCard(
         title = rowText.title,
         subtitle = rowText.subtitle,
         titleMaxLines = 2,
+        titleEnd = activeTrackStatusLabel(isSelected),
         selected = isSelected,
         onClick = onClick,
         onFocused = onFocused,

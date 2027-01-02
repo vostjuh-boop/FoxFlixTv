@@ -113,8 +113,9 @@ class ThemeDataStore @Inject constructor(
 
     val settingsUiStyle: Flow<SettingsUiStyle> = profileManager.activeProfileId.flatMapLatest { pid ->
         profileData(pid).map { prefs ->
-            prefs[settingsUiStyleKey]
-            SettingsUiStyle.CLASSIC
+            val styleName = prefs[settingsUiStyleKey] ?: SettingsUiStyle.CLASSIC.name
+            runCatching { SettingsUiStyle.valueOf(styleName) }
+                .getOrDefault(SettingsUiStyle.CLASSIC)
         }
     }
 

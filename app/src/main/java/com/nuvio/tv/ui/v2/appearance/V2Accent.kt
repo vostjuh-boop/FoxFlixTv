@@ -19,7 +19,7 @@ internal fun v2AccentStops(
     if (override != null && override != palette.secondary) return listOf(override)
     if (override == null && adaptive && artwork != null) return listOf(artwork)
     val gradient = if (focus) palette.focusRingGradient else palette.accentGradient
-    return if (gradient.size > 1) gradient else listOf(palette.secondary)
+    return if (gradient.isNotEmpty()) gradient else listOf(palette.secondary)
 }
 
 /**

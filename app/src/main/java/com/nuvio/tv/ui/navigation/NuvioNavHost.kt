@@ -285,6 +285,20 @@ private fun PlaybackNavHost(
                         )
                     )
                 },
+                onPlayCatalogItem = { itemId, itemType, addonBaseUrl ->
+                    com.nuvio.tv.core.performance.DetailEntryTrace.begin()
+                    val heroArtwork = HeroBackdropState.consumeArtworkForTitle(itemId, itemType)
+                    navController.navigate(
+                        Screen.Detail.createRoute(
+                            itemId = itemId,
+                            itemType = itemType,
+                            addonBaseUrl = addonBaseUrl,
+                            heroBackdropUrl = heroArtwork?.backdropUrl,
+                            heroLogoUrl = heroArtwork?.logoUrl,
+                            playOnLoad = true
+                        )
+                    )
+                },
                 onContinueWatchingDetails = { item ->
                     com.nuvio.tv.core.performance.DetailEntryTrace.begin()
                     val episode = (item as? ContinueWatchingItem.NextUp)?.info
@@ -1627,6 +1641,9 @@ private fun PlaybackNavHost(
             com.nuvio.tv.ui.screens.collection.CollectionManagementScreen(
                 onNavigateToEditor = { collectionId ->
                     navController.navigate(Screen.CollectionEditor.createRoute(collectionId))
+                },
+                onNavigateToFolder = { collectionId, folderId ->
+                    navController.navigate(Screen.FolderDetail.createRoute(collectionId, folderId))
                 },
                 onBack = { navController.popBackStack() }
             )

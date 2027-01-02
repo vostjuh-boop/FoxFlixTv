@@ -1,6 +1,13 @@
 package com.nuvio.tv.domain.model
 
 enum class InterfaceExperience { ORIGINAL_NUVIO, NUVIO_V2 }
+
+/** FoxFlix presentation choices for the active, data-backed Modern home screen. */
+enum class FoxFlixHomeStyle {
+    ORIGINAL,
+    NETFLIX,
+    CINEMATIC_GLASS
+}
 /**
  * The Look. CINEMATIC_GLASS is shown as Frosted Glass; the stored names stay so older backups still read. The stored
  * PURE_LIQUID_DARK reads as Liquid Glass with the Midnight tint (see [decode]).
@@ -94,6 +101,7 @@ enum class OriginalLook {
 /** Aesthetic choices have no hardware settings and can become profile-scoped independently. */
 data class V2AppearancePreferences(
     val visualStyle: VisualStyle = VisualStyle.LIQUID_GLASS,
+    val foxFlixHomeStyle: FoxFlixHomeStyle = FoxFlixHomeStyle.ORIGINAL,
     val navigationStyle: NavigationStyle = NavigationStyle.FLOATING_SIDEBAR,
     val focusStyle: FocusStyle = FocusStyle.GLINT,
     /** Null follows the look. */

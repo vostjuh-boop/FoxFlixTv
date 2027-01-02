@@ -38,6 +38,12 @@ class AudioTrackRowTextTest {
     )
 
     @Test
+    fun `active status label is shared by audio and subtitle rows`() {
+        assertEquals("ACTIEF", activeTrackStatusLabel(true))
+        assertNull(activeTrackStatusLabel(false))
+    }
+
+    @Test
     fun `file title is the main line and details go below`() {
         val text = row(exoTrack(title = "Commentary with the director"))
         assertEquals("Commentary with the director", text.title)

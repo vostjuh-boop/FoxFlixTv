@@ -112,7 +112,8 @@ class CollectionsDataStore @Inject constructor(
     }
 
     fun importFromJson(json: String): List<Collection> {
-        return parseCollections(json)
+        // Preserve repeated collection IDs here so the merge layer can count and skip them.
+        return parseCollections(json, deduplicateIds = false)
     }
 
     suspend fun getCurrentCollections(): List<Collection> {
@@ -183,16 +184,22 @@ class CollectionsDataStore @Inject constructor(
         }
     }
 
-    private fun parseCollections(json: String?): List<Collection> {
+    private fun parseCollections(
+        json: String?,
+        deduplicateIds: Boolean = true
+    ): List<Collection> {
         if (json.isNullOrBlank()) return emptyList()
         return try {
             val type = object : TypeToken<List<SerializableCollection>>() {}.type
             val parsed = gson.fromJson<List<SerializableCollection>>(json, type).orEmpty()
-            // Deduplicate by ID at parse level to prevent duplicate LazyColumn keys
-            // even if stored data contains duplicates (e.g. from sync or corrupted state).
-            parsed.map { it.toDomain() }
-                .associateBy { it.id }
-                .values.toList()
+            val collections = parsed.map { it.toDomain() }
+            // Persisted data is deduplicated to protect LazyColumn keys. Imports keep
+            // repeated IDs until merge so duplicate entries can be counted and skipped.
+            if (deduplicateIds) {
+                collections.associateBy { it.id }.values.toList()
+            } else {
+                collections
+            }
         } catch (_: Exception) {
             emptyList()
         }
