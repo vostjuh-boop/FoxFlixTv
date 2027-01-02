@@ -314,35 +314,31 @@ class ThumbnailCopyDebridTest {
     }
 
     @Test
-    fun aCallCancelledWhileItsRequestIsCountedGivesTheSlotBack() {
+    fun aCallCancelledWhileItsRequestIsCountedGivesTheSlotBack() = runBlocking {
         val torbox = "https://api.torbox.app/v1/api"
-        val ledger = ConnectionLedger.app
-        val before = ledger.inFlight(torbox)
-        val thread = Executors.newSingleThreadExecutor()
-        try {
-            val held = CountDownLatch(1)
-            val blocked = CountDownLatch(1)
-            val resume = CountDownLatch(1)
-            thread.execute { held.await() }
-            val debrid = debrid(FakeTorbox(), MemoryStorage())
-            val job = CoroutineScope(thread.asCoroutineDispatcher()).launch {
-                debrid.openTorbox(direct(hash), null, null, "film")
-            }
-            // Queued behind the call's start: the caller's thread is busy when the counted slot comes back.
-            thread.execute {
-                blocked.countDown()
+        val ledger = ConnectionLedger()
+        val entered = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        val api = FakeTorbox().apply {
+            beforeList = {
+                entered.countDown()
                 resume.await()
             }
-            held.countDown()
-            assertTrue(blocked.await(5, TimeUnit.SECONDS))
-            assertTrue(waitFor { ledger.inFlight(torbox) == before + 1 })
-            job.cancel()
-            resume.countDown()
-            runBlocking { job.join() }
-            assertTrue(waitFor { ledger.inFlight(torbox) == before })
-        } finally {
-            thread.shutdownNow()
         }
+        val debrid = debrid(api, MemoryStorage()).apply { connectionLedgerForTests = ledger }
+        val job = CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            debrid.openTorbox(direct(hash), null, null, "film")
+        }
+        try {
+            // Hold the fake API call after counted() has acquired its dedicated ledger slot.
+            assertTrue("TorBox list call did not start", entered.await(5, TimeUnit.SECONDS))
+            assertEquals(1, ledger.inFlight(torbox))
+            job.cancel()
+        } finally {
+            resume.countDown()
+            job.join()
+        }
+        assertEquals(0, ledger.inFlight(torbox))
     }
 
     private fun waitFor(what: () -> Boolean): Boolean {

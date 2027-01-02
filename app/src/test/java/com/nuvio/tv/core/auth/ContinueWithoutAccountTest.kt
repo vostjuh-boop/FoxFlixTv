@@ -22,7 +22,7 @@ import org.junit.Test
 
 class ContinueWithoutAccountTest {
     private val auth = mockk<Auth>(relaxed = true).also {
-        every { it.sessionStatus } returns MutableStateFlow<SessionStatus>(SessionStatus.Initializing)
+        every { it.sessionStatus } returns MutableStateFlow<SessionStatus>(SessionStatus.NotAuthenticated)
     }
     private val reset = mockk<AccountLocalDataResetService>(relaxed = true)
 
