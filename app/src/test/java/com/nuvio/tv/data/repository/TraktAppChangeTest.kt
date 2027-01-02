@@ -18,6 +18,7 @@ import com.nuvio.tv.core.tracking.markAccount
 import com.nuvio.tv.core.tracking.takesMarks
 import com.nuvio.tv.core.trakt.TraktApp
 import com.nuvio.tv.core.trakt.TraktApps
+import com.nuvio.tv.core.trakt.TraktTokenApps
 import com.nuvio.tv.data.local.AuthSessionNoticeDataStore
 import com.nuvio.tv.data.local.TraktAuthDataStore
 import com.nuvio.tv.data.remote.api.TraktApi
@@ -171,6 +172,10 @@ class TraktAppChangeTest {
     fun `two profiles on two apps each name their own app`() = runTest {
         olderSignIn(profileId = 1)
         store.startSignIn(token("new-token"), 2, newApp)
+        // The interceptor resolves the app from the bearer token; these fixtures bypass the auth service
+        // that normally registers the mapping after a token is saved.
+        TraktTokenApps.note("old-token", "old-app")
+        TraktTokenApps.note("new-token", newApp)
         val headers = mutableListOf<String?>()
         val http = NetworkModule.provideTraktOkHttpClient(OkHttpClient()).newBuilder().addInterceptor { chain ->
             headers += chain.request().header("trakt-api-key")

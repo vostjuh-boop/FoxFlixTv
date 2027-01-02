@@ -44,17 +44,9 @@ class AppIconEntriesTest {
     @Test
     fun everyBannerComesInBothSizes() {
         AppIconChoice.all.forEach { choice ->
-            val bannerRef = Regex("android:banner=\"@([a-z]+)/([a-z_]+)\"")
-                .find(entry(launcherClassName(choice)))!!
-            val resourceType = bannerRef.groupValues[1]
-            val banner = bannerRef.groupValues[2]
-            if (resourceType == "mipmap") {
-                listOf("mipmap-xhdpi", "mipmap-xxxhdpi").forEach { dir ->
-                    assertTrue("$dir/$banner", File(main, "res/$dir/$banner.webp").isFile)
-                }
-            } else {
-                val bannerFile = File(main, "res/$resourceType/$banner.jpg")
-                assertTrue("$resourceType/$banner.jpg", bannerFile.isFile)
+            val banner = Regex("android:banner=\"@mipmap/([a-z_]+)\"").find(entry(launcherClassName(choice)))!!.groupValues[1]
+            listOf("mipmap-xhdpi", "mipmap-xxxhdpi").forEach { dir ->
+                assertTrue("$dir/$banner", File(main, "res/$dir/$banner.webp").isFile)
             }
         }
     }

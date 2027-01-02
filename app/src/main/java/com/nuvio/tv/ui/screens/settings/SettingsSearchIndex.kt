@@ -18,6 +18,7 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
     SettingsSearchEntry(R.string.ambient_mode_title, R.string.ambient_mode_enabled_subtitle, SettingsCategory.APPEARANCE, keywords = listOf("screensaver")),
     SettingsSearchEntry(R.string.ambient_mode_timeout, R.string.ambient_mode_timeout_subtitle, SettingsCategory.APPEARANCE),
     SettingsSearchEntry(R.string.ambient_mode_catalogs, R.string.ambient_mode_catalogs_subtitle, SettingsCategory.APPEARANCE),
+    SettingsSearchEntry(R.string.foxflix_home_style_title, 0, SettingsCategory.APPEARANCE, keywords = listOf("foxflix", "home", "startscherm", "stijl", "style", "netflix", "cinematic", "glass")),
     SettingsSearchEntry(R.string.animeskip_enable_title, R.string.animeskip_enable_subtitle, SettingsCategory.INTEGRATION, integration = IntegrationSettingsSection.AnimeSkip),
     SettingsSearchEntry(R.string.animeskip_client_id_title, R.string.animeskip_client_id_subtitle, SettingsCategory.INTEGRATION, integration = IntegrationSettingsSection.AnimeSkip),
     SettingsSearchEntry(R.string.autosync_setting_title, R.string.autosync_setting_description, SettingsCategory.PLAYBACK, playback = PlaybackSection.SUBTITLES, modes = SettingsSearchModes.ADVANCED),

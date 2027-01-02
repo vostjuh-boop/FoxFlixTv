@@ -1,6 +1,7 @@
 package com.nuvio.tv.data.repository
 
 import android.content.Context
+import com.nuvio.tv.BuildConfig
 import com.nuvio.tv.core.trakt.TraktApp
 import com.nuvio.tv.core.trakt.TraktApps
 import com.nuvio.tv.core.trakt.TraktTokenApps
@@ -116,8 +117,7 @@ class TraktAuthServiceTest {
     )
 
     /** One app with a secret, whatever this build was made with. */
-    private val testClientId = "foxflix-test-client-id"
-    private val oneApp = TraktApps(TraktApp(testClientId, "secret"), null)
+    private val oneApp = TraktApps(TraktApp(BuildConfig.TRAKT_CLIENT_ID, "secret"), null)
     private fun service() = TraktAuthService(mockk<Context>(relaxed = true), api, store, notices).apply { apps = oneApp }
 
     @Test
@@ -132,7 +132,7 @@ class TraktAuthServiceTest {
         answer.complete(Response.success(renewed))
         screen.join()
 
-        coVerify(exactly = 1) { store.saveToken(renewed, 3, testClientId) }
+        coVerify(exactly = 1) { store.saveToken(renewed, 3, BuildConfig.TRAKT_CLIENT_ID) }
     }
 
     @Test
@@ -158,7 +158,7 @@ class TraktAuthServiceTest {
 
         assertTrue(service().refreshTokenIfNeeded())
 
-        coVerify(exactly = 1) { store.saveToken(renewed, null, testClientId) }
+        coVerify(exactly = 1) { store.saveToken(renewed, null, BuildConfig.TRAKT_CLIENT_ID) }
         coVerify(exactly = 0) { store.clearAuth(any()) }
     }
 
