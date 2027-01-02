@@ -457,6 +457,7 @@ class ThumbnailCopyDebridTest {
         var addOnlyIfCached: String? = null
         var allowZip: String? = null
         var beforeRead: (Int) -> Unit = {}
+        var beforeList: () -> Unit = {}
         var filler = 0
         var listFailAtOffset: Int? = null
         var createThrowsAfterAdd = false
@@ -554,6 +555,7 @@ class ThumbnailCopyDebridTest {
         override suspend fun listTorrents(
             authorization: String, bypassCache: Boolean, offset: Int, limit: Int,
         ): Response<TorboxEnvelopeDto<List<TorboxCloudItemDto>>> {
+            beforeList()
             calls += "list"
             bypass += bypassCache
             if (offset == listFailAtOffset) return Response.error(500, json("""{"success":false}"""))

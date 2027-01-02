@@ -81,6 +81,10 @@ class ThumbnailCopyDebrid @Inject constructor(
     private var lastSweep: Long? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
 
+    /** Dedicated ledger can be supplied by tests so cancellation checks never depend on shared app traffic. */
+    @Volatile
+    internal var connectionLedgerForTests: ConnectionLedger? = null
+
     /** How [stream]'s copy would be reached with [settings], or why it is left out; null when it is no debrid source. */
     internal fun routeOf(stream: Stream, settings: DebridSettings): CopyRoute? {
         val usable = settings.canResolvePlayableLinks
@@ -550,7 +554,7 @@ class ThumbnailCopyDebrid @Inject constructor(
         // Set inside the block: a caller cancelled while it waits never gets the block's result.
         var slot: ConnectionLedger.Slot? = null
         try {
-            withContext(Dispatchers.IO) { slot = ConnectionLedger.app.acquire(TORBOX_API, waitMs) }
+            withContext(Dispatchers.IO) { slot = (connectionLedgerForTests ?: ConnectionLedger.app).acquire(TORBOX_API, waitMs) }
             return block()
         } finally {
             slot?.close()
