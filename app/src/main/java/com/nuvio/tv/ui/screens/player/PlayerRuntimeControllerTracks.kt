@@ -1838,6 +1838,26 @@ internal fun PlayerRuntimeController.tryAutoSelectPreferredSubtitleFromAvailable
             )
             return
         }
+        // A higher-priority add-on language must beat an embedded track that only
+        // matches a secondary preference. Keep SDH ordering and forced-subtitle rules.
+        if (matchedTargetPosition > 0 && addonSubtitlesLoaded) {
+            val higherPriorityAddon = targets.take(matchedTargetPosition).firstNotNullOfOrNull { target ->
+                orderedAddonSubtitles.firstOrNull { subtitle ->
+                    (!useForcedSubtitles || !addonSubtitleIsForced(subtitle)) &&
+                        PlayerSubtitleUtils.matchesLanguageCode(subtitle.lang, target)
+                }
+            }
+            if (higherPriorityAddon != null) {
+                autoSubtitleSelected = true
+                Log.d(
+                    PlayerRuntimeController.TAG,
+                    "AUTO_SUB pick higher-priority addon lang=${higherPriorityAddon.lang} over internal secondary pos=$matchedTargetPosition"
+                )
+                selectAddonSubtitle(higherPriorityAddon)
+                maybeRunAutomaticSubtitleSync(higherPriorityAddon)
+                return
+            }
+        }
         // A matching embedded track wins over an external add-on track. Add-ons remain
         // available below as a fallback when no preferred embedded track is present.
         autoSubtitleSelected = true
