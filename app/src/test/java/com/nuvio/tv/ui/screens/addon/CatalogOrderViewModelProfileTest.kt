@@ -3,6 +3,7 @@ package com.nuvio.tv.ui.screens.addon
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.MainDispatcherRule
 import com.nuvio.tv.core.profile.ProfileManager
 import com.nuvio.tv.core.sync.HomeCatalogSettingsSyncService
 import com.nuvio.tv.data.local.*
@@ -17,8 +18,8 @@ import org.junit.Assert.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CatalogOrderViewModelProfileTest {
-    @Before fun setup() = Dispatchers.setMain(StandardTestDispatcher())
-    @After fun cleanup() = Dispatchers.resetMain()
+    @get:Rule
+    val mainDispatcher = MainDispatcherRule()
 
     private class MemoryStore : DataStore<Preferences> {
         override val data = MutableStateFlow<Preferences>(emptyPreferences())
@@ -78,6 +79,6 @@ class CatalogOrderViewModelProfileTest {
             vm.toggleFollowAddonsOrder(true)
             advanceUntilIdle()
             assertFalse(vm.uiState.value.items.any { it.canMoveUp || it.canMoveDown })
-        } finally { vm.viewModelScope.cancel() }
+        } finally { vm.viewModelScope.coroutineContext[Job]?.cancelAndJoin() }
     }
 }
