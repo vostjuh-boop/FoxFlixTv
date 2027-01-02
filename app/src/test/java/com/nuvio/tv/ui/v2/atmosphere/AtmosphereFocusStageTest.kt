@@ -127,7 +127,7 @@ class AtmosphereFocusStageTest {
     @Test
     fun `poster cards and the wide continue watching cards carry the effect through the one modifier, text-under-art cards do not`() {
         val root = listOf(java.io.File("src/main"), java.io.File("app/src/main")).first { it.isDirectory }
-        val rows = java.io.File(root, "java/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt").readText()
+        val rows = java.io.File(root, "java/com/nuvio/tv/ui/screens/home/FoxFlixHomeStylePresentation.kt").readText()
         val poster = rows.substringAfter("private fun ModernCarouselCard(")
         val wide = rows.substringAfter("private fun ModernContinueWatchingRowItem(").substringBefore("private fun ModernCatalogRowItem(")
         assertTrue(".atmosphereFocusDetail(atmosphereStage, focusedState)" in poster)

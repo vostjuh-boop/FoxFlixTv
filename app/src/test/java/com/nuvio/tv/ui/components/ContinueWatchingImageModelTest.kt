@@ -283,7 +283,7 @@ class ContinueWatchingImageModelTest {
     fun `continue watching blurs once, the same way in the card and the prefetch`() {
         val root = listOf(File("src/main/java"), File("app/src/main/java")).first { it.isDirectory }
         val card = File(root, "com/nuvio/tv/ui/components/ContinueWatchingSection.kt").readText()
-        val rows = File(root, "com/nuvio/tv/ui/screens/home/ModernHomeRows.kt").readText()
+        val rows = File(root, "com/nuvio/tv/ui/screens/home/FoxFlixHomeStylePresentation.kt").readText()
 
         assertFalse(card.contains("Modifier.blur("))
         assertFalse(card.contains("BlurTransformation()"))

@@ -48,6 +48,8 @@ class ArcLookCoverageTest {
         "main/com/nuvio/tv/ui/screens/home/GridHomeContent.kt" to Decided(setOf(Rule.R8), "shade over a picture"),
         "main/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt" to Decided(setOf(Rule.R8), "shade over a picture"),
         "main/com/nuvio/tv/ui/screens/home/ModernHomeHero.kt" to Decided(setOf(Rule.R8), "alpha fade mask on the trailer"),
+        "main/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt" to Decided(setOf(Rule.R9), "the three selectable FoxFlix home styles use distinct brand colour tokens"),
+        "main/com/nuvio/tv/ui/splash/SplashScreen.kt" to Decided(setOf(Rule.R8, Rule.R9), "the FoxFlix branded splash illustration and its fixed brand palette"),
         "main/com/nuvio/tv/ui/screens/detail/CompanyLogosSection.kt" to Decided(setOf(Rule.R2), "white plate behind brand logos"),
         "main/com/nuvio/tv/ui/screens/detail/EpisodeRatingsSection.kt" to Decided(setOf(Rule.R9), "rating heat scale, one fixed palette"),
         "main/com/nuvio/tv/ui/screens/scout/ask/AskScreen.kt" to Decided(setOf(Rule.R9), "AI provider brand tiles"),

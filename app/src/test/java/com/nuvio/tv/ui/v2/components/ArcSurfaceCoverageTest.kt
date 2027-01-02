@@ -23,7 +23,6 @@ class ArcSurfaceCoverageTest {
         "main/com/nuvio/tv/ui/screens/detail/EpisodeShufflePreview.kt" to Permit(1, "watched badge on the episode picture"),
         "main/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt" to Permit(1, "progress track on an episode picture"),
         "main/com/nuvio/tv/ui/screens/home/GridHomeContent.kt" to Permit(1, "title shade over a poster picture"),
-        "main/com/nuvio/tv/ui/screens/home/ModernHomeRows.kt" to Permit(1, "picture badge on a card"),
         "main/com/nuvio/tv/ui/screens/player/ChaptersSidePanel.kt" to Permit(2, "the chapter time badge and the chapter gaps cut into the seek bar"),
         "main/com/nuvio/tv/ui/screens/player/EpisodesSidePanel.kt" to Permit(3, "badges on the episode picture"),
         "main/com/nuvio/tv/ui/screens/player/PlayerScreen.kt" to Permit(2, "the video surface's black and the seek bar's rewind span"),

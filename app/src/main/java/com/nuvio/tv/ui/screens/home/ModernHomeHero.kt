@@ -1180,7 +1180,6 @@ private fun HeroActionButton(
     var focused by remember { mutableStateOf(false) }
     val homeStyle = com.nuvio.tv.ui.v2.appearance.LocalFoxFlixHomeStyle.current
     val shape = RoundedCornerShape(foxFlixHeroActionCornerRadiusDp(homeStyle).dp)
-    val orange = Color(0xFFFF8A3D)
     val focusScale by animateFloatAsState(
         targetValue = foxFlixHeroActionFocusScale(homeStyle, focused),
         animationSpec = tween(
@@ -1202,13 +1201,13 @@ private fun HeroActionButton(
             }
             .border(
                 width = foxFlixHeroActionFocusBorderWidthDp(homeStyle, focused).dp,
-                color = if (focused) orange else Color.White.copy(alpha = 0.42f),
+                color = if (focused) com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary else com.nuvio.tv.ui.v2.components.arcControlLine(com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary.copy(alpha = 0.42f)),
                 shape = shape
             ),
         colors = ButtonDefaults.colors(
-            containerColor = if (primary) Color(0xCCF47721) else Color(0xCC18202B),
+            containerColor = if (primary) com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary.copy(alpha = 0.8f) else com.nuvio.tv.ui.theme.NuvioTheme.colors.BackgroundElevated.copy(alpha = 0.8f),
             contentColor = Color.White,
-            focusedContainerColor = if (primary) Color(0xFFF47721) else Color(0x663B4655),
+            focusedContainerColor = if (primary) com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary else com.nuvio.tv.ui.theme.NuvioTheme.colors.SurfaceVariant.copy(alpha = 0.4f),
             focusedContentColor = Color.White
         )
     ) {
