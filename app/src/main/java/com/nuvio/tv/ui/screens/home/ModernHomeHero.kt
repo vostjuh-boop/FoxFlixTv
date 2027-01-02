@@ -1201,7 +1201,7 @@ private fun HeroActionButton(
             }
             .border(
                 width = foxFlixHeroActionFocusBorderWidthDp(homeStyle, focused).dp,
-                color = if (focused) com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary else com.nuvio.tv.ui.v2.components.arcControlLine(com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary.copy(alpha = 0.42f)),
+                color = if (focused) com.nuvio.tv.ui.v2.components.arcControlLine(com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary) else com.nuvio.tv.ui.v2.components.arcControlLine(com.nuvio.tv.ui.theme.NuvioTheme.colors.Secondary.copy(alpha = 0.42f)),
                 shape = shape
             ),
         colors = ButtonDefaults.colors(

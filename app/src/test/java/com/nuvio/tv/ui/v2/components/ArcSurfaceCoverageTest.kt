@@ -20,6 +20,7 @@ class ArcSurfaceCoverageTest {
         "main/com/nuvio/tv/ui/screens/calendar/CalendarArtwork.kt" to Permit(1, "picture badge on calendar artwork"),
         "main/com/nuvio/tv/ui/screens/calendar/CalendarMonthView.kt" to Permit(2, "the date dot and the \"more\" badge on a day's artwork"),
         "main/com/nuvio/tv/ui/screens/calendar/CalendarWeekView.kt" to Permit(1, "picture badge on calendar artwork"),
+        "main/com/nuvio/tv/ui/splash/SplashScreen.kt" to Permit(1, "dark layers in the full-screen FoxFlix branded splash illustration"),
         "main/com/nuvio/tv/ui/screens/detail/EpisodeShufflePreview.kt" to Permit(1, "watched badge on the episode picture"),
         "main/com/nuvio/tv/ui/screens/detail/EpisodesSection.kt" to Permit(1, "progress track on an episode picture"),
         "main/com/nuvio/tv/ui/screens/home/GridHomeContent.kt" to Permit(1, "title shade over a poster picture"),
