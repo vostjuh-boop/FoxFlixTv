@@ -3,7 +3,7 @@ name: PR Full Debug Tests
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: [dev]
+    branches: [dev, main]
   push:
     branches: [foxflix-ui-work]
   workflow_dispatch:
